@@ -13,6 +13,9 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CLEAN = [
+    "tools/dt2_machine_test.py",
+    "tools/dt2_machine_dsp.py",
+    "tools/dt2_machine_verify.py",
     "tools/benchlock.py",
     "tests/test_benchlock.py",
     "tools/native_emu.sh",
