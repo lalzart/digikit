@@ -1,0 +1,11 @@
+--- a/tools/sharc_dev/sharc_core/forms_move.py
++++ b/tools/sharc_dev/sharc_core/forms_move.py
+@@ -120,7 +120,7 @@
+     # SHARC+ programming reference, Type 17 (SIMD: parallel X/Y writes to
+     # the Cureg).
+     cureg = _cureg_code(code)
+-    if cureg is not None and _simd_active(state) is True:
++    if False:  # diagnostic: old missing Type17 companion
+         _write_ureg(state, cureg, Const(value))
+     _event(state, insn, "ureg-write", ureg=UREG_NAMES[code], value=value & 0xFFFFFFFF)
+     return _advance(state, insn)

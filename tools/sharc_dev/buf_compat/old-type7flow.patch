@@ -1,0 +1,22 @@
+--- a/tools/sharc_dev/sharc_core/forms_dag.py
++++ b/tools/sharc_dev/sharc_core/forms_dag.py
+@@ -228,7 +228,7 @@
+         compute = None
+     if not run_y:
+         compute_y = None
+-    _apply_compute_simd(state, insn, compute, compute_y)
++    _apply_compute_simd(state, insn, compute, None)
+     return _advance(state, insn)
+ 
+ 
+--- a/tools/sharc_dev/sharc_core/forms_flow.py
++++ b/tools/sharc_dev/sharc_core/forms_flow.py
+@@ -104,7 +104,7 @@
+     except ValueError as error:
+         return str(error)
+     if compute is not None:
+-        _apply_compute_simd(executed, insn, compute, compute_y)
++        _apply_compute_simd(executed, insn, compute, None)
+     return None
+ 
+ 
