@@ -1,0 +1,21 @@
+[module]
+id = "machine-lab/sketchbook"
+version = "0.7.0"
+name = "Sketchbook"
+category = "tools"
+type = "tool"
+author = "dt2-machine-lab"
+status = "experimental"
+site = false
+summary = "Record four live buffers and freeze up to sixteen takes without using sample slots."
+ports = ["dt2-1.17"]
+requires = ["core/live-samples", "core/ui", "core/tool-view"]
+conflicts = []
+
+[targets]
+"dt2-1.17" = "experimental"
+
+[[object]]
+path = "build/sketchbook.dko.json"
+sources = ["src/sketchbook.c", "src/panel.c"]
+place = "cf.expansion"
