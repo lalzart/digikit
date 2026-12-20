@@ -54,12 +54,58 @@ pub mod filter {
 pub mod input {
     // cf.input.fn.enc_decoder: no sig yet
 
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.input.fn.encoder_active"]
+        pub fn encoder_active(event: *const core::ffi::c_void, encoder: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.input.fn.encoder_choice"]
+        pub fn encoder_choice(
+            scaler: *mut core::ffi::c_void,
+            event: *const core::ffi::c_void,
+            config: *const core::ffi::c_void,
+        ) -> i32;
+    }
+
     // cf.input.fn.key_decoder: no sig yet
 
     unsafe extern "C" {
         /// Key state by logical key index: 1 while the key is held, else 0. The stock parameter page tests 0x10, 0x11 and 0x16 (turn modes that change what a parameter write does). DT2 0x4011e150, DN2 0x4011fac4.
         #[link_name = "cf.input.fn.key_down"]
         pub fn key_down(key: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS 1.17 LED overlay, called from the UI task. Takes the one-based LED id, duration in panel ticks and color. On expiry, the driver sends its current base value.
+        #[link_name = "cf.input.fn.led_pulse"]
+        pub fn led_pulse(logical: u32, ticks: u32, color: u32);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.input.fn.scaler_ctor"]
+        pub fn scaler_ctor(scaler: *mut core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
+        /// Address operand of the stock base color array, one byte per zero-based LED channel. Read only.
+        #[link_name = "cf.input.site.led_base_lit"]
+        pub static LED_BASE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address operand of the pulse color array, one byte per zero-based LED channel. Read only.
+        #[link_name = "cf.input.site.led_pulse_color_lit"]
+        pub static LED_PULSE_COLOR_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address operand of the LED expiry counters, one u32 per zero-based channel. Read only.
+        #[link_name = "cf.input.site.led_pulse_ticks_lit"]
+        pub static LED_PULSE_TICKS_LIT: u8;
     }
 }
 
@@ -119,9 +165,45 @@ pub mod link {
     }
 
     unsafe extern "C" {
+        /// OS1.17 native sample page; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.link.fn.sample_page"]
+        pub fn sample_page(a0: u32, a1: *const core::ffi::c_void, a2: u32) -> i32;
+    }
+
+    unsafe extern "C" {
         /// The 4-byte address literal of `addq.l #1,<counter>` in the block interrupt handler's tail: the firmware's DSP block counter, 1500 per second from boot. core/runtime reads it. On the Syntakt the same tail is the MAIN audio tick `vector_191_handler` (st-1.42 0x400a38ce, finding 173): `addq.l #1,0x43bdd834` at 0x400a54d8, the word's only writer, one frame (32 samples at 48 kHz) per count.
         #[link_name = "cf.link.site.block_isr.counter_lit"]
         pub static BLOCK_ISR_COUNTER_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 reply copy; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.link.site.live_reply_copy_lit"]
+        pub static LIVE_REPLY_COPY_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17 frame driver entry; wraps only the normal 0x802/0xabc exchange and preserves its 0xabc reply prefix.
+        #[link_name = "cf.link.site.live_reply_driver"]
+        pub static LIVE_REPLY_DRIVER: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17 source address operand of the stock staged-reply copy, before DMA rearm.
+        #[link_name = "cf.link.site.live_reply_stage_lit"]
+        pub static LIVE_REPLY_STAGE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17 DSPI2 status register operand followed by the stock bit-28 transfer-complete test.
+        #[link_name = "cf.link.site.live_reply_status_lit"]
+        pub static LIVE_REPLY_STATUS_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 reply wire size; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.link.site.live_reply_wire_size_lit"]
+        pub static LIVE_REPLY_WIRE_SIZE_LIT: u8;
     }
 
     /// Entry of the DSP block interrupt handler (vector 191); the hook point for per-block counting and reading the DSP's cycle count.
@@ -233,11 +315,29 @@ pub mod machine {
         pub static PERTYPE_TABLE: u8;
     }
 
+    unsafe extern "C" {
+        /// OS 1.17 MachineSelectionView calls the KitActive setter here on confirmation. The filter chooser has a separate call. Finding 150.
+        #[link_name = "cf.machine.site.live_machine_choice"]
+        pub static LIVE_MACHINE_CHOICE: u8;
+    }
+
     /// Entry of the machine selection view's item builder (view at 4(sp)); the hook remembers the view for a reload's list rebuild.
     pub type ViewBuildHook = unsafe extern "C" fn(view: u32);
 }
 
 pub mod mem {
+    unsafe extern "C" {
+        /// OS1.17 native malloc; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.mem.fn.allocation_wrapper"]
+        pub fn allocation_wrapper(a0: u32) -> *mut u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native free; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.mem.fn.deallocation_wrapper"]
+        pub fn deallocation_wrapper(a0: *mut core::ffi::c_void);
+    }
+
     unsafe extern "C" {
         /// The firmware's free, `void f(u8 *p)`, paired with operator new (32 MiB buddy allocator). core/runtime registers it as fw_free.
         #[link_name = "cf.mem.fn.free"]
@@ -687,6 +787,12 @@ pub mod param {
     // cf.param.fn.descriptor.range: no sig yet
 
     unsafe extern "C" {
+        /// Set one track parameter in the native glide state.
+        #[link_name = "cf.param.fn.live_set_glide_word"]
+        pub fn live_set_glide_word(track: u32, value: u32, index: u32);
+    }
+
+    unsafe extern "C" {
         /// The absolute parameter setter the stock page uses after a turn and the sample list uses after a pick: (obj, code, raw, track, 1, 1, 1). Clamps raw to the row range, stores it in the sound, notifies the project and the observers. obj is the parameter object of the page (view vtable 0xc4 (view, code, track)). DT2 0x4003b570, DN2 0x40037326.
         #[link_name = "cf.param.fn.set_value"]
         pub fn set_value(
@@ -822,9 +928,57 @@ pub mod project {
     }
 
     unsafe extern "C" {
+        /// OS1.17 stock entry. The single-slot MANAGE PROJECTS clear callback, with the selected slot at **job. The independent project service exit remains intact.
+        #[link_name = "cf.project.fn.live_manage_clear"]
+        pub fn live_manage_clear(job: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 stock entry. The native Save As name setter runs before the project save worker is queued.
+        #[link_name = "cf.project.fn.live_manage_name"]
+        pub fn live_manage_name(project: u32, name: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 stock entry. The MANAGE PROJECTS rename callback, with the selected slot at **job. The return value alone does not identify a successful rename.
+        #[link_name = "cf.project.fn.live_manage_rename"]
+        pub fn live_manage_rename(job: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 stock entry. The project manager save, including the slot change, real card save and mirror. This call excludes the CREATE NEW branch.
+        #[link_name = "cf.project.fn.live_manage_save"]
+        pub fn live_manage_save(project: u32, slot: u32, progress: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 stock entry. Per-slot card write inside the vector CLEAR job. No other users of the general stock card writer are intercepted.
+        #[link_name = "cf.project.fn.live_manage_write"]
+        pub fn live_manage_write(cache: u32, slot: u32, progress: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// Stock OS1.17 byte copy shared by both pattern clipboard paths. Retain the native call before observing a completed kit transfer.
+        #[link_name = "cf.project.fn.live_pattern_move"]
+        pub fn live_pattern_move(destination: u32, source: u32, size: u32) -> u32;
+    }
+
+    unsafe extern "C" {
         /// `MmcFs *f(void)`: the card file system singleton (the getter of `std::_Sp_counted_ptr<MmcFs*>`; DT2 1.17 0x4019dbda, DN2 1.12 0x4018e0a8, DN2 1.11 0x4018ddc8; the code differs per image, the hash is unique on each). The firmware's listing of the 129 slots is in it [V]: the record of slot s is at +0x10 + s * 0x1c (slot 0x80 is the live mirror): byte 0 is nonzero when the slot exists (the name, header byte 8, is not empty; the firmware's own accessors test only this byte), byte 1 is 1 for a `DT1P` or `DN1P` header and 0 for the in-memory format magic 0xBEEFBACE, the u32 at +4 is a record format word [D] (5 on a cleared project), the 16 name bytes at +8 (no terminator is written), the u32 at +0x18 is the save stamp (header +0x18). The listing refresh `(MmcFs *, slot)` (DT2 0x4012f2fa, DN2 0x4012dbce) fills it and takes a mutex at +0x1e030 (DN2) or +0x1e034 (DT2) at entry. A header that cannot be read leaves the name "ERROR" with bytes 0 and 1 zero [D], unless the static header buffer still holds a valid magic. The project service reads name and stamp there. On Syntakt 1.42 the getter is 0x4016f292 (the same `_Sp_counted_ptr<MmcFs*>` accessor, 122 call sites, unique hash), the records have the same size and field offsets, but the first record is at +0xc and the listing lock at +0x15580 (`cf.project.value.rec_base`); the firmware accessors are FUN_401104fe (exists byte), 0x40110618 (name) and 0x401106e2 (stamp). The 1.42 records are checked against image bytes of those accessors [D].
         #[link_name = "cf.project.fn.mmcfs"]
         pub fn mmcfs() -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native sample parameter; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.project.fn.sample_parameter"]
+        pub fn sample_parameter(a0: u32, a1: u32, a2: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.project.fn.selected_track"]
+        pub fn selected_track(settings: u32) -> u32;
     }
 
     unsafe extern "C" {
@@ -855,6 +1009,194 @@ pub mod project {
         /// Both sequencer play words ORed (the firmware's own test): 0 stopped, 1 playing, 2 paused, 3 mixed. Finding 147. core/services/sequencer calls it from the UI task for the trig-key LEDs (stopped keys show the first pass).
         #[link_name = "cf.project.fn.transport_state"]
         pub fn transport_state() -> u32;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 active kit; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.project.site.live_active_kit_lit"]
+        pub static LIVE_ACTIVE_KIT_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 call operand. The single-slot MANAGE PROJECTS clear callback, with the selected slot at **job. The independent project service exit remains intact.
+        #[link_name = "cf.project.site.live_manage_call_clear"]
+        pub static LIVE_MANAGE_CALL_CLEAR: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 call operand. The native Save As name setter runs before the project save worker is queued.
+        #[link_name = "cf.project.site.live_manage_call_name"]
+        pub static LIVE_MANAGE_CALL_NAME: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 call operand. The MANAGE PROJECTS rename callback, with the selected slot at **job. The return value alone does not identify a successful rename.
+        #[link_name = "cf.project.site.live_manage_call_rename"]
+        pub static LIVE_MANAGE_CALL_RENAME: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 call operand. The project manager save, including the slot change, real card save and mirror. This call excludes the CREATE NEW branch.
+        #[link_name = "cf.project.site.live_manage_call_save"]
+        pub static LIVE_MANAGE_CALL_SAVE: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 call operand. Per-slot card write inside the vector CLEAR job. No other users of the general stock card writer are intercepted.
+        #[link_name = "cf.project.site.live_manage_call_write"]
+        pub static LIVE_MANAGE_CALL_WRITE: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 whole-pattern copy. The lea into A3 supplies the native mover for the pattern followed by its kit.
+        #[link_name = "cf.project.site.live_pattern_copy"]
+        pub static LIVE_PATTERN_COPY: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 whole-pattern paste. The lea into A5 supplies the native mover for each destination pattern and kit.
+        #[link_name = "cf.project.site.live_pattern_paste"]
+        pub static LIVE_PATTERN_PASTE: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 slot save range check. The saved slot is at 8(sp) and the low return byte signals the card write result. The stock mirror save and independent project service exit remain intact.
+        #[link_name = "cf.project.site.live_slot_save"]
+        pub static LIVE_SLOT_SAVE: u8;
+    }
+}
+
+pub mod recorder {
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.recorder.fn.channel_label"]
+        pub fn channel_label(view: *mut core::ffi::c_void, channel: u32) -> *const u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder chunk; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.chunk"]
+        pub fn chunk(a0: u32, a1: u32, a2: u32) -> *const u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder controller; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.controller"]
+        pub fn controller() -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder count; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.count"]
+        pub fn count(a0: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder discard; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.discard"]
+        pub fn discard(a0: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder lock; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.lock"]
+        pub fn lock();
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec channel; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_channel"]
+        pub fn rec_channel(a0: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec length; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_length"]
+        pub fn rec_length(a0: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec monitor; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_monitor"]
+        pub fn rec_monitor(a0: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec set channel; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_set_channel"]
+        pub fn rec_set_channel(a0: u32, a1: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec set length; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_set_length"]
+        pub fn rec_set_length(a0: u32, a1: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec set monitor; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_set_monitor"]
+        pub fn rec_set_monitor(a0: u32, a1: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec set source; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_set_source"]
+        pub fn rec_set_source(a0: u32, a1: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native rec source; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.rec_source"]
+        pub fn rec_source(a0: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.recorder.fn.source_prefix"]
+        pub fn source_prefix(view: *mut core::ffi::c_void, source: u32) -> *const u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.recorder.fn.source_suffix"]
+        pub fn source_suffix(view: *mut core::ffi::c_void, source: u32) -> *const u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder start; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.start"]
+        pub fn start(a0: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder state; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.state"]
+        pub fn state(a0: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder stop; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.stop"]
+        pub fn stop(a0: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native recorder unlock; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.recorder.fn.unlock"]
+        pub fn unlock();
+    }
+
+    unsafe extern "C" {
+        /// Recorder settings base constructor. A2 is the newly allocated instance. Stock clears its two flags beside the recorder state word.
+        #[link_name = "cf.recorder.site.model_init_base"]
+        pub static MODEL_INIT_BASE: u8;
+    }
+
+    unsafe extern "C" {
+        /// Recorder settings complete constructor. A2 is the newly allocated instance. Stock clears its two flags beside the recorder state word.
+        #[link_name = "cf.recorder.site.model_init_complete"]
+        pub static MODEL_INIT_COMPLETE: u8;
     }
 }
 
@@ -955,9 +1297,42 @@ pub mod samples {
     }
 
     unsafe extern "C" {
+        /// OS1.17 native preview start; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.samples.fn.preview_start"]
+        pub fn preview_start(a0: u32, a1: *const u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native preview stop; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.samples.fn.preview_stop"]
+        pub fn preview_stop() -> u32;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.samples.fn.row_index"]
+        pub fn row_index(row: *const core::ffi::c_void) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// Original secondary encoder method from the authenticated native selector vtable.
+        #[link_name = "cf.samples.fn.selector_rotate_original"]
+        pub fn selector_rotate_original(
+            view: *mut core::ffi::c_void,
+            event: *const core::ffi::c_void,
+        ) -> i32;
+    }
+
+    unsafe extern "C" {
         /// Release one slot (finding 109 section 2; the loader calls it first): drops the slot from its record, frees the record when no slot shares it, rebuilds the slot map, resets the slot's key to -1. Moves only 0x34-byte records, never PCM. Same locking as the loader: call it on the SampleLoaderBgWorker.
         #[link_name = "cf.samples.fn.slot.release"]
         pub fn slot_release(slot: u32);
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native slot clear; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.samples.fn.slot_clear"]
+        pub fn slot_clear(a0: u32);
     }
 
     unsafe extern "C" {
@@ -978,9 +1353,147 @@ pub mod samples {
     }
 
     unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.data.live_selector_tables"]
+        pub static LIVE_SELECTOR_TABLES: u8;
+    }
+
+    unsafe extern "C" {
+        /// SourcePageView draw method and three adjacent slots. Limit private SAMP labels to this page's own draw call.
+        #[link_name = "cf.samples.data.live_source_draw"]
+        pub static LIVE_SOURCE_DRAW: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 sample loader interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.samples.site.live_sample_loader"]
+        pub static LIVE_SAMPLE_LOADER: u8;
+    }
+
+    unsafe extern "C" {
+        /// Draw the native SAMP tile (context, slot, bitmap, x, y, compact). Preserve native rendering for locks and ordinary slots.
+        #[link_name = "cf.samples.site.live_sample_tile"]
+        pub static LIVE_SAMPLE_TILE: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_build"]
+        pub static LIVE_SELECTOR_BUILD: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_count"]
+        pub static LIVE_SELECTOR_COUNT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_count_done"]
+        pub static LIVE_SELECTOR_COUNT_DONE: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_cursor"]
+        pub static LIVE_SELECTOR_CURSOR: u8;
+    }
+
+    unsafe extern "C" {
+        /// Draw the native sample selector (view, bitmap). The first two instructions build its stack frame.
+        #[link_name = "cf.samples.site.live_selector_draw"]
+        pub static LIVE_SELECTOR_DRAW: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_format"]
+        pub static LIVE_SELECTOR_FORMAT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_initial"]
+        pub static LIVE_SELECTOR_INITIAL: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_initial_done"]
+        pub static LIVE_SELECTOR_INITIAL_DONE: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_key"]
+        pub static LIVE_SELECTOR_KEY: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_loop"]
+        pub static LIVE_SELECTOR_LOOP: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_normal"]
+        pub static LIVE_SELECTOR_NORMAL: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_resolve"]
+        pub static LIVE_SELECTOR_RESOLVE: u8;
+    }
+
+    unsafe extern "C" {
+        /// Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image.
+        #[link_name = "cf.samples.site.live_selector_resolve_done"]
+        pub static LIVE_SELECTOR_RESOLVE_DONE: u8;
+    }
+
+    unsafe extern "C" {
+        /// Whole stock sample-pool clear. The adapter closes admissions and drains native work and SDK DSP readers before resuming this original function.
+        #[link_name = "cf.samples.site.pool_clear"]
+        pub static POOL_CLEAR: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 caller return address identifying the native preview reader; used to refuse unrelated resource consumers.
+        #[link_name = "cf.samples.site.preview_open_return"]
+        pub static PREVIEW_OPEN_RETURN: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 caller return address identifying the native preview reader; used to refuse unrelated resource consumers.
+        #[link_name = "cf.samples.site.preview_read_initial_return"]
+        pub static PREVIEW_READ_INITIAL_RETURN: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 caller return address identifying the native preview reader; used to refuse unrelated resource consumers.
+        #[link_name = "cf.samples.site.preview_read_stream_return"]
+        pub static PREVIEW_READ_STREAM_RETURN: u8;
+    }
+
+    unsafe extern "C" {
         /// The 4-byte address literal of the record vector (the pointer pair: begin and end); record stride 0x34: +0x10 pool block offset, +0x14 rounded extent, +0x30 count of sharing slots (finding 109 section 1).
         #[link_name = "cf.samples.site.record.vector"]
         pub static RECORD_VECTOR: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.samples.site.selector_choice_lit"]
+        pub static SELECTOR_CHOICE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.samples.site.selector_view_vtable_lit"]
+        pub static SELECTOR_VIEW_VTABLE_LIT: u8;
     }
 
     unsafe extern "C" {
@@ -1214,6 +1727,48 @@ pub mod storage {
     }
 
     unsafe extern "C" {
+        /// OS1.17 resource close interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.storage.site.live_resource_close"]
+        pub static LIVE_RESOURCE_CLOSE: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 resource key interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.storage.site.live_resource_key"]
+        pub static LIVE_RESOURCE_KEY: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 resource name interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.storage.site.live_resource_name"]
+        pub static LIVE_RESOURCE_NAME: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 resource open interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.storage.site.live_resource_open"]
+        pub static LIVE_RESOURCE_OPEN: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 resource read interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.storage.site.live_resource_read"]
+        pub static LIVE_RESOURCE_READ: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 resource resolve interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.storage.site.live_resource_resolve"]
+        pub static LIVE_RESOURCE_RESOLVE: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 resource size interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.storage.site.live_resource_size"]
+        pub static LIVE_RESOURCE_SIZE: u8;
+    }
+
+    unsafe extern "C" {
         /// The 4-byte address literal of the filesystem's mounted flag (0x44f2bd68 on 1.17): every path function starts with `tst.l (flag)`; nonzero after FUN_4015a72c mounted the +Drive (finding 120).
         #[link_name = "cf.storage.site.mounted"]
         pub static MOUNTED: u8;
@@ -1346,6 +1901,18 @@ pub mod text {
     }
 
     unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.text.fn.font_construct"]
+        pub fn font_construct(font: *mut core::ffi::c_void, face: *const core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.text.fn.font_destruct"]
+        pub fn font_destruct(font: *mut core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
         /// Pixel width of a COW `std::string` (pointer to the one-word object) in a FontData; `maxlen` -1 for all characters. DT2 0x4011467a, DN2 0x40115fee.
         #[link_name = "cf.text.fn.width"]
         pub fn width(fontdata: *mut u8, maxlen: i32, str: *const u32) -> i32;
@@ -1355,6 +1922,44 @@ pub mod text {
         /// The large ROM font (FontData header, 20 bytes): box height 15, glyph widths 2 to 8, two bytes for each glyph column; it has A to Z, 0 to 9, the space and `~!@#$%^&()_+-=`. The header words are 7, 0x0002000f and three pointers (width table, glyph offset table in columns, glyph data); the header is unique in the image. Finding 155 section 5.
         #[link_name = "cf.text.data.font_large"]
         pub static FONT_LARGE: u8;
+    }
+}
+
+pub mod transport {
+    unsafe extern "C" {
+        /// OS1.17 native playing; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.transport.fn.playing"]
+        pub fn playing() -> u32;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 native tempo; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply.
+        #[link_name = "cf.transport.fn.tempo"]
+        pub fn tempo() -> u32;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 active pattern; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.transport.site.live_active_pattern_lit"]
+        pub static LIVE_ACTIVE_PATTERN_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 sample tick; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.transport.site.live_sample_tick_lit"]
+        pub static LIVE_SAMPLE_TICK_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// OS1.17 sequencer irq tail interception; original prefix is relocated by patchkit. Native ABI retained.
+        #[link_name = "cf.transport.site.live_sequencer_irq_tail"]
+        pub static LIVE_SEQUENCER_IRQ_TAIL: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 sequencer step; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.transport.site.live_sequencer_step_lit"]
+        pub static LIVE_SEQUENCER_STEP_LIT: u8;
     }
 }
 
@@ -1520,9 +2125,27 @@ pub mod view {
     }
 
     unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.fn.ctor"]
+        pub fn ctor(view: *mut core::ffi::c_void, name: *const u8);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.fn.dtor"]
+        pub fn dtor(view: *mut core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
         /// `View::invalidate(View *)`, DT2 0x4011b126, DN2 0x4011ca9a (34 bytes): when +0x17 is clear sets +0x14 and tail-jumps through the manager (+0x2c) to set the redraw flag VC+0x20. The render draws only when that flag is set, from the topmost opaque view up.
         #[link_name = "cf.view.fn.invalidate"]
         pub fn invalidate(view: *mut u8);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.fn.push_noop"]
+        pub fn push_noop(view: *mut core::ffi::c_void, event: *const core::ffi::c_void) -> i32;
     }
 
     unsafe extern "C" {
@@ -1554,6 +2177,42 @@ pub mod view {
         /// `View::push(view, shared_ptr<View> *, exclusive)`: pushes a view on the view stack through the ViewController of `view` (the manager pointer at View+0x2c; returns 0 when it is null). The call copies the shared_ptr (use count +1), so the caller releases its own. The stock PRESET MANAGER code calls it with exclusive 0 on the view that handled the key.
         #[link_name = "cf.view.fn.view_push"]
         pub fn view_push(view: *mut u8, sp: *const crate::string::shared_ptr, exclusive: u8) -> u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.data.base_view_tables"]
+        pub static BASE_VIEW_TABLES: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.choice_config_lit"]
+        pub static CHOICE_CONFIG_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.font_label_lit"]
+        pub static FONT_LABEL_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.font_value_lit"]
+        pub static FONT_VALUE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.name_cb_vtable_lit"]
+        pub static NAME_CB_VTABLE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.tool_main_key"]
+        pub static TOOL_MAIN_KEY: u8;
     }
 
     unsafe extern "C" {
@@ -1775,6 +2434,20 @@ pub mod window {
         /// As `cf.window.fn.toast` for a ready `std::string` (pointer to the one-word COW string): keeps up to 32 characters, sets the timeout, requests a redraw; does nothing when `UIStates+0x45` is not 0.
         #[link_name = "cf.window.fn.toast_str"]
         pub fn toast_str(ui_states: *mut u8, text: *const u32);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.window.fn.tool_name_ctor"]
+        pub fn tool_name_ctor(
+            view: *mut core::ffi::c_void,
+            title: *mut u32,
+            initial: *mut u32,
+            a: u32,
+            limit: u32,
+            b: u32,
+            callback: *const u32,
+        );
     }
 
     unsafe extern "C" {

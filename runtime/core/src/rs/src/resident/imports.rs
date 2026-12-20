@@ -41,9 +41,12 @@ unsafe extern "C" fn imp_io_cancel(id: i32) -> i32 { io::cancel(dlog::current_so
 unsafe extern "C" fn imp_io_wake(id: i32) { io::wake(id) }
 unsafe extern "C" fn imp_helper_run(work: Option<dkrt_sdk::api::HelperFn>, arg: *mut u8) -> i32 { aux::module_run(core::mem::transmute::<Option<dkrt_sdk::api::HelperFn>, usize>(work), arg) }
 unsafe extern "C" fn imp_helper_wait() -> i32 { aux::module_wait() }
-unsafe extern "C" fn imp_hash32_init(state: *mut u8) { core::ptr::write(state as *mut hash32::Hash32, hash32::Hash32::new()) }
-unsafe extern "C" fn imp_hash32_update(state: *mut u8, p: *const u8, n: u32) { (*(state as *mut hash32::Hash32)).update(p, n) }
-unsafe extern "C" fn imp_hash32_finish(state: *mut u8) -> u32 { core::ptr::read(state as *const hash32::Hash32).finish() | 1 }
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_hash32_init(state: *mut u8) { core::ptr::write(state as *mut hash32::Hash32, hash32::Hash32::new()) }
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_hash32_update(state: *mut u8, p: *const u8, n: u32) { (*(state as *mut hash32::Hash32)).update(p, n) }
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_hash32_finish(state: *mut u8) -> u32 { core::ptr::read(state as *const hash32::Hash32).finish() | 1 }
 
 /// The address of the function `$f`, which has the type `$t` that `sdk/sdk.toml` gives the import.
 macro_rules! row {
@@ -89,9 +92,9 @@ pub(super) static ROWS: Group<ImportRows> = Group::new(ImportRows {
     dk_helper_wait: row!(DkHelperWaitFn, imp_helper_wait),
     dk_job_post: row!(DkJobPostFn, imp_job_post),
     dk_job_cancel: row!(DkJobCancelFn, imp_job_cancel),
-    dk_hash32_init: row!(DkHash32InitFn, imp_hash32_init),
-    dk_hash32_update: row!(DkHash32UpdateFn, imp_hash32_update),
-    dk_hash32_finish: row!(DkHash32FinishFn, imp_hash32_finish),
+    dk_hash32_init: row!(DkHash32InitFn, dkrt_hash32_init),
+    dk_hash32_update: row!(DkHash32UpdateFn, dkrt_hash32_update),
+    dk_hash32_finish: row!(DkHash32FinishFn, dkrt_hash32_finish),
     dk_intro_take: row!(DkIntroTakeFn, imp_intro_take),
     dk_debug_peek: device_row!(DkDebugPeekFn, debug_peek),
     dk_debug_span_clock: device_row!(DkDebugSpanClockFn, debug_span_clock),

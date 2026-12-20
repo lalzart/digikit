@@ -988,3 +988,13 @@ mark = "D"
 context = "task"   # BgWorker, task level (12 hits, project load; O7)
 users = ["core/rows"]
 doc = "The store of a track's machine type: the tracks 8 .. 11 take no type of 64 or more (the store is skipped), the digital tracks 0 .. 7 take any."
+
+[[site]]
+name = "cf.machine.site.live_machine_choice"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x48780001, 0x48780001, 0x2f002f02, 0x2f2a0084, 0x4eb94003, 0x67982f02, 0x2f2a0084], offset = 18, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS 1.17 MachineSelectionView calls the KitActive setter here on confirmation. The filter chooser has a separate call. Finding 150."

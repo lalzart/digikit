@@ -226,3 +226,22 @@ rule = { kind = "cf_params_bounds", table = "cf.param.data.descriptor_table", ro
 mark = "D"
 users = ["core/rows"]
 doc = "Every clamp bound of the descriptor table's readers (a 7-byte `cmpi.l`/`cmpa.l #count` or `#count - 1`, followed by scs, scc, bhi or bls), except those inside the sites above. The compares that end a loop over the stock rows (bne) are no clamp and stay."
+
+[[fn]]
+name = "cf.param.fn.live_set_glide_word"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 track, u32 value, u32 index)"
+rule = { kind = "cf_words", as = "code", words = [0x60ea241f], offset = 6, len = 46 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Set one track parameter in the native glide state."
+
+[[site]]
+name = "cf.param.site.live_mirror_lit"
+cpu = "cf"
+devices = ["dt2"]
+rule = { kind = "cf_words", as = "code", words = [0x3340b480], offset = -2, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Address literal for the native parameter mirror."

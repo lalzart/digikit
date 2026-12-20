@@ -2,6 +2,8 @@
 # Each subsystem has one file: ports/fw/<subsystem>.toml for ColdFire, ports/fw/dsp/<subsystem>.toml for the DSP.
 
 [cf]
+recorder = "native recorder ownership, capture and preferences"
+transport = "musical transport and tempo"
 rtos = "tasks, queues, mutexes, idle, interrupts, the reset and boot path"
 mem = "heap, operator new and free"
 storage = "block device reads and writes, the boot record"

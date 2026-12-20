@@ -1,0 +1,189 @@
+[[import]]
+name = "dk_live_v1_open"
+service = "live_v1"
+since = "0.20.0"
+context = "init"
+sig = "i32 (dk_module_ctx *ctx, dk_live_samples **out)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Open the exclusive native live-sample session. No recorder or slot is acquired until a UI operation."
+
+[[import]]
+name = "dk_live_v1_create"
+service = "live_v1"
+since = "0.20.0"
+context = "init"
+sig = "i32 (dk_live_samples *s)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Create a volatile live endpoint. Positive reference, or a negative error. No firmware addresses escape."
+
+[[import]]
+name = "dk_live_v1_record"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 reference, const void *config, u32 size)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Capture into a live endpoint using a copied dk_live_config. Positive operation ID; publication is asynchronous."
+
+[[import]]
+name = "dk_live_v1_finish"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Keep the current capture at its actual native endpoint."
+
+[[import]]
+name = "dk_live_v1_cancel"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Cancel capture before publication; previous live take remains intact. An in-progress publication drains."
+
+[[import]]
+name = "dk_live_v1_freeze"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 reference)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Pin the live endpoint as a frozen reference. Positive operation ID; match the returned operation ID with status.completed_ref."
+
+[[import]]
+name = "dk_live_v1_assign"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 reference, u32 track)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Explicitly assign a live or frozen reference to a supported stock playback track. Refuses other machine types."
+
+[[import]]
+name = "dk_live_v1_export"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 reference, const char *path)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Explicitly export the exact latched take to a root-relative +Drive path using the existing file writer. No overwrite."
+
+[[import]]
+name = "dk_live_v1_export_cancel"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Cancel export before its atomic commit. Retains the take until real DSP readback CLOSE."
+
+[[import]]
+name = "dk_live_v1_preview"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 reference)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Audition a take through the native sample reader. Temporary source survives until actual reader CLOSE."
+
+[[import]]
+name = "dk_live_v1_preview_stop"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Stop audition; source retirement follows native reader completion."
+
+[[import]]
+name = "dk_live_v1_status"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, void *out, u32 size)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Copy dk_live_status_info. Read-only, no I/O. A project reset advances epoch and invalidates take tokens."
+
+[[import]]
+name = "dk_live_v1_info"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 reference, void *out, u32 size)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Copy dk_live_take_info for an immutable current take; no PCM or firmware pointer is returned."
+
+[[import]]
+name = "dk_live_v1_capabilities"
+service = "live_v1"
+since = "0.20.0"
+context = "init"
+sig = "i32 (dk_live_samples *s, void *out, u32 size)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Experimental revision 1 capability/limit query. Copy dk_live_capabilities_info; no resource admission."
+
+[[import]]
+name = "dk_live_v1_export_take"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 token, u32 epoch, const char *path)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Export the immutable token and epoch latched before naming; never follows a replaced live endpoint."
+
+[[import]]
+name = "dk_live_v1_context"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, void *out, u32 size)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Copy dk_live_context_info for the current UI context; no resource admission."
+
+[[import]]
+name = "dk_live_v1_choice"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 kind, u32 index, char *out, u32 size)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Copy a recorder source/channel choice label. Unknown or undersized choices refuse without modifying output."
+
+[[import]]
+name = "dk_live_v1_reference"
+service = "live_v1"
+since = "0.20.0"
+context = "ui"
+sig = "i32 (dk_live_samples *s, u32 kind, u32 index, void *out, u32 size)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Copy a bounded live/FREEZE session-list entry as dk_live_reference_info. No raw backing address."
+
+[[import]]
+name = "dk_live_v1_src_aliases"
+service = "live_v1"
+since = "0.20.0"
+context = "init"
+sig = "i32 (dk_live_samples *s)"
+requires = "core/live-samples"
+absent = "missing"
+doc = "Opt all four created live endpoints into native DT2 SRC aliases. Boot-resident; no durable project keys are rewritten."

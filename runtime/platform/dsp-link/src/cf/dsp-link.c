@@ -213,13 +213,53 @@ static u32 diag_off(u32 j)
     return 0x1cu + 0x54u * (1u + j / 2u) + ((j & 1u) ? 0x48u : 0x44u);
 }
 
+#ifdef DK_REPLY_STOCK
+/* The public tick callback predates the wire extension. Give it the same
+ * stock fields and sparse metadata in a private view; USB reads the real
+ * stock reply. Pay the copy cost only while a module subscribes. */
+static u32 callback_record[DK_REPLY_STOCK / 4];
+static const volatile u16 *callback_view(const volatile u16 *rec)
+{
+    if (!rec)
+        return 0;
+    for (u32 i = 0; i < DK_REPLY_STOCK / 4; ++i)
+        callback_record[i] = ((const volatile u32 *)rec)[i];
+    for (u32 i = 0; i < DL_DG_WORDS; ++i)
+        callback_record[diag_off(i) / 4u] = dl_reply_extension[i];
+    const volatile uint32_t *ack = dl_reply_extension + DL_DG_WORDS;
+    if ((ack[0] >> 16) == DL_ACK_MAGIC || (ack[0] >> 16) == DL_STATS_MAGIC)
+        for (u32 i = 0; i < 3u; ++i)
+            callback_record[DL_ACK_OFF / 4u + i] = ack[i];
+    return (const volatile u16 *)callback_record;
+}
+#endif
+
+#ifdef DK_REPLY_STOCK
+#define DL_DIAG_OFFSET(j) (4u * (j))
+#define DL_HAVE_RECORD 1
+#define DL_ACK_RECORD ((const volatile u16 *)(dl_reply_extension + DL_DG_WORDS))
+#define DL_ACK_HALF(j) (j)
+#else
+#define DL_DIAG_OFFSET(j) diag_off(j)
+#define DL_HAVE_RECORD rec
+#define DL_ACK_RECORD rec
+#define DL_ACK_HALF(j) (DL_ACK_OFF / 2u + (j))
+#endif
+
 int dl_diag(u32 *out, u32 n)
 {
+#ifdef DK_REPLY_STOCK
+    const volatile u16 *rec = (const volatile u16 *)dl_reply_extension;
+    u32 generation = dl_reply_generation;
+    if (generation & 1u)
+        return -2;
+#else
     const volatile u16 *rec = (const volatile u16 *)dl_rec_lit;
+#endif
     u32 j, w0, count;
     if (!rec)
         return -1;
-    w0 = (u32)rec[diag_off(0) / 2u] | ((u32)rec[diag_off(0) / 2u + 1u] << 16);
+    w0 = (u32)rec[DL_DIAG_OFFSET(0) / 2u] | ((u32)rec[DL_DIAG_OFFSET(0) / 2u + 1u] << 16);
     if ((w0 & 0xffffu) != DL_DG_MAGIC)
         return -2;
     count = w0 >> 16;
@@ -228,9 +268,13 @@ int dl_diag(u32 *out, u32 n)
     if (count > n)
         count = n;
     for (j = 0; j < count; j++) {
-        u32 h = diag_off(j) / 2u;
+        u32 h = DL_DIAG_OFFSET(j) / 2u;
         out[j] = (u32)rec[h] | ((u32)rec[h + 1u] << 16);
     }
+#ifdef DK_REPLY_STOCK
+    if (dl_reply_generation != generation)
+        return -2;
+#endif
     return (int)count;
 }
 
@@ -277,13 +321,25 @@ void dl_tick(int len, const u16 *src, int reclen, const volatile u16 *rec)
     u32 tx, e0, total, words;
     void (*cb)(const volatile u16 *) = dl_tick_cb;
     (void)src;
+#ifdef DK_REPLY_STOCK
+    extern u32 sb_frame(u32,u16*,u32*) __attribute__((weak));
+    if (sb_frame && len == 0x802 && reclen >= DK_REPLY_STOCK) {
+        u32 msg[6];
+        msg[0] = sb_frame((u32)len,(u16 *)src,msg);
+        for (u32 j=0;j<(msg[0] ? 6u : 1u); ++j)
+            put_word(dl_tx_lit, (DK_REPLY_STOCK-24u)/2u, j, msg[j]);
+    }
+    if (cb)
+        cb(callback_view(rec));
+#else
     if (cb)
         cb(rec);
+#endif
     {
         u32 (*scb)(u32, u32, u32) = dl_stats_cb;
-        if (scb && rec && rec[DL_ACK_OFF / 2u] == DL_STATS_MAGIC) {
+        if (scb && DL_HAVE_RECORD && DL_ACK_RECORD[DL_ACK_HALF(0)] == DL_STATS_MAGIC) {
             /* the slot holds a tag and two window words: three 32-bit words, the low half first (like the acknowledgement's) */
-            const volatile u16 *p = rec + DL_ACK_OFF / 2u;
+            const volatile u16 *p = DL_ACK_RECORD + DL_ACK_HALF(0);
             scb((u32)p[0] | ((u32)p[1] << 16), (u32)p[2] | ((u32)p[3] << 16),
                 (u32)p[4] | ((u32)p[5] << 16));
         }
@@ -293,6 +349,9 @@ void dl_tick(int len, const u16 *src, int reclen, const volatile u16 *rec)
     tx = dl_tx_lit;
     e0 = ((u32)len / 2u + 1u) & ~1u;
     total = (u32)reclen / 2u;
+#ifdef DK_REPLY_STOCK
+    if (sb_frame && total >= DK_REPLY_STOCK/2u) total = (DK_REPLY_STOCK-24u)/2u;
+#endif
     words = (total > e0 + 2u && total < 0x600u) ? (total - e0) / 2u : 0u;
     if (st == DL_START) {
         if (words < 4u) {
@@ -315,12 +374,12 @@ void dl_tick(int len, const u16 *src, int reclen, const volatile u16 *rec)
     }
     if (st == DL_BUSY) {
         u32 idx;
-        if (rec && rec[DL_ACK_OFF / 2u] == DL_ACK_MAGIC) {
-            u32 cum = rec[DL_ACK_OFF / 2u + 1u];
-            u32 xs = rec[DL_ACK_OFF / 2u + 2u];
+        if (DL_HAVE_RECORD && DL_ACK_RECORD[DL_ACK_HALF(0)] == DL_ACK_MAGIC) {
+            u32 cum = DL_ACK_RECORD[DL_ACK_HALF(1u)];
+            u32 xs = DL_ACK_RECORD[DL_ACK_HALF(2u)];
             if ((xs & 0xffu) == l->xid) {
                 u32 status = xs >> 8;
-                l->nerr = rec[DL_ACK_OFF / 2u + 3u];
+                l->nerr = DL_ACK_RECORD[DL_ACK_HALF(3u)];
                 if (cum > l->acked && cum <= l->nchunks) {
                     l->acked = cum;
                     l->stall = 0;

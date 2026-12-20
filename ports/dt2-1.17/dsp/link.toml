@@ -11,8 +11,108 @@ sha256 = "418515de8832faaa693bd7424adcd86687fea642b49c15f3490d48a0a2481f56"
 mark = "D"
 rule = "fw/dsp/link:sharc_func"
 
+[[anchor]]
+name = "dsp.link.site.ex_copy"
+cpu = "sharc"
+kind = "code"
+addr = 0x28387f26
+pm = 0x1c3f93
+len = 4
+sha256 = "9046e846d04db4640dd6192f1cf4ffb8aa8b5f9a57749af5ea30e3234fbb3006"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.site.ex_private"
+cpu = "sharc"
+kind = "code"
+addr = 0x28387f20
+pm = 0x1c3f90
+len = 6
+sha256 = "267b505a76cb0f8fcbf898c2418b5f47d9378d69516ac7c999a550d45067da60"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.site.live_boot_wire_size"
+cpu = "sharc"
+kind = "code"
+addr = 0x28390140
+pm = 0x1c80a0
+len = 4
+sha256 = "16ed86153ec020d82d62c405ffde99410370ce4cf94951ecd73ee98cd7ba41a4"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.site.live_lp0_event"
+cpu = "sharc"
+kind = "code"
+addr = 0x2838fc6a
+pm = 0x1c7e35
+len = 6
+sha256 = "53ab106290bfc1300551d5e799c0c647a8e82dca165d48e9007c3bdc0ed6ff54"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.site.live_lp0_rearm"
+cpu = "sharc"
+kind = "code"
+addr = 0x2838fc86
+pm = 0x1c7e43
+len = 6
+sha256 = "d888520c941b6ac756138afed2bc8aa61608bd4830cd4fc8c0a92c7eb6e30174"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.value.live_reply_a"
+cpu = "sharc"
+kind = "value"
+addr = 0x266220
+src = 0x2838f8fa
+len = 6
+sha256 = "9c0316b779dbdf55121ea0c1212e2a7c03b523cf1f85470c529e8ee8a2f9a219"
+mark = "D"
+rule = "fw/dsp/link:sharc_literal"
+
+[[anchor]]
+name = "dsp.link.value.live_reply_b"
+cpu = "sharc"
+kind = "value"
+addr = 0x267220
+src = 0x2838f906
+len = 6
+sha256 = "d6f4593aafdeeb2bacc0d9f087f1cd7d4373ce71341bec93a5882446b24be603"
+mark = "D"
+rule = "fw/dsp/link:sharc_literal"
+
+[[anchor]]
+name = "dsp.link.value.live_request_tag"
+cpu = "sharc"
+kind = "value"
+addr = 0x268240
+src = 0x2838fc6a
+len = 6
+sha256 = "53ab106290bfc1300551d5e799c0c647a8e82dca165d48e9007c3bdc0ed6ff54"
+mark = "D"
+rule = "fw/dsp/link:sharc_mem_addr"
+
 [[hook]]
 name = "dsp.link.hook.block_tail"
 site = "dsp.link.site.block_tail"
 mode = "before"
 clobbers = ["r10-r11", "r13-r15", "i2-i3", "i5", "astat"]
+
+[[hook]]
+name = "dsp.link.hook.ex_private"
+site = "dsp.link.site.ex_private"
+mode = "before"
+clobbers = ["r0", "r2", "i4", "astat"]
+
+[[hook]]
+name = "dsp.link.hook.live_lp0_event"
+site = "dsp.link.site.live_lp0_event"
+mode = "before"
+clobbers = ["r4"]

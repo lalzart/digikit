@@ -221,3 +221,17 @@ pub unsafe extern "C" fn sdk_delete(root: u32, path: *const u8) -> i32 {
     unlock();
     busy(r)
 }
+
+// Native adapters use the same writer; no second file or recovery implementation.
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_file_create(root: u32, path: *const u8, size: u32, hash4: *const u8, flags: u32) -> i32 {
+    sdk_create(root, path, size, hash4, flags)
+}
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_file_write(handle: i32, offset: u32, data: *const u8, n: u32) -> i32 {
+    sdk_write(handle, offset, data, n)
+}
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_file_close(handle: i32, hash4: *mut u8) -> i32 { sdk_close(handle, hash4) }
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_file_abort(handle: i32) -> i32 { sdk_abort(handle) }

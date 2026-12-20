@@ -584,3 +584,150 @@ mark = "D"
 users = ["tests/regression"]
 codegen = false
 doc = "The second filesystem word of the superblock copy in RAM (u32; set by 0x4015a928): 0 asks for the filesystem check at the next main screen, the check sets 1. The operand of the load in 0x4015a8e6. A device test reads it (the [ui.boot_window] fs_checked_ptr fact)."
+
+[[site]]
+name = "cf.storage.site.live_resource_resolve"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4fefffe8, 0x48d77c04, 0x246f001c, 0x286f0020], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 resource resolve interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.storage.hook.live_resource_resolve"
+site = "cf.storage.site.live_resource_resolve"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.storage.site.live_resource_key"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0xfaf82f02, 0x242f000c, 0x4ab944f2, 0xbd686730], offset = 2, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 resource key interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.storage.hook.live_resource_key"
+site = "cf.storage.site.live_resource_key"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.storage.site.live_resource_open"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e56fffc, 0x2f0a2f02, 0x246e000c, 0x4a8a6732], offset = 0, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 resource open interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.storage.hook.live_resource_open"
+site = "cf.storage.site.live_resource_open"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.storage.site.live_resource_size"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0xfb4a2f0a, 0x2f024ab9, 0x44f2bd68, 0x67464879], offset = 2, len = 10 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 resource size interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.storage.hook.live_resource_size"
+site = "cf.storage.site.live_resource_size"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.storage.site.live_resource_read"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f0a, 0x2f02242f, 0xc246f, 0x144ab9], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 resource read interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.storage.hook.live_resource_read"
+site = "cf.storage.site.live_resource_read"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.storage.site.live_resource_name"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xfebc48d7, 0x7cfc262f, 0x148242f], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 resource name interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.storage.hook.live_resource_name"
+site = "cf.storage.site.live_resource_name"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.storage.site.live_resource_close"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a246f, 0x84a8a, 0x67324aaa, 0xc672c], offset = 0, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 resource close interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.storage.hook.live_resource_close"
+site = "cf.storage.site.live_resource_close"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."

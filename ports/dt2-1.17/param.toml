@@ -21,6 +21,16 @@ mark = "D"
 rule = "fw/param:cf_words"
 
 [[anchor]]
+name = "cf.param.fn.live_set_glide_word"
+cpu = "cf"
+kind = "code"
+addr = 0x400d91e2
+len = 46
+sha256 = "40e5b17cf6c3bfd1037a1ef24272cd7ceacf3dc651c4ed5e75b2b8aeae5cd76d"
+mark = "D"
+rule = "fw/param:cf_words"
+
+[[anchor]]
 name = "cf.param.fn.set_value"
 cpu = "cf"
 kind = "code"
@@ -39,6 +49,16 @@ len = 10
 sha256 = "12092c8f585bfbb2cb2fe79cc74bf53c603cf2823f8d49667cc0e42923ad010d"
 mark = "D"
 rule = "fw/param:cf_func"
+
+[[anchor]]
+name = "cf.param.site.live_mirror_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4002d7b6
+len = 4
+sha256 = "04a10ba70be7033cdb9fb1209b6eef6521a54ce724af24a27b4060ee781e15d3"
+mark = "D"
+rule = "fw/param:cf_words"
 
 [[anchor]]
 name = "cf.param.sites.descriptor_table.bound.0"
