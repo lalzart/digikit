@@ -1,6 +1,26 @@
 # Sketchbook development in the DigiKit fork
 
-Use [downstream](https://github.com/lalzart/digikit/tree/downstream) for integrated development. Keep [main](https://github.com/lalzart/digikit/tree/main) synchronized with [ElekLabs](https://github.com/ElekLabs/digikit) by fast-forward. A pull request can come directly from a branch on this fork.
+Use [downstream](https://github.com/lalzart/digikit/tree/downstream) as the primary development and integration branch for this fork.
+
+## Branch policy
+
+| Branch | Role |
+| --- | --- |
+| `main` | Exact mirror of [ElekLabs/digikit main](https://github.com/ElekLabs/digikit/tree/main). Synchronize by verified fast-forward. |
+| `downstream` | Our main development branch. Integrate tested features and prepare releases here. |
+| New feature or fix branches | Branch from the current `downstream` tip for work on our fork; merge back to `downstream` after appropriate checks. |
+| Upstream contribution branches | Branch from the current mirrored `main`; isolate the relevant change, and open a PR to ElekLabs only when requested. |
+| Release tags | Preserve tested source snapshots. |
+
+Use `origin` for lalzart/digikit and `upstream` for ElekLabs/digikit.
+When adopting upstream changes, synchronize the fork's `main` first, then
+merge it into `downstream`, review conflicts and run regression checks.
+Keep local development merges out of `main`. Inspect divergent history before
+moving a branch. Do not rewrite published history to simplify synchronization.
+
+The review branches below are upstream contribution snapshots based on
+upstream main or their stated prerequisites. Leave them intact and create new
+downstream feature branches with distinct names.
 
 For the original bundled release, use [sketchbook-v0.7.0](https://github.com/lalzart/digikit/tree/sketchbook-v0.7.0). Its [build instructions](https://github.com/lalzart/digikit/blob/sketchbook-v0.7.0/README.md) describe the project-enabled build with Capicola on Digitakt II OS 1.17. The release source is also on `sketchbook/stabilization`. Keep that line separate from the current Core.
 
