@@ -11,6 +11,7 @@ crate-type = ["staticlib"]
 [features]
 default = []
 package-image = []
+bundled = []
 
 [dependencies]
 dkrt-sdk = { path = "../../sdk" }

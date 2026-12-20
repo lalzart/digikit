@@ -45,7 +45,7 @@ int32_t key_unsubscribe(key_subscriber fn)
     return KEYS_NONE;
 }
 
-uint32_t key_walk(void *vc, void *ev)
+uint32_t key_walk(void *vc, const void *ev)
 {
     for (uint32_t i = 0; i < KEY_SUBSCRIBER_SLOTS; i++) {
         key_subscriber fn = slots[i];

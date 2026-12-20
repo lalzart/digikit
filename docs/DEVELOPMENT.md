@@ -1,9 +1,17 @@
 # Developing digikit
 
-The details behind the [README](../README.md): firmware files, the emulator and its options, tests, analysis tools and the repository
+The details behind the [DigiKit guide](../DIGIKIT.md): firmware files, the emulator and its options, tests, analysis tools and the repository
 layout. For modules see [MODULE-AUTHORING.md](MODULE-AUTHORING.md) and [PATCHING.md](PATCHING.md); for tests [TESTING.md](TESTING.md).
 
 For version ownership and preview/apply commands, see [Releasing digikit](RELEASING.md).
+
+For the bundled Digitakt II OS 1.17, run [the Sketchbook builder](../tools/sketchbook/README.md) from the repository root with `./build-sketchbook.sh`. It prepares the shared memory layout on disposable copies. You can then [audit the combined build](../runtime/platform/live-samples/README.md#audit-a-combined-build) against its adapter manifests.
+
+For save and retry experiments, [inspect memory ownership](../runtime/platform/live-samples/README.md#inspect-memory-ownership)
+and read the offline diagnostics from a completed emulator run.
+
+For Sketchbook performance work, [measure recording overhead](../runtime/platform/live-samples/README.md#measure-recording-overhead)
+and check the matching audio windows before interpreting the guest counters.
 
 ## Firmware files
 

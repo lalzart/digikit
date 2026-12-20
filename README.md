@@ -1,151 +1,106 @@
-# digikit
+# Sketchbook for Digitakt II
 
-New machines and effects for your Digitakt II and Digitone II.
+**Record into a buffer. Play it from a track. Freeze the parts worth keeping.**
 
-digikit patches your own copy of the stock firmware once, with a small runtime. After that you load machines and effects as modules from the card, and change them without flashing again.
+Sketchbook turns four recording buffers into playable sound sources on the Digitakt II. You can sequence a rhythm before you know what it will sound like, then play new material into it while the pattern runs.
 
-> 🧪 **digikit is experimental.** Flashing modified firmware is at your own risk. A stable release comes with 1.0.0.
+This is the **Sketchbook 0.7.0** project build of [DigiKit](DIGIKIT.md), with Core 0.14.2 and Capicola 0.1.0 for STRETCH. It targets **Digitakt II OS 1.17 only**. The build produces a single OS file with the modules included.
 
-[Open the site](https://eleklabs.github.io/digikit/) · [Browse modules](https://eleklabs.github.io/digikit/modules/)
+[Build and install](#build-and-install) · [First recording](#first-recording) · [Controls](#controls) · [Saving and recall](#saving-and-recall) · [Recovery](#recovery)
 
-## Screenshots
+> **Experimental firmware.** Back up your projects and samples, keep the stock OS handy and turn down your monitors before testing. Start with a spare project. A verified build can still have bugs on hardware. This project is independent of Elektron.
 
-<!-- readme-shots:start -->
-<table>
-  <tr>
-    <td align="center" valign="top"><a href="apps/web/public/images/device-modules.png"><img src="apps/web/public/images/device-modules.png" alt="The MODULES list on the device" width="256"></a><br><sub>Pick which modules load</sub></td>
-    <td align="center" valign="top"><a href="apps/web/public/images/device-digikit.png"><img src="apps/web/public/images/device-digikit.png" alt="The DIGIKIT menu on the device" width="256"></a><br><sub>About, health, memory, modules</sub></td>
-  </tr>
-</table>
+## The idea
 
-<table>
-  <tr>
-    <td align="center" valign="top"><a href="docs/images/workbench-emulator.png"><img src="docs/images/workbench-emulator-thumb.png" alt="The workbench emulator page" width="280"></a><br><sub>The real firmware on your computer</sub></td>
-    <td align="center" valign="top"><a href="docs/images/workbench-transfer.png"><img src="docs/images/workbench-transfer-thumb.png" alt="The workbench Transfer page" width="280"></a><br><sub>Install modules over USB</sub></td>
-    <td align="center" valign="top"><a href="docs/images/workbench-remote.png"><img src="docs/images/workbench-remote-thumb.png" alt="The workbench Remote page" width="280"></a><br><sub>Press keys and turn encoders from your computer</sub></td>
-  </tr>
-</table>
-<!-- readme-shots:end -->
+Suppose T9 plays a chopped rhythm and T16 stretches the same sound into a long texture. Point both tracks at **BUF 1**. Record a chord, a fragment of a record or a bar from another track. Both parts now play the same material in different ways.
 
-## Features
+When you like the rhythm, select T9 and press **TRK + SONG** from the normal track screen. Record something else into BUF 1. T9 keeps the chord. T16 picks up the new sound on its next trigger. You can keep experimenting without stopping to name each pass, find a sample slot or rebuild the pattern.
 
-- New machine types next to the stock ones, with their own parameters and DSP code
-- Up to 3 effects of your own, each with its own FX page, as a master insert or as a send effect with a send amount per track (SETTINGS > FX ROUTING)
-- Modules load from the card at boot: install or change them over USB without flashing again
-- Boot-loop protection: after two failed starts, the box starts without modules and shows why
-- Safe mode: hold RECORD at power-on to start without modules
-- A guard that mutes a misbehaving machine instead of silencing the whole device
-- digikit keeps its modules and settings in its own area of the card, which the stock firmware never uses (82 MiB on the Digitakt II, about 22 GiB on the Digitone II), so your projects and kits stay stock
-- A desktop emulator that runs the real firmware (ColdFire and SHARC DSP), for testing before you flash
-- Remote control and debugging over USB: press keys, read the event log, peek at memory
-- A module SDK and test suite, still in development
+That distinction is the whole workflow. **Assign** means “follow whatever I record here next.” **Freeze to Track** means “keep this performance.”
 
-## Modules
+## First recording
 
-Machines, effects and tools are loaded from the card at run time. The [Modules page](https://eleklabs.github.io/digikit/modules/) lists them, with their source, and installs them. Each module's own README is in its folder under [`modules/`](modules/).
+1. Create or open a **named test project**. Choose a spare audio track, for example T9 using ONESHOT. Assignment changes that track’s sample selection.
+2. Tap **SONG** to open Sketchbook. Set **A** to BUF 1, **B** to MAIN, **C** to MONO, **D** to 16 steps and **F** to NOW.
+3. Start a pattern you can hear, or play sounds into MAIN. Press **FUNC + SONG** to record. The SAMPLING light stays red during capture. Wait for **READY**.
+4. Stop the pattern. Tap **RIGHT** to hear the recording directly. Tap RIGHT again to stop. This audition bypasses the destination track’s processing.
+5. Press and release **YES**, then tap **TRIG 9**. Press **SRC** to leave Sketchbook. Trigger T9. Its sample field should show **BUF1**.
+6. Record a second pass into BUF 1. Trigger T9 again to hear the replacement. To keep this pass, open Sketchbook, select BUF 1, **hold SONG and tap TRIG 9**. Wait for **SAVED** before switching projects or powering down.
 
-## Quick start
+For a single instrument plugged into the left jack, choose **EXT** on B and **L** on C. Use **L R** for stereo. When resampling MAIN, mute any previous layers you don’t want to record again.
 
-You need Chrome or Edge, and your device's stock firmware file from Elektron's support site: **Digitakt II OS 1.17** or **Digitone II OS 1.12**.
+## Controls
 
-1. On the [Firmware page](https://eleklabs.github.io/digikit/firmware/), choose your stock `.syx`. It is patched in the browser and not uploaded.
-2. Flash it to the device over USB from the same page.
-3. On the [Transfer page](https://eleklabs.github.io/digikit/transfer/), install modules. On the device, tick them in SETTINGS > DIGIKIT > MODULES and choose APPLY & RESTART.
+| In Sketchbook | Action |
+| --- | --- |
+| A | Choose BUF 1–4. Each buffer remembers its settings. |
+| B | Record MAIN, EXT or an individual track, T1–T16. |
+| C | Choose MONO, L, R or L R. MONO averages both channels. |
+| D | Set 1–128 sixteenth notes, up to 30 seconds at the current tempo. |
+| F | Start immediately (NOW), on a bar (BAR), at a step (STEP) or with the next played trig (KEY). |
+| G | Pick the cue in STEP mode. Hold FUNC to move 16 steps. |
+| FUNC + SONG | Arm, disarm or end a recording early. NO cancels a replacement and keeps the previous completed take. |
+| YES, then TRIG | Link a track to the selected buffer. Multiple tracks can follow one buffer. |
+| Hold SONG + TRIG | Freeze the selected recording to that track. Tap more trigs during the same hold to share it. |
+| DOWN | Inspect recordings and see which tracks use them. |
+| RIGHT, transport stopped | Audition or stop the selected recording. |
 
-digikit has run on a real Digitakt II. The Digitone II is tested in the emulator only.
+**Quick Freeze** works outside Sketchbook. Select a linked track with **TRK + TRIG**, then hold **TRK** and tap **SONG**. This keeps the track’s own take, even if the panel highlights another buffer.
 
-## If something goes wrong
+**ONESHOT, GRID, REPITCH, WERP and STRETCH** can all play Sketchbook sources. SLICE and MIDI cannot. On STRETCH’s SRC page, **C** switches between stock stretching (OFF) and Capicola (ON). **D** selects the source and **G** sets BARS.
 
-- If a module stops the box from starting, it starts without modules after two failed tries and shows why.
-- Hold RECORD at power-on to start without modules. Then untick the module in SETTINGS > DIGIKIT > MODULES and restart.
-- To remove digikit, flash your stock `.syx` the same way.
-- If the device does not start at all, hold FUNC while powering on to reach the STARTUP menu, and send the stock OS over MIDI DIN ([details](docs/PATCHING.md#recovery)).
+## Saving and recall
 
-digikit never changes the bootloader. Keep your stock `.syx`.
+| Track display | What you have |
+| --- | --- |
+| BUF1–BUF4 | A live link. The next completed recording replaces the sound on future triggers. Live audio is temporary. |
+| F1–F16 | A frozen snapshot in RAM. Check the save status before leaving the project. |
+| S1–S128 | A saved take in this project. It can be used on more than one track or pattern. |
+
+Freeze to Track and Quick Freeze save automatically in a named project. **SAVING TAKE** means the write is still in progress. If you see **RAM ONLY THIS PROJECT** or **RETRY SAVE**, keep the machine on and resolve the warning before moving on. Use **Save Project** for your other kit and pattern changes.
+
+To reuse a take, open the SRC sample picker with **D**, go to bank A and press **LEFT** again to reach **BUF**. Scroll past the four live buffers to the saved takes and confirm with **YES**. Choosing a regular sample or OFF replaces that track’s link. Individual step sample locks still work.
+
+Sketchbook shares sample RAM with the rest of the project. It uses no ordinary sample slots. The project can hold up to 128 distinct saved takes if memory permits. Stereo uses twice the audio memory of mono. Older Sketchbook builds cannot read the new single-channel files.
+
+[Detailed player guide and troubleshooting](modules/tool/machine-lab/sketchbook/README.md)
+
+## Build and install
+
+### Build your own OS file
+
+Use the source archive for this version or the **sketchbook/stabilization** branch of this fork. The commands below assume you are in the repository root. The original firmware is yours to supply and stays on your computer.
+
+1. Get the original **Digitakt II OS 1.17** SysEx file from [Elektron Support](https://www.elektron.se/support). Keep an untouched copy for recovery. Put a copy at `firmware/Digitakt_II_OS1.17.syx`.
+2. On macOS, install Xcode Command Line Tools, Git, [rustup](https://rustup.rs/) and either Python 3.12 or [uv](https://docs.astral.sh/uv/). Install the compiler prerequisites with `brew install gmp mpfr libmpc isl zstd`. See [build details](tools/sketchbook/README.md) for tool versions and cache options.
+3. Run the following from a terminal. The first full build downloads and compiles tools and can take over an hour. The check alone only validates your input file.
+
+```sh
+./build-sketchbook.sh --check
+./build-sketchbook.sh
+```
+
+The last line gives the path to **Sketchbook-DT2-1.17.syx** inside a new directory under `out/sketchbook/`. The normal build requires an exact match with the [audited image](docs/findings/206-sketchbook-hook-audit.md). If a check fails, stop there. The script never sends anything to the instrument.
+
+### Install on the instrument
+
+1. Back up your work with Elektron Transfer. Keep your original OS file and read [Recovery](#recovery) first. Use reliable power and a direct USB connection.
+2. Connect the **Digitakt II** in Elektron Transfer. On the instrument open **SETTINGS → SYSTEM → OS UPGRADE**.
+3. On Transfer’s **DROP** page, drop the generated **Sketchbook-DT2-1.17.syx**. Leave power and USB connected until the upgrade and restart finish.
+4. A fresh DigiKit setup enables Sketchbook and Capicola by default. If you already use DigiKit, open **SETTINGS → DIGIKIT → MODULES**, check both selections and choose **APPLY & RESTART** if needed. No separate module upload is required.
+5. Tap **SONG** and try the [first recording](#first-recording) in your test project.
+
+### Recovery
+
+If a module interferes with startup, hold **RECORD** while powering on to start without modules. Review the module selection in the DIGIKIT menu. To return to stock, install your original Elektron OS file using the normal upgrade procedure. Stock OS cannot play Sketchbook links.
+
+If normal startup fails, hold **FUNC** while powering on to reach the startup menu. Its OS recovery uses **MIDI DIN**. Follow the [full recovery procedure](docs/PATCHING.md#recovery) with the original stock file.
 
 ## For developers
 
-The repository also holds the desktop workbench, with the emulator, Transfer (modules and samples), Remote and Firmware pages, and the tools to build, test and load modules.
+- [Build inputs, verification and development builds](tools/sketchbook/README.md)
+- [Sketchbook panel](modules/tool/machine-lab/sketchbook/) and [recorder service](runtime/platform/live-samples/README.md)
+- [General DigiKit guide](DIGIKIT.md) and [development setup](docs/DEVELOPMENT.md)
+- [DigiKit license](LICENSE), [notices](NOTICE) and [Capicola credits](tools/sketchbook/NOTICE.md)
 
-### Setup
-
-You need [mise](https://mise.jdx.dev/) and [uv](https://docs.astral.sh/uv/). Then, once:
-
-```sh
-mise install
-mise run setup              # Python and web dependencies
-mise run patch:toolchains   # the compilers for module code
-mise run gen:core           # the shared generated core of the emulator's DSP
-```
-
-### Firmware files
-
-Put `Digitakt_II_OS1.17.syx` and `Digitone_II_OS1.12.syx` in `firmware/`. No Elektron firmware is in this repository. Supply your own files. [Generate a firmware catalog (HTML)](docs/FIRMWARE.md#generate-a-sharc-catalog-from-a-syx) from either firmware file, or see the [firmware guide](docs/FIRMWARE.md) for main-OS analysis.
-
-### Flash from the command line
-
-```sh
-mise run patch -- --firmware firmware/Digitakt_II_OS1.17.syx -o out/patch/digikit-dt2.syx
-mise run patch:preflight -- out/patch/digikit-dt2.syx      # must print PREFLIGHT OK
-```
-
-Without `--modules`, the device's patch set from `devices/*.toml` is applied; `--set NAME` picks another. Only flash images that pass the preflight. Open Elektron Transfer, connect the device over USB, and drop the `.syx` on it while the device shows its main screen. When the transfer ends, the device asks to upgrade: press **YES**. After the restart, SETTINGS > DIGIKIT shows the runtime.
-
-Some modules are patched into the image instead of loaded from the card, such as the black intro (`core/introblank`). [PATCHING.md](docs/PATCHING.md) has the details.
-
-### Load a module on the device
-
-With the runtime flashed and the device connected over USB:
-
-```sh
-mise run dk:run -- digikit/pluck --port Digitakt --seconds 60
-```
-
-This builds the module, uploads it, selects it, restarts the device and shows the log. Then pick **PLUCK** as the machine of a track. Useful while testing:
-
-```sh
-mise run dk:log -- --port Digitakt follow                       # follow the debug log (saved under out/runs/device-logs/)
-mise run dk:log -- --port Digitakt level debug                  # log more: levels error, warn, info (default), debug, trace
-mise run dk:screen -- --port Digitakt out/runs/shots/screen.png # a screenshot of the display
-mise run dk:store -- --port Digitakt ls                         # the files of the store
-```
-
-### Run the emulator
-
-```sh
-mise run emu:ready -- dt2 --syx firmware/Digitakt_II_OS1.17.syx   # once: boot the firmware and save its state (about 2 minutes)
-mise run workbench -- firmware/Digitakt_II_OS1.17.syx   # the stock firmware
-mise run workbench -- out/patch/digikit-dt2.syx         # your patched image
-```
-
-The emulator's DSP does not run in real time yet, so audio plays slower than on the device. The `dk:*` commands work with the emulator too: use `--emu` instead of `--port Digitakt`.
-
-### Write a module
-
-Start with `mise run module:new -- machine AUTHOR/NAME` (or `fx`, `service`) and follow [the module guide](docs/MODULE-AUTHORING.md). `mise run module:check ID` runs the module's conformance tests and its own tests.
-
-### Further reading
-
-- [Writing modules](docs/MODULE-AUTHORING.md) and the [DSP development loop](docs/MODULE-AUTHORING.md#dsp-development-loop)
-- The [SDK](sdk/README.md) and the [module reference](modules/README.md)
-- [Patching, flashing and recovery in detail](docs/PATCHING.md)
-- [Architecture](docs/ARCHITECTURE.md): the layers, the interfaces between them, device data, profiling and the emulator boundary
-- [Developing digikit](docs/DEVELOPMENT.md): [previews](docs/DEVELOPMENT.md#visible-preview), [fast iteration](docs/DEVELOPMENT.md#fast-iteration-runtime-ui-and-modules), analysis tools, repository layout
-- [Contributing](CONTRIBUTING.md)
-- Project internals: [testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [research findings](docs/FINDINGS.md)
-
-## Licence
-
-digikit ([github.com/ElekLabs/digikit](https://github.com/ElekLabs/digikit)) is licensed under
-AGPL-3.0-or-later ([LICENSE](LICENSE)), with additional terms under section 7 of the AGPL
-(attribution, origin and names) in [NOTICE](NOTICE). Keep NOTICE and the attribution
-"digikit by Em D - https://github.com/ElekLabs/digikit" in copies and modified versions; a
-user interface of a covered work shows it in its About, credits or footer area.
-
-The licence covers the code here only; it gives no rights to Elektron's software or
-firmware. digikit is not affiliated with or endorsed by Elektron. Digitakt, Digitone and
-Syntakt are trademarks of Elektron Music Machines. Container format knowledge comes from
-`mischa85/elektron-firmware-tool` (MIT); some architecture facts from
-`lalzart/digitakt-ii-firmware-research-public`. The public SHARC+ assembler `ElekLabs/selache` (a fork of `js216/selache`)
-is used only as a read-only cross-check. `tools/coldfire/ghidra/ColdfireEMAC` contains files from
-Ghidra under the Apache License 2.0.
+Built on [ElekLabs’ DigiKit](https://github.com/ElekLabs/digikit). The optional STRETCH engine comes from [Heavylight Industries](https://github.com/heavylight-industries/capicola) and [hy3na-k1ng’s Digitakt II port](https://github.com/hy3na-k1ng/dt2-capicola).

@@ -110,6 +110,17 @@ fn fresh_card() -> FakePlatform {
     FakePlatform::new(profiles::ALL[0])
 }
 
+fn check_initial_selection(r: &Record) {
+    #[cfg(not(feature = "bundled"))]
+    assert_eq!(r.count, 0);
+    #[cfg(feature = "bundled")]
+    {
+        assert_eq!(r.count, 2);
+        assert!(r.paths[0].starts_with(b"modules/sketchbook.dkm\0"));
+        assert!(r.paths[1].starts_with(b"modules/capicola.dkm\0"));
+    }
+}
+
 fn written_sectors(f: &FakePlatform) -> Vec<u32> {
     let mut v: Vec<u32> = f.writes.borrow().iter().map(|w| w.0).collect();
     v.sort();
@@ -132,7 +143,8 @@ fn a_fresh_device_that_does_not_reach_the_stable_period_boots_safe_on_the_third_
         assert!(held(&f).is_none(), "a fresh card has no record");
         assert!(!boot(&f, End::Early).safe);
         let r = held(&f).expect("the first counted boot created the record");
-        assert_eq!((r.seq, r.boot_counter, r.count), (1, 1, 0));
+        assert_eq!((r.seq, r.boot_counter), (1, 1));
+        check_initial_selection(&r);
         assert_eq!(written_sectors(&f), [L.sel_a()], "only a selection copy was written");
         assert!(!boot(&f, End::Early).safe);
         assert_eq!(counter(&f), 2);
@@ -691,12 +703,14 @@ fn the_boot_counter_writes_one_record_per_step_and_the_clear_takes_the_next_sequ
         let f = fresh_card();
         boot(&f, End::Early);
         let r = held(&f).unwrap();
-        assert_eq!((r.seq, r.boot_counter, r.flags, r.count), (1, 1, 0, 0), "the boot's record: no selection");
+        assert_eq!((r.seq, r.boot_counter, r.flags), (1, 1, 0));
+        check_initial_selection(&r);
         assert_eq!(*f.writes.borrow(), [(L.sel_a(), 512)], "one write for the boot, no header claim");
         new_boot();
         clear_counter_with(&f, 0, false);
         let r = held(&f).unwrap();
-        assert_eq!((r.seq, r.boot_counter, r.flags, r.count), (2, 0, 0, 0), "the clear: next sequence number, counter at the floor");
+        assert_eq!((r.seq, r.boot_counter, r.flags), (2, 0, 0), "the clear: next sequence number, counter at the floor");
+        check_initial_selection(&r);
         assert_eq!(*f.writes.borrow(), [(L.sel_a(), 512), (L.sel_b(), 512)], "one more write, into the other copy");
         // a counter already at the floor writes nothing
         new_boot();

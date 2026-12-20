@@ -935,4 +935,28 @@ pub mod sig {
 
     /// Called by core/ui: the name of the loaded record `owner` (the number `dkrt_ctx_owner` gave: a content module or a service file) into `out`, 32 bytes, NUL padded, as the file's header has it. core/ui keys the SETTINGS rows of an owner by it. OK, or E_NOT_FOUND for a record that is not loaded, with no package, or with a package built before the entry.
     pub type dkrt_record_name = unsafe extern "C" fn(owner: u32, out: *mut u8) -> i32;
+
+    /// Queue an adapter-owned I/O job (owner 0). Same step/done contract as dk_io_post; file calls retain the I/O task context guard.
+    pub type dkrt_io_post = unsafe extern "C" fn(step: usize, done: usize, ctx: *mut u8) -> i32;
+
+    /// Initialize caller-owned 28-byte native file hash state. No firmware or shared state.
+    pub type dkrt_hash32_init = unsafe extern "C" fn(state: *mut u8);
+
+    /// Update caller-owned native file hash state. Any task.
+    pub type dkrt_hash32_update = unsafe extern "C" fn(state: *mut u8, data: *const u8, n: u32);
+
+    /// Finish caller-owned native file hash; returns the stored odd hash.
+    pub type dkrt_hash32_finish = unsafe extern "C" fn(state: *mut u8) -> u32;
+
+    /// Adapter I/O step: begin a file using the existing SDK writer and its task/owner checks.
+    pub type dkrt_file_create = unsafe extern "C" fn(root: u32, path: *const u8, size: u32, hash4: *const u8, flags: u32) -> i32;
+
+    /// Adapter I/O step: sequential aligned file write; existing writer semantics.
+    pub type dkrt_file_write = unsafe extern "C" fn(handle: i32, offset: u32, data: *const u8, n: u32) -> i32;
+
+    /// Adapter I/O step: close and commit through the existing writer.
+    pub type dkrt_file_close = unsafe extern "C" fn(handle: i32, hash4: *mut u8) -> i32;
+
+    /// Adapter I/O step: abort its file through the existing writer.
+    pub type dkrt_file_abort = unsafe extern "C" fn(handle: i32) -> i32;
 }

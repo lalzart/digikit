@@ -9,8 +9,20 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from support import dsp_voice_rig as dv
-from support.fx_rig import DIS, MIX, NFAULT, ONE, P0, WAS, FxRig, Row, f2w, nw, w2f
+from support.fx_rig import (
+    DATA_END,
+    DIS,
+    MIX,
+    NFAULT,
+    ONE,
+    P0,
+    WAS,
+    FxRig,
+    Row,
+    f2w,
+    nw,
+    w2f,
+)
 from support.paths import REPO_ROOT
 
 from tools.firmware import config
@@ -505,48 +517,44 @@ def test_the_dsp_diff_of_the_patched_image_is_the_hook_and_the_placed_code(
         assert len(hooks[f"{0x28000000 + 2 * site:x}"]) == 12
 
 
-def test_a_module_call_leaves_its_site_in_both_reply_records():
-    """The fault table (runtime/platform/dsp-link/src/dsp/dsp-link.inc): the core writes `last` (stage | site << 8 | row byte offset << 16) into its own
-    word and, at once, into both reply records with the header; it clears the module step word `_dk_step` (`_fx_rec[2]`) before the call, and does not
-    touch the records' word 25 (the block tail copies the step there)."""
-    for route, site in ((0, 2), (1, 3)):
-        rig = FxRig(
-            [
-                Row("", ""),
-                Row("_te_half", "_te_state_a", route=route, amounts=(127,) * 16),
-            ]
-        )
-        rec = rig.built.data["_fx_rec"]
-        rig.sess.poke(nw(rec), dv.RING_A)
-        rig.sess.poke(nw(rec) + 1, dv.RING_B)
-        rig.sess.poke(nw(rec) + 2, rig.built.data["_dk_step"])
-        rig.sess.poke(nw(rig.built.data["_dk_step"]), 7)  # an old module step
-        for ring in (dv.RING_A, dv.RING_B):
-            rig.sess.poke(
-                nw(ring) + 298, 9
-            )  # a step the tail copied in an earlier block
-        b = (
-            rig.block(SIGNALS["ramp"], ctx="friendly")
-            if route == 0
-            else rig.send_block(ctx="friendly")
-        )
+@pytest.mark.parametrize("route,site", [(0, 2), (1, 3)])
+@pytest.mark.parametrize("stage", [4, 5], ids=["inside-module", "after-return"])
+def test_a_module_call_leaves_its_site_in_both_reply_records(route, site, stage):
+    """Both alternating buffers carry the call site when execution stops in a module."""
+    rig = FxRig(
+        [Row("", ""), Row("_te_half", "_te_state_a", route=route, amounts=(127,) * 16)],
+        stop_at="_te_half" if stage == 4 else None,
+    )
+    # Allocate two private records past the fixture's code/data workspace.
+    rings = (DATA_END, DATA_END + 4096)
+    table = nw(rig.built.data["_fx_rec"])
+    for i, ring in enumerate(rings):
+        rig.sess.poke(table + i, ring + 2748)
+        rig.sess.poke(nw(ring) + 45, 0xABCDEF01)
+        rig.sess.poke(nw(ring + 2748) + 25, 9)
+    rig.sess.poke(table + 2, rig.built.data["_dk_step"])
+    rig.sess.poke(nw(rig.built.data["_dk_step"]), 7)
+    b = (
+        rig.block(SIGNALS["ramp"], ctx="friendly")
+        if route == 0
+        else rig.send_block(ctx="friendly")
+    )
+    if stage == 4:
+        assert not b.returned
+        assert b.raw["final_pc_sw"] == rig.built.symbols["_te_half"]
+    else:
         assert b.returned, b.halt
-        want = 5 | site << 8 | 96 << 16  # returned, the second row of the table
-        assert rig.symbol_word("_fx_diag", 0) == want, hex(
-            rig.symbol_word("_fx_diag", 0)
-        )
-        for ring in (dv.RING_A, dv.RING_B):
-            assert rig.sess.peek(nw(ring) + 297) == want
-            assert rig.sess.peek(nw(ring) + 45) == 0x20D1A6
-            assert rig.sess.peek(nw(ring) + 298) == 9, (
-                "the records' word 25 is the tail's"
-            )
-        assert rig.sess.peek(nw(rig.built.data["_dk_step"])) == 0, (
-            "cleared at the call; the test effect stores no step"
-        )
-        assert rig.symbol_word("_fx_diag", 4 + route) == 1, (
-            "one module call on this route"
-        )
+    want = stage | site << 8 | 96 << 16
+    assert rig.symbol_word("_fx_diag", 0) == want
+    for ring in rings:
+        base = nw(ring + 2748)
+        assert rig.sess.peek(base + 24) == want
+        assert rig.sess.peek(base) == 0x20D1A6
+        assert rig.sess.peek(base + 25) == 9
+        assert rig.sess.peek(nw(ring) + 45) == 0xABCDEF01
+    assert rig.sess.peek(nw(rig.built.data["_dk_step"])) == 0
+    if stage == 5:
+        assert rig.symbol_word("_fx_diag", 4 + route) == 1
         assert rig.symbol_word("_fx_diag", 5 - route) == 0
 
 

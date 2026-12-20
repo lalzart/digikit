@@ -1,6 +1,6 @@
 # 110. Project identity for digikit stores (DT2 1.17, DN2 1.12)
 
-Trigger: digikit stores data per project and needs a stable project identity. Results are read once from the images. No device run. Marks: **[V]** verified here, **[D]** measured or read once, **[O]** open.
+Trigger: digikit stores data per project and needs a stable project identity. The original results came from the images. Section 6 adds an emulator observation. Marks: **[V]** verified here, **[D]** measured or read once, **[O]** open.
 
 ## 1. The current project slot **[D]**
 
@@ -96,3 +96,18 @@ S is the slot setter DT2 `0x400c11ca` / DN2 `0x400bb7fa` (wrapper DT2 `0x400424a
 | Clear many (function + 0x70) | `0x400a13e6` | `0x4009b55c` | `0x4009b3f8` | 8: `4cd7 7c3c 4fef 0034` = `movem.l (SP),D2-D5/A2-A6; lea 0x34(SP),SP` (the rts follows) | job at 0x38(SP); the vector is re-read from the job (A2 and D5 are at its end); D0.b = AND of the per-slot results |
 
 Each function has one rts; each site is whole instructions and not a branch target. The bytes are equal on all three images (the clear functions resolve on DN2 1.11 by the same strict hashes). The service records a pasted slot only when D0.b is nonzero (the copy reached the card write; the write's own result is not returned); it records every cleared slot whatever the result (a failed clear then archives a `.dkp` that is still needed, which is recoverable, while a cleared slot that gets its old data back is not).
+
+## 6. DT2 1.17 live stamp during a Sketchbook save and reload **[D]**
+
+The [native project test](../../runtime/platform/live-samples/tests/restore-project.ts) used the stock menus in two separate SHARC emulator processes sharing a disposable card and its writes. Neither process supplied a synthetic owner. The test reads the slot byte at `0x4099d5c5`, takes the project data pointer from `*(*0x44f370a0 + 0x10)`, and reads the live stamp at data +8 and the 16 name bytes at data +12. The [owner check](../../runtime/platform/live-samples/src/cf/project-owner.c) reads the listing described in section 5.
+
+| Stage | Slot byte | Live name | Live stamp |
+| --- | --- | --- | --- |
+| First boot | 0 | PRESETS 1643 | `351171EE` |
+| Set T2 to OFF and use Save Project As in slot 001 | 0 | REMEDIAL CABLE | `351171EE` |
+| Fresh boot, before loading the project | 0 | PRESETS 1643 | `351171EE` |
+| Load Project, slot 001 | 0 | REMEDIAL CABLE | `56650DAA` |
+
+The listing stamp used to write and find the track map was `351171EE`. After loading the project, opening Sketchbook restored the frozen T2 take with the regular sample slot at zero. The earlier live assignment on T9 had no saved reference.
+
+The live stamp and slot can stay the same across a name change. The live stamp can also change while loading the same saved project. The initial preset's listing stamp was not measured. This observation cannot establish identity after a slot is cleared, a project is copied or a name is reused. Sketchbook's SBL2 map therefore also checks the full project name and isolates destinations by pattern and kit. See the [trial instructions](../../modules/tool/machine-lab/sketchbook/README.md#two-boot-persistence-trial).

@@ -64,7 +64,7 @@ export const REC_PTRS = DIAG + 0x110;
 export const SV_M13 = DIAG + 0x130; // the registers the stubs pin (sdk/dsp/contract/dk_stub.inc)
 export const SV_M13U = DIAG + 0x134;
 export const SV_I12U = DIAG + 0x138;
-export const STEP_WORD = DIAG + 0x120; // a stand-in for the module step word `_dk_step`; its address is `_dv_rec[2]`
+export const STEP_WORD = DIAG + 0x120; // a stand-in for the module step word `_dk_step`; its address is `_dv_rec_v2[2]`
 export const MASK = DIAG + 0x11c; // `_dv_mask`: the registered types, rebuilt by voice 0 from the table
 export const GUARD = DIAG + 0x200; // the guard's scalars and arrays (_dv_g, 128 bytes)
 /** the contract adapter's data: zero, and not used by a row of the old form */
@@ -102,7 +102,7 @@ export function coreExterns(): Record<string, number> {
     _dv_sv_i12u: SV_I12U,
     _dl_slots: SLOTS,
     _dv_bcw: BCW,
-    _dv_rec: REC_PTRS,
+    _dv_rec_v2: REC_PTRS,
     _dv_mask: MASK,
     _dv_g: GUARD,
     ...ADAPTER,
@@ -443,9 +443,9 @@ _crumb_probe:
     I0 = 0x2009B000;
     R0 = DM(0x2009D030);
     DM(0, I0) = R0;
-    R0 = DM(0x200A0000 + 0x300);
+    R0 = DM(0x200A0000 + 0x38);
     DM(1, I0) = R0;
-    R0 = DM(0x200A2000 + 0x300);
+    R0 = DM(0x200A2000 + 0x38);
     DM(2, I0) = R0;
     R0 = DM(0x2009D034);
     DM(3, I0) = R0;

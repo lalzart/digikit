@@ -334,8 +334,8 @@ describe('core/dsp-voice context and breadcrumbs on the rig', () => {
       expect([out.reads.diag![12], out.reads.diag![13], out.reads.diag![14]], `voice ${v}`).toEqual([want, 1, 1]); // one dispatch, one return
       for (const ring of ['ra', 'rb'] as const) {
         const r = out.reads[ring]!;
-        expect([r[192], r[193], r[213]], `${ring} ${v}`).toEqual([want, 1, 1]);
-        expect(r[45], `${ring} ${v}`).toBe(0x20d1a6); // the header: 0xD1A6, 32 words
+        expect([r[14], r[15], r[16]], `${ring} ${v}`).toEqual([want, 1, 1]);
+        expect(r[0], `${ring} ${v}`).toBe(0x20d1a6); // the header: 0xD1A6, 32 words
         // nothing else in the record was written
         expect(r.filter((x) => x).length, `${ring} ${v}`).toBe(4);
       }
@@ -343,20 +343,20 @@ describe('core/dsp-voice context and breadcrumbs on the rig', () => {
   });
 
   it('the module step word is cleared before the call and the records are left alone', async () => {
-    // The module step is the static word `_dk_step` (its address is `_dv_rec[2]`, dsp-link.inc); the wrapper clears it right before it
-    // calls the routine, so a step copied by the block tail belongs to a call of this block. The reply records' word 298 is the tail's,
+    // The module step is the static word `_dk_step` (its address is `_dv_rec_v2[2]`, dsp-link.inc); the wrapper clears it right before it
+    // calls the routine, so a step copied by the block tail belongs to a call of this block. The reply records' word 25 is the tail's,
     // the wrapper does not touch it.
     const rig = crumbRig();
     rig.setRings();
     rig.setType(1, TYPE);
     rig.setNote(1, 60);
     rig.recWord(2, 0x1b8, 1);
-    rig.dm.set(nw(RING_A) + 298, 7);
-    rig.dm.set(nw(RING_B) + 298, 9);
+    rig.dm.set(nw(RING_A) + 25, 7);
+    rig.dm.set(nw(RING_B) + 25, 9);
     rig.dm.set(nw(STEP_WORD), 5);
     const reads: Record<string, [number, number]> = {
-      ra: [nw(RING_A) + 296, 4],
-      rb: [nw(RING_B) + 296, 4],
+      ra: [nw(RING_A) + 23, 4],
+      rb: [nw(RING_B) + 23, 4],
       step: [nw(STEP_WORD), 1],
     };
     const out = await rig.call(2, { reads, ctx: 'friendly' });
@@ -404,7 +404,7 @@ describe('core/dsp-voice context and breadcrumbs on the rig', () => {
     out = await rig.call(5, { reads, ctx: 'friendly' });
     expect(stopsAt(out, STOCK_BP), out.halt).toBe(true);
     expect(out.reads.diag![12]).toBe(crumb(3, 5, 12));
-    expect(out.reads.ra![192]).toBe(crumb(3, 5, 12));
+    expect(out.reads.ra![14]).toBe(crumb(3, 5, 12));
     expect(out.regs.R3).toBe(out.in.R3);
     expect(out.regs.R5).toBe(out.in.R5);
     // a type below 7 that is not registered either: the engine's own, no stage 3
@@ -430,8 +430,8 @@ describe('core/dsp-voice context and breadcrumbs on the rig', () => {
       // the dispatch counter counts stage 3 passes in this build; the routine is never called, so no return
       expect(out.reads.diag![12]).toBe(crumb(3, 5, t));
       expect(out.reads.diag!.slice(13, 15)).toEqual([1, 0]);
-      expect(out.reads.ra![192]).toBe(crumb(3, 5, t));
-      expect(out.reads.ra![193]).toBe(1);
+      expect(out.reads.ra![14]).toBe(crumb(3, 5, t));
+      expect(out.reads.ra![15]).toBe(1);
       expect(out.regs.R3).toBe(out.in.R3);
       expect(out.regs.R5).toBe(out.in.R5);
     }
@@ -441,7 +441,7 @@ describe('core/dsp-voice context and breadcrumbs on the rig', () => {
     rig.setType(2, 12);
     const ref = await rig.call(5, { reads, ctx: 'friendly' });
     expect(ref.reads.diag![12]).toBe(crumb(3, 5, 12));
-    expect(ref.reads.ra![192]).toBe(crumb(3, 5, 12));
+    expect(ref.reads.ra![14]).toBe(crumb(3, 5, 12));
     // a type below 7 is the engine's own in both builds: no breadcrumb beyond stage 1
     rig = crumbRig(bisect);
     rig.setRings();
@@ -485,8 +485,8 @@ describe('core/dsp-voice build variants on the rig', () => {
         const even = v % 2 === 0 ? 1 : 0;
         expect(out.reads.diag!.slice(12, 15), `${name} ${v}`).toEqual([want, even, even]);
         for (const ring of ['ra', 'rb'] as const) {
-          expect(out.reads[ring]![192]).toBe(want);
-          expect(out.reads[ring]![45]).toBe(0x20d1a6);
+          expect(out.reads[ring]![14]).toBe(want);
+          expect(out.reads[ring]![0]).toBe(0x20d1a6);
         }
         contextIntact(out);
         expect(out.regs.I7, 'RFRAME: I7 = I6, as the stock epilogue').toBe(out.in.I6);
@@ -504,8 +504,8 @@ describe('core/dsp-voice build variants on the rig', () => {
       ] as const) {
         const out = await rig.call(2, { reads, ctx: 'friendly', breaks: [rig.coreSymbols[label]!] });
         expect(out.reads.diag![12], `${name} ${label}`).toBe(crumb(stage, 2, TYPE));
-        expect(out.reads.ra![192]).toBe(crumb(stage, 2, TYPE));
-        expect(out.reads.rb![192]).toBe(crumb(stage, 2, TYPE));
+        expect(out.reads.ra![14]).toBe(crumb(stage, 2, TYPE));
+        expect(out.reads.rb![14]).toBe(crumb(stage, 2, TYPE));
         // none of the fine breadcrumbs counts as a dispatch
         expect(out.reads.diag!.slice(13, 15)).toEqual([0, 0]);
       }
@@ -523,7 +523,7 @@ describe('core/dsp-voice build variants on the rig', () => {
     for (let stage = 11; stage < 23; stage++) {
       const out = await rig.call(2, { reads, ctx: 'friendly', breaks: [rig.coreSymbols[`_dv_d${stage}b`]!] });
       expect(out.reads.diag![12], `stage ${stage}`).toBe(crumb(stage, 2, TYPE));
-      expect(out.reads.ra![192]).toBe(crumb(stage, 2, TYPE));
+      expect(out.reads.ra![14]).toBe(crumb(stage, 2, TYPE));
       expect(out.reads.diag!.slice(13, 15)).toEqual([0, 0]);
     }
     const out = await rig.call(2, { reads, ctx: 'friendly' });
@@ -579,7 +579,7 @@ describe('core/dsp-voice build variants on the rig', () => {
   });
 
   it('without reply records the breadcrumb stays local', async () => {
-    const rig = crumbRig(); // core/dsp-link absent or before its first block: _dv_rec holds 0, nothing may be written through it
+    const rig = crumbRig(); // core/dsp-link absent or before its first block: _dv_rec_v2 holds 0, nothing may be written through it
     rig.setType(0, TYPE);
     rig.setNote(0, 60);
     rig.recWord(0, 0x1b8, 1);

@@ -249,13 +249,15 @@ pub const KINDS_SHORTCUTS: [(u32, u32); 1] = [
     (KIND_SHORTCUT, LEN_SHORTCUT),
 ];
 /// The services of `[handle] services` that are in the runtime image (not the ones a `.dks` provides): the names a module's `NEEDS` meets without a provider (hashed by `dkneeds::keys::name_hash`).
-pub const HANDLE_SERVICES: [&str; 6] = [
+pub const HANDLE_SERVICES: [&str; 8] = [
     "runtime",
     "ui",
     "input",
     "usb_bulk",
     "dsp_link",
     "sdhc_large",
+    "live_v1",
+    "tool_view_v1",
 ];
 /// The kind names of `[records.kinds]` in lower case with their numbers: the `kind` of a `[[record]]` of a module.toml.
 pub const KIND_NAMES: [(&str, u32); 9] = [

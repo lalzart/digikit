@@ -8,8 +8,24 @@
 
 /* `Kit *f(Project *)`: the active kit of a project. core/runtime uses it with the project singleton and track_type to watch each track's machine type. */
 uint32_t dk_fw_project_active_kit(uint32_t project) __asm__("cf.project.fn.active_kit");
+/* OS1.17 stock entry. The single-slot MANAGE PROJECTS clear callback, with the selected slot at **job. The independent project service exit remains intact. */
+uint32_t dk_fw_project_live_manage_clear(uint32_t job) __asm__("cf.project.fn.live_manage_clear");
+/* OS1.17 stock entry. The native Save As name setter runs before the project save worker is queued. */
+void dk_fw_project_live_manage_name(uint32_t project, uint32_t name) __asm__("cf.project.fn.live_manage_name");
+/* OS1.17 stock entry. The MANAGE PROJECTS rename callback, with the selected slot at **job. The return value alone does not identify a successful rename. */
+uint32_t dk_fw_project_live_manage_rename(uint32_t job) __asm__("cf.project.fn.live_manage_rename");
+/* OS1.17 stock entry. The project manager save, including the slot change, real card save and mirror. This call excludes the CREATE NEW branch. */
+uint32_t dk_fw_project_live_manage_save(uint32_t project, uint32_t slot, uint32_t progress) __asm__("cf.project.fn.live_manage_save");
+/* OS1.17 stock entry. Per-slot card write inside the vector CLEAR job. No other users of the general stock card writer are intercepted. */
+uint32_t dk_fw_project_live_manage_write(uint32_t cache, uint32_t slot, uint32_t progress) __asm__("cf.project.fn.live_manage_write");
+/* Stock OS1.17 byte copy shared by both pattern clipboard paths. Retain the native call before observing a completed kit transfer. */
+uint32_t dk_fw_project_live_pattern_move(uint32_t destination, uint32_t source, uint32_t size) __asm__("cf.project.fn.live_pattern_move");
 /* `MmcFs *f(void)`: the card file system singleton (the getter of `std::_Sp_counted_ptr<MmcFs*>`; DT2 1.17 0x4019dbda, DN2 1.12 0x4018e0a8, DN2 1.11 0x4018ddc8; the code differs per image, the hash is unique on each). The firmware's listing of the 129 slots is in it [V]: the record of slot s is at +0x10 + s * 0x1c (slot 0x80 is the live mirror): byte 0 is nonzero when the slot exists (the name, header byte 8, is not empty; the firmware's own accessors test only this byte), byte 1 is 1 for a `DT1P` or `DN1P` header and 0 for the in-memory format magic 0xBEEFBACE, the u32 at +4 is a record format word [D] (5 on a cleared project), the 16 name bytes at +8 (no terminator is written), the u32 at +0x18 is the save stamp (header +0x18). The listing refresh `(MmcFs *, slot)` (DT2 0x4012f2fa, DN2 0x4012dbce) fills it and takes a mutex at +0x1e030 (DN2) or +0x1e034 (DT2) at entry. A header that cannot be read leaves the name "ERROR" with bytes 0 and 1 zero [D], unless the static header buffer still holds a valid magic. The project service reads name and stamp there. Not found on Syntakt. */
 uint32_t dk_fw_project_mmcfs(void) __asm__("cf.project.fn.mmcfs");
+/* OS1.17 native sample parameter; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply. */
+uint32_t dk_fw_project_sample_parameter(uint32_t a0, uint32_t a1, uint32_t a2) __asm__("cf.project.fn.sample_parameter");
+/* Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image. */
+uint32_t dk_fw_project_selected_track(uint32_t settings) __asm__("cf.project.fn.selected_track");
 /* The firmware's "serialize the live project into the persistent arena" (FUN_40030c9c on DT2, FUN_4002c694 on DN2: `int f(void)`, returns 1). The same hash on all four images. */
 int32_t dk_fw_project_serialize(void) __asm__("cf.project.fn.serialize");
 /* `ProjectSettings *f(Project *)`: project + 0x30. Pass it to `cf.page.fn.view_track` to get the selected track. */
@@ -20,5 +36,23 @@ uint32_t dk_fw_project_singleton(void) __asm__("cf.project.fn.singleton");
 int32_t dk_fw_project_track_type(uint32_t kit, int32_t track) __asm__("cf.project.fn.track_type");
 /* Both sequencer play words ORed (the firmware's own test): 0 stopped, 1 playing, 2 paused, 3 mixed. Finding 147. */
 uint32_t dk_fw_project_transport_state(void) __asm__("cf.project.fn.transport_state");
+/* Address literal of OS1.17 active kit; the adapter reads the authenticated address operand. Layout remains OS1.17-specific. */
+extern const uint8_t dk_fw_project_live_active_kit_lit __asm__("cf.project.site.live_active_kit_lit");
+/* OS1.17 call operand. The single-slot MANAGE PROJECTS clear callback, with the selected slot at **job. The independent project service exit remains intact. */
+extern const uint8_t dk_fw_project_live_manage_call_clear __asm__("cf.project.site.live_manage_call_clear");
+/* OS1.17 call operand. The native Save As name setter runs before the project save worker is queued. */
+extern const uint8_t dk_fw_project_live_manage_call_name __asm__("cf.project.site.live_manage_call_name");
+/* OS1.17 call operand. The MANAGE PROJECTS rename callback, with the selected slot at **job. The return value alone does not identify a successful rename. */
+extern const uint8_t dk_fw_project_live_manage_call_rename __asm__("cf.project.site.live_manage_call_rename");
+/* OS1.17 call operand. The project manager save, including the slot change, real card save and mirror. This call excludes the CREATE NEW branch. */
+extern const uint8_t dk_fw_project_live_manage_call_save __asm__("cf.project.site.live_manage_call_save");
+/* OS1.17 call operand. Per-slot card write inside the vector CLEAR job. No other users of the general stock card writer are intercepted. */
+extern const uint8_t dk_fw_project_live_manage_call_write __asm__("cf.project.site.live_manage_call_write");
+/* OS1.17 whole-pattern copy. The lea into A3 supplies the native mover for the pattern followed by its kit. */
+extern const uint8_t dk_fw_project_live_pattern_copy __asm__("cf.project.site.live_pattern_copy");
+/* OS1.17 whole-pattern paste. The lea into A5 supplies the native mover for each destination pattern and kit. */
+extern const uint8_t dk_fw_project_live_pattern_paste __asm__("cf.project.site.live_pattern_paste");
+/* OS1.17 slot save range check. The saved slot is at 8(sp) and the low return byte signals the card write result. The stock mirror save and independent project service exit remain intact. */
+extern const uint8_t dk_fw_project_live_slot_save __asm__("cf.project.site.live_slot_save");
 
 #endif

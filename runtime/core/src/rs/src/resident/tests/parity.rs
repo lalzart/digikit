@@ -33,7 +33,10 @@ fn forwarding_entries_are_the_owners_functions() {
     same!(r.sdk_files.pending, crate::storage::sdk_files::sdk_pending as unsafe extern "C" fn() -> i32);
     same!(r.sdk_files.abort, crate::storage::sdk_files::sdk_abort as unsafe extern "C" fn(i32) -> i32);
     same!(r.settings.module_client, crate::settings::module_client as unsafe extern "C" fn() -> i32);
+    #[cfg(not(feature = "bundled"))]
     same!(r.store.read_sector, crate::store::read_sector as unsafe extern "C" fn(u32, *mut u8) -> i32);
+    #[cfg(feature = "bundled")]
+    same!(r.store.read_sector, crate::bundled::read_sector as unsafe extern "C" fn(u32, *mut u8) -> i32);
     same!(r.boot.report_dsp, crate::boot::report_dsp as unsafe extern "C" fn(u32, i32));
 }
 

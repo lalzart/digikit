@@ -179,6 +179,8 @@ mod package_block {
         heap.with(|| unsafe {
             // a buddy block that is not 16-byte aligned, as the firmware's allocator may give
             crate::memory::test_claim::claim_heap(HEAP + 4).expect("the heap has the arena block");
+            // A fresh boot starts with no package. The fake heap alone does not reset the shared status.
+            crate::platform::st().package_bytes = 0;
             arena::init();
             fake_heap(package_at);
             let mut s = Stage1::new(StorageSource::new(&card), PackagePlacer::<DeviceSource>::new(), &mut chunk);

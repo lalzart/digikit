@@ -70,12 +70,12 @@ def diag_off(j: int) -> int:
     return 0x1C + 0x54 * (1 + j // 2) + (0x48 if j & 1 else 0x44)
 
 
-def record_words(emu: Any, rec: int) -> list[int]:
+def record_words(emu: Any, rec: int, compact: bool = False) -> list[int]:
     """The 32 diagnostic words as dl_diag reads them from the ColdFire's copy of the DSP's reply record."""
     out = []
     for j in range(32):
         v = int(
-            emu.peek32(rec + diag_off(j)) or 0
+            emu.peek32(rec + (4 * j if compact else diag_off(j))) or 0
         )  # big-endian: the low half of the DSP word comes first
         out.append(((v >> 16) & 0xFFFF) | ((v & 0xFFFF) << 16))
     return out
@@ -150,6 +150,14 @@ def probe(a: argparse.Namespace) -> dict[str, Any]:
         if "core/dsp-link" in modules
         else 0
     )
+    extension = next(
+        (
+            int(addr)
+            for name, addr in plan["symbols"].items()
+            if name.endswith(":dl_reply_extension")
+        ),
+        0,
+    )
     with D.Rig(a.device, fw, modules, f"ctx-{a.device}-{fw}") as rig:
         emu = rig.emu
         emu.restart(auto_no=True)
@@ -168,13 +176,13 @@ def probe(a: argparse.Namespace) -> dict[str, Any]:
             w = read_words(emu, diag, len(NAMES))
             rep["samples"].append(dict(zip(NAMES, w, strict=True)))
             if "core/dsp-link" in modules:
-                rec = int(
-                    emu.peek32(lit) or 0
-                )  # the handler's literal: the record copy dl_diag reads
+                rec = extension or int(emu.peek32(lit) or 0)
                 rep.setdefault("record", []).append(
                     {
                         "rec": hex(rec),
-                        "words": [hex(x) for x in record_words(emu, rec)]
+                        "words": [
+                            hex(x) for x in record_words(emu, rec, bool(extension))
+                        ]
                         if rec
                         else [],
                     }

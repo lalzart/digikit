@@ -76,6 +76,20 @@ extern const uint8_t dk_fw_storage_hash_page_buf __asm__("cf.storage.site.hash_p
 extern const uint8_t dk_fw_storage_hash_page_sector __asm__("cf.storage.site.hash_page_sector");
 /* The 4-byte literal of the 32 KiB scratch buffer (0x4066d8c0 on 1.17) that the close hash FUN_4015b1e8 reads the file into; free for a caller that holds the filesystem mutex (finding 120). */
 extern const uint8_t dk_fw_storage_hash_read_buf __asm__("cf.storage.site.hash_read_buf");
+/* OS1.17 resource close interception; original prefix is relocated by patchkit. Native ABI retained. */
+extern const uint8_t dk_fw_storage_live_resource_close __asm__("cf.storage.site.live_resource_close");
+/* OS1.17 resource key interception; original prefix is relocated by patchkit. Native ABI retained. */
+extern const uint8_t dk_fw_storage_live_resource_key __asm__("cf.storage.site.live_resource_key");
+/* OS1.17 resource name interception; original prefix is relocated by patchkit. Native ABI retained. */
+extern const uint8_t dk_fw_storage_live_resource_name __asm__("cf.storage.site.live_resource_name");
+/* OS1.17 resource open interception; original prefix is relocated by patchkit. Native ABI retained. */
+extern const uint8_t dk_fw_storage_live_resource_open __asm__("cf.storage.site.live_resource_open");
+/* OS1.17 resource read interception; original prefix is relocated by patchkit. Native ABI retained. */
+extern const uint8_t dk_fw_storage_live_resource_read __asm__("cf.storage.site.live_resource_read");
+/* OS1.17 resource resolve interception; original prefix is relocated by patchkit. Native ABI retained. */
+extern const uint8_t dk_fw_storage_live_resource_resolve __asm__("cf.storage.site.live_resource_resolve");
+/* OS1.17 resource size interception; original prefix is relocated by patchkit. Native ABI retained. */
+extern const uint8_t dk_fw_storage_live_resource_size __asm__("cf.storage.site.live_resource_size");
 /* The 4-byte address literal of the filesystem's mounted flag (0x44f2bd68 on 1.17): every path function starts with `tst.l (flag)`; nonzero after FUN_4015a72c mounted the +Drive (finding 120). */
 extern const uint8_t dk_fw_storage_mounted __asm__("cf.storage.site.mounted");
 

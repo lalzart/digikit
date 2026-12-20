@@ -733,6 +733,10 @@ impl<P: PackagePlatform, M: Images, R: Registry> Rt<P, M, R> {
         }
     }
 
+    pub(crate) fn payload_progress(&self, rec: usize) -> Option<u32> {
+        self.session.payloads.progress(rec)
+    }
+
     /// Give up the DSP part of module record `rec`: the transfer in flight is taken down and the queue goes on, or the queued load is removed, exactly as when the DSP loader itself
     /// fails. A restore that waits for a task to park keeps the load pending: a later pass finishes it. `false` when `rec` has neither a load in flight nor one queued (its DSP part
     /// has ended: the caller reads the result).

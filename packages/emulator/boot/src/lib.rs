@@ -41,5 +41,6 @@ pub use watch::{After, FlushHit, WatchConfig, Writer, parse_ranges};
 pub use runtime::{
     CAPTURE_MAX, CallResult, CallSpec, Capture, Emulator, GuestCall, PeerReport, REG_LOG_MAX,
     RegHit, Snapshot, Status,
+    RecorderPeer, RecorderEvent,
 };
 pub use softfloat::ExecutionPolicy;

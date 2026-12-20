@@ -134,6 +134,11 @@ fn a_result_belongs_to_its_owner_and_never_to_another_writer() {
     assert_eq!(l.result(a), LinkResult::Done);
     assert_eq!(l.result(a), LinkResult::Gone, "a result is given once");
     assert_eq!(l.result(b), LinkResult::Failed);
+    assert_eq!(
+        l.stats.bulk_taken(),
+        0,
+        "ordinary writes must not advance bulk progress"
+    );
 }
 
 #[test]
@@ -262,6 +267,8 @@ fn a_live_edit_goes_between_two_chunks_of_a_bulk() {
         .unwrap();
     unsafe {
         l.pump(); // chunk 1 is on the wire
+        assert_eq!(l.result(t), LinkResult::Pending);
+        assert_eq!(l.stats.bulk_taken(), 0);
         l.set(S, 42);
         settle_all(&mut l);
     }
@@ -278,7 +285,15 @@ fn a_live_edit_goes_between_two_chunks_of_a_bulk() {
         (0x2000_0000 + CHUNK, CHUNK as usize)
     );
     assert_eq!((w[3].dst, w[3].bytes.len()), (0x2000_0000 + 2 * CHUNK, 8));
+    assert_eq!(l.stats.bulk_taken(), 0, "uncollected completion");
     assert_eq!(l.result(t), LinkResult::Done);
+    assert_eq!(
+        l.stats.bulk_taken(),
+        1,
+        "one complete request, including all chunks"
+    );
+    assert_eq!(l.result(t), LinkResult::Gone);
+    assert_eq!(l.stats.bulk_taken(), 1);
 }
 
 #[test]
@@ -299,6 +314,7 @@ fn a_failed_chunk_fails_the_bulk_and_sends_no_more_of_it() {
     unsafe { settle_all(&mut l) };
     assert_eq!(l.t.wire.len(), 1);
     assert_eq!(l.result(t), LinkResult::Failed);
+    assert_eq!(l.stats.bulk_taken(), 0);
 }
 
 #[test]

@@ -216,6 +216,8 @@ impl edma::SoftBus for BoardBus<'_> {
 pub struct Board {
     pages: Box<[Option<RamPage>; PAGE_COUNT]>,
     pub dma: DmaLink,
+    /// Host diagnostic: keep the staged receive frame for this many DSPI2 deliveries.
+    pub dspi2_rx_hold: u16,
     pub esdhc: Esdhc<Card>,
     semaphores: SemaphoreAddresses,
     policy: CompletionPolicy,
@@ -503,6 +505,7 @@ impl Board {
         Self {
             pages: Box::new(std::array::from_fn(|_| None)),
             dma: DmaLink::default(),
+            dspi2_rx_hold: 0,
             esdhc: Esdhc::with_policy(card, register_policy),
             semaphores,
             policy,
@@ -1925,6 +1928,12 @@ impl Board {
                     bytes: data.len(),
                 });
             }
+        }
+        // The peer has exchanged the frame. A held delivery leaves the
+        // CPU receive buffer stale; DMA completion and the next exchange still run.
+        if self.dspi2_rx_hold != 0 {
+            self.dspi2_rx_hold -= 1;
+            return Ok(());
         }
         for (offset, &value) in data.iter().enumerate() {
             assert!(self.ram_write(addr + offset as u32, 1, u32::from(value)));

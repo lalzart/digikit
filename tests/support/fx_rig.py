@@ -205,6 +205,7 @@ def _build(sources: tuple[Path, ...], device: str) -> _Built:
     externs = {
         "_dl_slots": dv.SLOTS,
         "_fx_table": TABLE,
+        "_fx_rec_v2": data["_fx_rec"],
         "_fx_master": MASTER,
         "_fx_back": dv.STOCK_BP,
         "_fxs_back": dv.STOCK_BP,  # one entry runs in a call: both tails end at the stand-in
@@ -249,6 +250,7 @@ class FxRig:
         step_limit: int = 200_000,
         record_stores: bool = False,
         device: str = "dt2",
+        stop_at: str | None = None,
     ) -> None:
         if len(rows) > 4:
             raise ValueError("a chain has at most 4 effects")
@@ -258,11 +260,15 @@ class FxRig:
         self.step_limit = step_limit
         self.last_ctx: dict[str, int] = {}
         self.record_stores = record_stores
+        self.stop_at = stop_at
         self.reset()
 
     def reset(self) -> None:
         b = self.built
-        self.sess = pk_sharc.CallSession(b.linked, dv.RETURN_SW, breaks=(dv.STOCK_BP,))
+        breaks = (
+            (dv.STOCK_BP, b.symbols[self.stop_at]) if self.stop_at else (dv.STOCK_BP,)
+        )
+        self.sess = pk_sharc.CallSession(b.linked, dv.RETURN_SW, breaks=breaks)
         poke = self.sess.poke
         for k in range(5 * ROW_WORDS):
             poke(nw(TABLE) + k, 0)

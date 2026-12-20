@@ -31,7 +31,7 @@ const [REC, RING, FRAME, DVDIAG, FXDIAG, DVREC, FXREC] = [
   0x20090000, 0x20092000, 0x20093800, 0x20094000, 0x20094100, 0x20094200, 0x20094210,
 ];
 const DL_MAGIC = 0xd15c;
-const ACK_OFF = 0x60;
+const STOCK_REPLY_WORDS = 2748 / 4;
 const STATS_MAGIC = 0x57a7;
 const WINDOW_WORDS = 100;
 const HEAD = 4;
@@ -128,9 +128,13 @@ class TailRig {
     words.forEach((w, k) => this.poke(nw(RING + this.b.tailOff) + k, w));
   }
 
-  /** One call of the tail. The record is cleared first, as the engine does. */
-  async block(stockDelta: number, reads: [number, number][] = []): Promise<{ res: CallResult; words: (number | null)[][] }> {
-    for (let k = 0; k < 0x180; k++) this.poke(nw(REC) + k, 0);
+  /** The engine owns the stock prefix. Leave private extension words from the previous block in memory. */
+  async block(
+    stockDelta: number,
+    reads: [number, number][] = [],
+    stockWords?: readonly number[],
+  ): Promise<{ res: CallResult; words: (number | null)[][] }> {
+    for (let k = 0; k < (stockWords?.length ?? 0x180); k++) this.poke(nw(REC) + k, stockWords?.[k] ?? 0);
     this.poke(nw(FRAME) - 3, RING);
     const regs = { I4: REC, I6: FRAME, I7: FRAME, R2: rotl16(stockDelta), R1: 0, M5: 0, M6: 1, L2: 0, L3: 0 };
     const [res] = (await this.port.run([
@@ -153,7 +157,10 @@ class TailRig {
 
 const row = (w: readonly number[], r: number) => w.slice(HEAD + ROW * r, HEAD + ROW * (r + 1));
 
-for (const device of ['dt2', 'dn2'] as const) {
+for (const [device, ackOff] of [
+  ['dt2', (STOCK_REPLY_WORDS + 32) * 4],
+  ['dn2', 0x60],
+] as const) {
   describe(`stats in the block tail on ${device.toUpperCase()}`, () => {
     const on = build(device, false);
     const base = build(device, true);
@@ -170,6 +177,27 @@ for (const device of ['dt2', 'dn2'] as const) {
       rig.poke(nw(rig.sym('_dl_stpage')), 0);
       return rig;
     }
+
+    it.runIf(ackOff >= STOCK_REPLY_WORDS * 4)('keeps every stock reply word across diagnostic, ACK and stats writes', async () => {
+      const rig = await TailRig.open(on);
+      // Distinct nonzero bits in every word catch shifts, zero fills and contamination of packed PCM24 channels.
+      const audio = Array.from({ length: STOCK_REPLY_WORDS }, (_, k) => u32(0x76543210 + Math.imul(k + 1, 0x9e3779b9)));
+      const check = async (mode: string) => {
+        const { words } = await rig.block(1200, [[nw(REC), audio.length]], audio);
+        const changed = words[0]!.findIndex((word, i) => word !== audio[i]);
+        expect(changed, `${mode} changed stock reply word ${changed}`).toBe(-1);
+      };
+      try {
+        await check('heartbeat and machine/effect diagnostics');
+        rig.chunk({ win: 3, off: 0, payload: [1, 7, 1000], xid: 1 });
+        await check('transfer acknowledgement');
+        rig.chunk({ win: 3, off: 0, payload: [], xid: 1, end: true });
+        await check('first stats page');
+        await check('next stats page');
+      } finally {
+        await rig.close();
+      }
+    });
 
     it('window 3 sets the window pointer and the words the services test, clears the window and stops it again', async () => {
       const rig = await TailRig.open(on);
@@ -232,7 +260,7 @@ for (const device of ['dt2', 'dn2'] as const) {
       try {
         const win = rig.sym('_dk_stats');
         for (let r = 0; r < 16; r++) rig.poke(nw(win) + HEAD + ROW * r + 3, 0x2000 + r); // the largest call of each row
-        const slot = nw(REC + ACK_OFF);
+        const slot = nw(REC + ackOff);
         for (let p = 0; p < 52; p++) {
           const { words } = await rig.block(0, [[nw(win), WINDOW_WORDS], [slot, 3]]);
           const [w, page] = [words[0]!.map((x) => x ?? 0), words[1]!.map((x) => x ?? 0)];
@@ -249,7 +277,7 @@ for (const device of ['dt2', 'dn2'] as const) {
       const rig = await started(on);
       try {
         rig.chunk({ win: 3, off: 0, payload: [1, 7, 1000], xid: 2 });
-        const a = await rig.block(0, [[nw(REC + ACK_OFF), 3]]);
+        const a = await rig.block(0, [[nw(REC + ackOff), 3]]);
         expect(a.words[0]![0]! & 0xffff, 'the acknowledgement, not a page').toBe(0xa5d1);
       } finally {
         await rig.close();
@@ -266,7 +294,7 @@ for (const device of ['dt2', 'dn2'] as const) {
         const { words } = await rig.block(0, [[nw(win), 104]]);
         expect(words[0]!.slice(0, 3), 'the clear zeroes the window, this block is the first one folded').toEqual([1, 0, 0]);
         rig.chunk({ win: 3, off: 0, payload: [], xid: 3, end: true });
-        const next = await rig.block(0, [[nw(win), 4], [nw(REC + ACK_OFF), 3]]);
+        const next = await rig.block(0, [[nw(win), 4], [nw(REC + ackOff), 3]]);
         expect(next.words[0]!.slice(0, 3), 'counts again from 1, not on from the old counts').toEqual([2, 0, 0]);
         expect(next.words[1]![0], 'page 1 of generation 8 (page 0 was the block of the clear, which acknowledges its transfer)').toBe(
           u32(STATS_MAGIC | (1 << 16) | (8 << 24)),
@@ -280,7 +308,7 @@ for (const device of ['dt2', 'dn2'] as const) {
       const rig = await started(on, { on: 0 });
       const ref = await started(base, { on: 0 });
       try {
-        const a = await rig.block(1200, [[nw(rig.sym('_dk_stats')), 4], [nw(REC + ACK_OFF), 3]]);
+        const a = await rig.block(1200, [[nw(rig.sym('_dk_stats')), 4], [nw(REC + ackOff), 3]]);
         const b = await ref.block(1200);
         expect(a.res.instructions - b.res.instructions).toBe(3);
         expect(a.words[1]!.every((x) => (x ?? 0) === 0), 'no page').toBe(true);

@@ -13,11 +13,15 @@
     .include "device-dt2.inc"
 
 | One import: the name in a 28 byte NUL padded field, then the value (a DSP symbol, or a firmware anchor that the object's externs name).
-    .macro DSP_IMPORT sym
+    .macro DSP_IMPORT sym, address
     .Lstart\@ = .
     .asciz  "\sym"
     .space  28 - (. - .Lstart\@)
+    .ifb \address
     .long   \sym
+    .else
+    .long   \address
+    .endif
     .endm
 
     .section .rodata
@@ -50,7 +54,7 @@ dyndsp_info:
     DSP_IMPORT _dv_in
     DSP_IMPORT _dv_mask
     DSP_IMPORT _dv_params
-    DSP_IMPORT _dv_rec
+    DSP_IMPORT _dv_rec_v2, _dv_rec
     DSP_IMPORT _dv_slots
     DSP_IMPORT _dv_st
     DSP_IMPORT _dv_sv3
@@ -81,7 +85,7 @@ dyndsp_info:
     DSP_IMPORT _fx_scratch
     DSP_IMPORT _fx_c
     DSP_IMPORT _fx_diag
-    DSP_IMPORT _fx_rec
+    DSP_IMPORT _fx_rec_v2, _fx_rec
     DSP_IMPORT _fxs_idle
     DSP_IMPORT _fxs_return
     DSP_IMPORT _fxs_bus

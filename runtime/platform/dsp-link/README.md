@@ -1,23 +1,20 @@
 # DSP link
 
 `core/dsp-link` is a framework module: it lets the digikit runtime send bytes (DSP code and data) to the DSP while
-the device runs. Nothing changes for the player. It ran on a Digitakt II (OS 1.17), where `fx/freqshift` loaded through it and ran (2026-10-30, finding 91); the Digitone II has run it in the emulator only.
+the device runs. Nothing changes for the player. The earlier sparse-reply version ran on a Digitakt II (OS 1.17), where `fx/freqshift` loaded through it and ran (2026-10-30, finding 91); the Digitone II has run it in the emulator only.
 
 - Firmware: Digitakt II 1.17 and Digitone II 1.12 (the same anchor rules on both).
 - What it adds: a hook on the ColdFire's per-block frame sender (to put a chunk in the unused end of the frame) and a hook
   at the end of the DSP's block handler (to take the chunk, copy it into a reserved area of free L2 (512 KiB on the Digitakt II, 320 KiB on the Digitone II), and
   acknowledge). The ColdFire interface is `dl_send(dst_l2, buf, len)`, `dl_send_win(win, dst_word, buf, len)` (window 1: the voices registry of
   `core/dsp-voice`, window 2: the effect rows of `core/fx`, one word at a time) and `dl_poll(status)` (C ABI).
-- Speed: about 960 KB/s on the Digitakt II and 72 KB/s on the Digitone II; with no transfer it costs the DSP about 90
+- Measurements of the earlier sparse-reply transport: about 960 KB/s on the Digitakt II and 72 KB/s on the Digitone II; with no transfer it costs the DSP about 90
   instructions per block (about 0.04 % of a block's cycles: 24 for the link itself, 23 to pin and restore M5, M6, L2 and L3, 43 for
   the diagnostic words below and the record addresses; findings 45 and 48).
 - Diagnostics (the fault table): `int dl_diag(u32 *out, u32 n)` (ColdFire C ABI, optional link) returns the DSP's diagnostic words of the last
   block, 32 words (24 before runtime 0.5.3, 17 before runtime 5), or a negative number when there are none (-1: no record address in the image;
   -2: the reply carries no diagnostic block, or the DSP has stopped writing it). The link fills the table in every image, with or without
-  `core/dsp-voice`; the words of a site that is not in the image stay 0. The words travel in the DSP's reply record, two per slot row (rows 1 to 16, bytes
-  +0x44 and +0x48 of the row, the entries 11 and 12 that no DSP code writes); the exact offsets are in `src/dsp/dsp-link.inc`, and
-  `tools/patchkit/pk_ctxprobe.py` reads them in the emulator. The record has 32 rows, so no row is added; on the Digitone II these bytes are samples of
-  the effect buses (finding 31), and rows 13 to 16 add four to the twelve used before. Layout:
+  `core/dsp-voice`; the words of a site that is not in the image stay 0. On Digitone II, two words occupy each of slot rows 1 to 16 at row offsets +0x44 and +0x48. Digitakt II OS 1.17 uses the private extension below. Layout:
 
   | word | content |
   | --- | --- |
@@ -76,6 +73,34 @@ the device runs. Nothing changes for the player. It ran on a Digitakt II (OS 1.1
 - Limits: the destination must lie in the module's area (`_dl_area`); the DSP code that runs from it must be linked for
   that address or relocated by the runtime (`docs/design/digikit-dkm.md`, "DSP section"). The emulator does not model the DSP caches, so the cache invalidate after the last chunk has not run on
   a device.
+
+## Digitakt II OS 1.17 reply
+
+Overbridge's USB packetizer reads samples from the first 2,748 bytes of the DSP reply. Core leaves those bytes to the stock DSP and driver. Normal exchanges negotiate a 3,008-byte transfer. The ColdFire still copies exactly 2,748 bytes into the stock destination. When the previous full transfer completes, it snapshots the private data before DMA rearm.
+
+| Wire bytes | Contents |
+| --- | --- |
+| 0–2747 | Stock audio and other stock reply fields |
+| 2748–2875 | 32 diagnostic words with low halfword first |
+| 2876–2887 | Transfer acknowledgement or stats page. A zero tag means idle. |
+| 2888–3007 | Optional recorder readback |
+
+The watchdog reads the CPU snapshot. The DT2 machine and FX service dispatchers also write the current call stage directly into both DSP buffers so the watchdog can attribute a stall inside a module. Their packages use the versioned DSP imports `_dv_rec_v2` and `_fx_rec_v2`. Pair this Core with the rebuilt DT2 services. The loader checks those names before dispatch. The per-block probe callback still receives the original sparse layout, assembled in a private CPU buffer while a callback is registered.
+
+To check the USB audio payload, set `CORE_AUDIO_IMAGE` to a built OS 1.17 image with its matching `.plan.json` beside it. The test invokes the native ColdFire packet producer on stock firmware and the supplied image. It compares every audio byte of five completed EP3 packets across a DSP block boundary, including distinct signed 24-bit samples in the four reverb and chorus channels.
+
+```sh
+pnpm exec vitest run --config tests/regression/vitest.config.ts --project runtime dt2-overbridge-pcm.manual.device.test.ts
+```
+
+To check service compatibility on the standard Core image, set `CORE_AUDIO_RUN`
+to a fresh output directory and `SKETCHBOOK_COMPANIONS` to the folder with
+`dt2-1.17.dkport`, the machines, samples and FX services, and the SHOT and
+Freqshift modules. Run `dt2-service-replies.manual.device.test.ts` with the
+same Vitest command. Both modules should load. For the refusal case, use a
+fresh output directory and set `DT2_LEGACY_SERVICES` to the folder containing
+the pre-extension `machines.dks` and `fx.dks`. Both loads should report
+`E_MISSING` and the device should reach the normal UI.
 
 Design, measurements and open points: [docs/findings/31-dsp-link.md](../../../docs/findings/31-dsp-link.md) and, for the windows and
 the wider chunk header, [docs/findings/32-runtime-dsp-machines.md](../../../docs/findings/32-runtime-dsp-machines.md). Proof:

@@ -41,6 +41,6 @@ int32_t key_subscribe(key_subscriber fn);
 int32_t key_unsubscribe(key_subscriber fn);
 
 /* The walk: 1 when a subscriber took the event (the walker returns 1 to its caller), 0 when none did or none is set (the stock walker runs). Called by key-walk.s. */
-uint32_t key_walk(void *vc, void *ev);
+uint32_t key_walk(void *vc, const void *ev);
 
 #endif

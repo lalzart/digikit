@@ -4,16 +4,30 @@
  "relocs": [
   {
    "addend": 0,
-   "offset": 28,
+   "offset": 34,
+   "section": ".text",
+   "symbol": "tool_view_route",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 48,
    "section": ".text",
    "symbol": "key_walk",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 60,
+   "offset": 80,
    "section": ".text",
    "symbol": "input_key_tail",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 84,
+   "section": ".text",
+   "symbol": "tool_view_route",
    "type": "cf.32"
   },
   {
@@ -62,10 +76,10 @@
  "sections": [
   {
    "align": 4,
-   "hex": "4feffff048d7030340c002800000070066202f2f00182f2f00184eb900000000508f4a80670c4cd703034fef001070014e754cd703034fef00104ef900000000",
+   "hex": "4feffff048d7030340c002800000070066344aba0040670e4cd703034fef00104ef9000000002f2f00182f2f00184eb900000000508f4a80670c4cd703034fef001070014e754cd703034fef00104ef90000000000000000",
    "kind": "text",
    "name": ".text",
-   "size": 64
+   "size": 88
   },
   {
    "align": 2,
@@ -103,7 +117,7 @@
    "size": 16
   }
  ],
- "source_sha256": "61bb36df89678fc64186afe79c305e52f41d401ba36477c41d29ca7e72240b50",
+ "source_sha256": "4eee394c7aa43505cf7036af9209f5a8d8728ad808321aced9f4b50314426b6e",
  "symbols": [
   {
    "global": false,
@@ -164,14 +178,26 @@
    "name": "slots",
    "section": ".bss.slots",
    "value": 0
+  },
+  {
+   "global": false,
+   "name": "tool_route_addr",
+   "section": ".text",
+   "value": 84
+  },
+  {
+   "global": true,
+   "name": "tool_view_route",
+   "section": null,
+   "value": 0
   }
  ],
  "toolchain": {
   "as": "GNU assembler (GNU Binutils) 2.47.20260726",
   "cflags": "-mcpu=54418 -std=c11 -Os -ffreestanding -fno-builtin -nostdlib -fno-pic -fno-pie -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-stack-protector -Wall -Wextra -Werror",
   "gcc": "m68k-elf-gcc (GCC) 16.2.0",
-  "instructions_redecoded": "92",
-  "isa_check": "425c9b701db4893d440f461899c49ce5d4f082429e8094566dacf72056662664",
+  "instructions_redecoded": "98",
+  "isa_check": "ce8fcee06b8119751b672506369f19e49a1e31627f747c17847ecc95f2d79f5a",
   "ld": "GNU ld (GNU Binutils) 2.47.20260726"
  }
 }

@@ -239,7 +239,9 @@ function buildMachineUncached(sp: MachineSpec, withoutSpans: boolean): MachineBu
     throw new ConformError(
       `${sp.module}: code ends at 0x${end.toString(16)}, past the stand-ins at 0x${STOCK_BP.toString(16)}`,
     );
-  const { linked, symbols } = linkAll(objs, bases, { ...externsFixed(sp.device), ...data });
+  const externs = { ...externsFixed(sp.device), ...data };
+  if (sp.device === 'dt2') externs._dv_rec_v2 = data._dv_rec!;
+  const { linked, symbols } = linkAll(objs, bases, externs);
   return {
     linked,
     data,
@@ -326,6 +328,7 @@ function buildFxUncached(sources: readonly string[], device: 'dt2' | 'dn2', with
     _fxs_fadetab: FX_FADETAB,
     ...data,
   };
+  if (device === 'dt2') externs._fx_rec_v2 = data._fx_rec!;
   const { bases, end } = placeCode(objs);
   if (end > STOCK_BP) throw new ConformError(`code ends at 0x${end.toString(16)}, past the stand-ins`);
   const { linked, symbols } = linkAll(objs, bases, externs);

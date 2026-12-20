@@ -6,7 +6,9 @@ use crate::fault;
 use crate::level::PackageStatus;
 use crate::hooks;
 use crate::memory::{boot_memory, DeviceSource, MemoryRefusal};
-use crate::stage1::{self, PackagePlacer, Placer, Stage1, StoreSource, PACKAGE_PATH};
+use crate::stage1::{self, PackagePlacer, Placer, Stage1};
+#[cfg(not(feature = "bundled"))]
+use crate::stage1::{StoreSource, PACKAGE_PATH};
 use crate::state::DKRT_STAGE;
 use core::cell::{Cell, RefCell};
 use core::ptr::addr_of_mut;
@@ -86,7 +88,11 @@ impl BootEnv for RealBootEnv {
     unsafe fn load_package(&self) -> PackageStatus {
         let chunk = &mut (*addr_of_mut!(DKRT_STAGE)).0;
         let mut placer = self.placer.borrow_mut();
-        let mut stage1 = Stage1::new(StoreSource::new(PACKAGE_PATH), &mut *placer, chunk);
+        #[cfg(not(feature = "bundled"))]
+        let source = StoreSource::new(PACKAGE_PATH);
+        #[cfg(feature = "bundled")]
+        let source = crate::bundled::System;
+        let mut stage1 = Stage1::new(source, &mut *placer, chunk);
         let status = stage1.load_checked(&crate::resident::TABLE, boot_memory());
         self.placed.set(stage1.placed());
         status

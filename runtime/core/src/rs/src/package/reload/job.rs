@@ -38,8 +38,8 @@ pub trait Ops {
     }
     /// Does the DSP loader hold a module it could not release? Permanent until the next boot.
     unsafe fn dsp_retained(&mut self) -> bool;
-    /// How far the DSP loader has got with its loads (a counter that moves with every image or row it sends and every load it starts).
-    unsafe fn dsp_progress(&mut self) -> u32;
+    /// Progress of the DSP image and rows or this record's payload installation.
+    unsafe fn dsp_progress(&mut self, rec: usize) -> u32;
     /// The boot record's view of the module goes to INIT (`boot::begin_live`).
     unsafe fn begin_load(&mut self, k: usize);
     /// `Loader::reload_load` of a reload (into record `rec`), `Loader::live_load` of a load (into a free record at index `k`), and the boot record's account of the result.
@@ -419,7 +419,7 @@ impl Job {
                 self.end(o, OK, true);
             } else if r == LOADING {
                 self.wait_restart(o);
-                self.progress = o.dsp_progress();
+                self.progress = o.dsp_progress(self.rec);
                 self.step = step::DSP;
             } else if r == E_BUSY && !self.busy(o) {
                 // the install found a task not parked: nothing changed, the load runs again on a later pass
@@ -430,8 +430,9 @@ impl Job {
             match o.dsp_result(self.sel) {
                 Some(r) => self.end(o, r, r == OK),
                 None => {
-                    // one budget for a stalled load, not for a slow one: the loader's own guard restarts after the image and each row, so the wait does too
-                    let p = o.dsp_progress();
+                    // Acknowledged pages renew the idle deadline. The manager's
+                    // independent attach pass limit still bounds the whole job.
+                    let p = o.dsp_progress(self.rec);
                     if p != self.progress {
                         self.progress = p;
                         self.wait_restart(o);

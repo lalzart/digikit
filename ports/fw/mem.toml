@@ -58,3 +58,23 @@ rule = { kind = "cf_func", hash = "0dcb1d56c454607ae1698e4eeff299e7", offset = 0
 mark = "D"
 users = ["core/health"]
 doc = "The 4-byte literal at +0x92 of operator new (`lea unlock,a5`): the address of the firmware's mutex unlock function. core/health calls it to release the heap mutex."
+
+[[fn]]
+name = "cf.mem.fn.allocation_wrapper"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u8 * (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x4ef94011, 0xe9544ef9, 0x4011e954, 0x4ef94011], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native malloc; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.mem.fn.deallocation_wrapper"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (void * a0)"
+rule = { kind = "cf_words", as = "code", words = [0x4ef94011, 0xeb5a4ef9, 0x4011eb5a, 0x4fefffec], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native free; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."

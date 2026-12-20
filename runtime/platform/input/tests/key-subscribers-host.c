@@ -44,7 +44,7 @@ static void clear(void)
 
 int main(void)
 {
-    int vc, ev;
+    int vc = 0, ev = 0;
 
     /* empty: the stock walker runs */
     CHECK(key_walk(&vc, &ev) == 0);

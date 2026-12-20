@@ -3,6 +3,27 @@
  "format": 1,
  "relocs": [
   {
+   "addend": 0,
+   "offset": 2,
+   "section": ".text.sp_pool_lost",
+   "symbol": "sp_slot_pool_lost",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 2,
+   "section": ".text.progress_readers",
+   "symbol": "sp_slot_pool_drain",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 14,
+   "section": ".text.progress_readers",
+   "symbol": ".sec..bss.readers_drained",
+   "type": "cf.32"
+  },
+  {
    "addend": 12,
    "offset": 4,
    "section": ".text.dkpool_cancel",
@@ -81,23 +102,16 @@
   },
   {
    "addend": 0,
-   "offset": 14,
-   "section": ".text.post",
-   "symbol": ".sec..text.done",
+   "offset": 44,
+   "section": ".text.sps_find.constprop.0",
+   "symbol": ".sec..bss.reservations",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 20,
-   "section": ".text.post",
-   "symbol": ".sec..text.step",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 26,
-   "section": ".text.post",
-   "symbol": "dkrt_job_post",
+   "offset": 72,
+   "section": ".text.sps_find.constprop.0",
+   "symbol": ".sec..bss.reservations",
    "type": "cf.32"
   },
   {
@@ -179,128 +193,723 @@
   },
   {
    "addend": 0,
-   "offset": 36,
-   "section": ".text.dkpool_load",
-   "symbol": ".sec..bss.tokens_issued",
+   "offset": 10,
+   "section": ".text.step",
+   "symbol": "dkrt_irq_mask",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 16,
+   "section": ".text.step",
+   "symbol": "dkrt_irq_restore",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 22,
+   "section": ".text.step",
+   "symbol": ".sec..bss.clearing",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 62,
+   "section": ".text.step",
+   "symbol": ".sec..bss.worker_running",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 134,
+   "section": ".text.step",
+   "symbol": ".sec..rodata.dkpool_window_step.str1.1",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 140,
+   "section": ".text.step",
+   "symbol": "cf.storage.fn.path.open",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 184,
+   "section": ".text.step",
+   "symbol": "cf.storage.fn.path.read",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 198,
+   "section": ".text.step",
+   "symbol": "cf.storage.fn.directory.metadata",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 208,
+   "section": ".text.step",
+   "symbol": "cf.storage.fn.path.close",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 238,
+   "section": ".text.step",
+   "symbol": ".sec..bss.worker_running",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 258,
+   "section": ".text.step",
+   "symbol": "cf.samples.fn.loader.load",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 300,
+   "section": ".text.step",
+   "symbol": "cf.samples.site.record.vector",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 320,
+   "section": ".text.step",
+   "symbol": "cf.samples.site.slot.map",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 360,
+   "section": ".text.step",
+   "symbol": "cf.samples.site.slot.stereo",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 512,
+   "section": ".text.step",
+   "symbol": "sp_dsp_pool_base",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 708,
+   "section": ".text.step",
+   "symbol": ".sec..bss.peak_ready",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 806,
+   "section": ".text.step",
+   "symbol": ".sec..bss.peaks",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 854,
+   "section": ".text.step",
+   "symbol": ".sec..rodata.dkpool_window_step.str1.1",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 896,
+   "section": ".text.step",
+   "symbol": ".sec..bss.peak_read",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 902,
+   "section": ".text.step",
+   "symbol": "cf.storage.fn.path.read",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 988,
+   "section": ".text.step",
+   "symbol": ".sec..bss.peak_read",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 1056,
+   "section": ".text.step",
+   "symbol": ".sec..bss.peak_read",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 1116,
+   "section": ".text.step",
+   "symbol": "cf.storage.fn.path.close",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 1134,
+   "section": ".text.step",
+   "symbol": "cf.storage.fn.path.close",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 1150,
+   "section": ".text.step",
+   "symbol": "cf.samples.fn.slot.release",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 1170,
+   "section": ".text.step",
+   "symbol": "cf.samples.fn.slot.release",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 32,
+   "section": ".text.dkpool_lifecycle_register",
+   "symbol": ".sec..bss.clearing",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1028,
+   "offset": 40,
+   "section": ".text.dkpool_lifecycle_register",
+   "symbol": ".sec..bss.reservations",
    "type": "cf.32"
   },
   {
    "addend": 0,
    "offset": 50,
-   "section": ".text.dkpool_load",
-   "symbol": ".sec..bss.reqs",
+   "section": ".text.dkpool_lifecycle_register",
+   "symbol": ".sec..bss.lifecycle_count",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 56,
+   "section": ".text.dkpool_lifecycle_register",
+   "symbol": ".sec..bss.lifecycle_clients",
    "type": "cf.32"
   },
   {
    "addend": 0,
    "offset": 80,
+   "section": ".text.dkpool_lifecycle_register",
+   "symbol": ".sec..bss.lifecycle_count",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 10,
+   "section": ".text.sp_clear",
+   "symbol": "dkrt_irq_mask",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 18,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.clearing",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 24,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.clear_returned",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1028,
+   "offset": 30,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 38,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.reqs",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 76,
+   "section": ".text.sp_clear",
+   "symbol": "dkrt_irq_restore",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 82,
+   "section": ".text.sp_clear",
+   "symbol": "sp_slot_pool_drain",
+   "type": "cf.32"
+  },
+  {
+   "addend": 4,
+   "offset": 92,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.lifecycle_clients",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 104,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.readers_drained",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 110,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.lifecycle_count",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 118,
+   "section": ".text.sp_clear",
+   "symbol": "cf.rtos.fn.sleep_us",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 124,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.worker_running",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 132,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.readers_drained",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 140,
+   "section": ".text.sp_clear",
+   "symbol": "sp_original_clear",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 152,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.clear_returned",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 182,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.readers_drained",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 190,
+   "section": ".text.sp_clear",
+   "symbol": "dkrt_clear_ui_progress",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 200,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..text.progress_readers",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 208,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.worker_running",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 216,
+   "section": ".text.sp_clear",
+   "symbol": ".sec..bss.readers_drained",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 18,
+   "section": ".text.dkslots_claim",
+   "symbol": ".sec..bss.clearing",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 38,
+   "section": ".text.dkslots_claim",
+   "symbol": "cf.project.fn.singleton",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 50,
+   "section": ".text.dkslots_claim",
+   "symbol": "cf.samples.site.slot.keys",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1028,
+   "offset": 96,
+   "section": ".text.dkslots_claim",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1024,
+   "offset": 106,
+   "section": ".text.dkslots_claim",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 118,
+   "section": ".text.dkslots_claim",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 8,
+   "offset": 124,
+   "section": ".text.dkslots_claim",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 152,
+   "section": ".text.dkslots_claim",
+   "symbol": "cf.project.fn.settings",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1024,
+   "offset": 262,
+   "section": ".text.dkslots_claim",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 6,
+   "section": ".text.dkslots_check",
+   "symbol": ".sec..text.sps_find.constprop.0",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 8,
+   "section": ".text.dkslots_begin",
+   "symbol": ".sec..text.sps_find.constprop.0",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1028,
+   "offset": 20,
+   "section": ".text.dkslots_begin",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 44,
+   "section": ".text.post",
+   "symbol": ".sec..text.dkslots_begin",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 98,
+   "section": ".text.post",
+   "symbol": ".sec..text.done",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 104,
+   "section": ".text.post",
+   "symbol": ".sec..text.step",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 110,
+   "section": ".text.post",
+   "symbol": "dkrt_job_post",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 12,
+   "section": ".text.dkpool_load",
+   "symbol": "sp_slot_pool_done",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 20,
+   "section": ".text.dkpool_load",
+   "symbol": "sp_slot_pool_drain",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 60,
    "section": ".text.dkpool_load",
    "symbol": ".sec..bss.reqs",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 102,
+   "offset": 82,
    "section": ".text.dkpool_load",
-   "symbol": "sp_dev_slot_floor",
+   "symbol": ".sec..bss.reqs",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 110,
+   "offset": 98,
    "section": ".text.dkpool_load",
-   "symbol": "cf.samples.site.slot.keys",
+   "symbol": ".sec..bss.reqs",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 122,
+   "section": ".text.dkpool_load",
+   "symbol": "sp_dev_slot_floor",
    "type": "cf.32"
   },
   {
    "addend": 0,
    "offset": 132,
    "section": ".text.dkpool_load",
-   "symbol": ".sec..bss.slot_busy",
+   "symbol": ".sec..text.dkslots_claim",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 168,
-   "section": ".text.dkpool_load",
-   "symbol": "sp_dev_slot_floor",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 218,
+   "offset": 152,
    "section": ".text.dkpool_load",
    "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 266,
-   "section": ".text.dkpool_load",
-   "symbol": ".sec..bss.tokens_issued",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 272,
+   "offset": 166,
    "section": ".text.dkpool_load",
    "symbol": ".sec..bss.slot_token",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 292,
+   "offset": 214,
    "section": ".text.dkpool_load",
    "symbol": ".sec..text.post",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 12,
+   "offset": 4,
+   "section": ".text.queue_release",
+   "symbol": ".sec..bss.clearing",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 20,
    "section": ".text.queue_release",
    "symbol": ".sec..bss.reqs",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 38,
+   "offset": 46,
+   "section": ".text.queue_release",
+   "symbol": ".sec..bss.slot_token",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 56,
    "section": ".text.queue_release",
    "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 60,
+   "offset": 78,
    "section": ".text.queue_release",
    "symbol": ".sec..bss.reqs",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 72,
-   "section": ".text.queue_release",
-   "symbol": ".sec..bss.slot_busy",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 96,
+   "offset": 106,
    "section": ".text.queue_release",
    "symbol": ".sec..text.post",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 114,
+   "offset": 122,
    "section": ".text.queue_release",
    "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 124,
-   "section": ".text.queue_release",
-   "symbol": ".sec..bss.slot_busy",
+   "offset": 10,
+   "section": ".text.dkpool_release",
+   "symbol": ".sec..text.current",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 28,
+   "section": ".text.dkpool_release",
+   "symbol": ".sec..text.queue_release",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 6,
+   "section": ".text.dkslots_end",
+   "symbol": ".sec..text.sps_find.constprop.0",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 4,
+   "section": ".text.dkslots_release",
+   "symbol": "cf.samples.site.slot.keys",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 16,
+   "section": ".text.dkslots_release",
+   "symbol": ".sec..text.sps_find.constprop.0",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 14,
+   "section": ".text.forget_slot",
+   "symbol": ".sec..bss.slot_token",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 40,
+   "section": ".text.forget_slot",
+   "symbol": ".sec..text.dkslots_release",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 56,
+   "section": ".text.forget_slot",
+   "symbol": ".sec..bss.slot_state",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1028,
+   "offset": 4,
+   "section": ".text.dkslots_close",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 12,
+   "offset": 2,
+   "section": ".text.dkslots_drained",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 8,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.reqs",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 48,
+   "section": ".text.dkslots_after_clear",
+   "symbol": "cf.samples.site.slot.keys",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1028,
+   "offset": 56,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 12,
+   "offset": 68,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 92,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 8,
+   "offset": 132,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 1028,
+   "offset": 154,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.reservations",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 160,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.slot_token",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 166,
+   "section": ".text.dkslots_after_clear",
+   "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
@@ -328,245 +937,238 @@
    "addend": 0,
    "offset": 30,
    "section": ".text.dkpool_tick",
-   "symbol": ".sec..bss.slot_busy",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 36,
-   "section": ".text.dkpool_tick",
    "symbol": ".sec..text.queue_release",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 100,
+   "offset": 66,
    "section": ".text.dkpool_tick",
-   "symbol": "sp_dev_slot_floor",
+   "symbol": ".sec..bss.clearing",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 112,
+   "offset": 78,
    "section": ".text.dkpool_tick",
-   "symbol": ".sec..bss.slot_state",
+   "symbol": ".sec..bss.clear_returned",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 118,
+   "offset": 86,
    "section": ".text.dkpool_tick",
-   "symbol": ".sec..text.queue_release",
+   "symbol": ".sec..text.dkslots_after_clear",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 142,
+   "offset": 96,
    "section": ".text.dkpool_tick",
-   "symbol": ".sec..bss.slot_state",
+   "symbol": ".sec..bss.clear_returned",
+   "type": "cf.32"
+  },
+  {
+   "addend": 8,
+   "offset": 102,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..bss.lifecycle_clients",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 218,
+   "offset": 110,
    "section": ".text.dkpool_tick",
-   "symbol": "sp_slot_pool_done",
+   "symbol": ".sec..bss.lifecycle_count",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 290,
+   "offset": 120,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..bss.clearing",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 126,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..text.sp_pool_lost",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 132,
+   "section": ".text.dkpool_tick",
+   "symbol": "sp_slot_pool_drain",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 190,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..text.dkslots_end",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 210,
    "section": ".text.dkpool_tick",
    "symbol": "cf.samples.site.slot.keys",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 368,
+   "offset": 226,
    "section": ".text.dkpool_tick",
-   "symbol": "sp_slot_pool_lost",
+   "symbol": ".sec..text.forget_slot",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 394,
+   "offset": 302,
+   "section": ".text.dkpool_tick",
+   "symbol": "cf.samples.site.slot.keys",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 322,
+   "section": ".text.dkpool_tick",
+   "symbol": "sp_slot_pool_done",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 356,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..text.forget_slot",
+   "type": "cf.32"
+  },
+  {
+   "addend": 0,
+   "offset": 424,
    "section": ".text.dkpool_tick",
    "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 400,
+   "offset": 436,
    "section": ".text.dkpool_tick",
-   "symbol": ".sec..bss.slot_busy",
+   "symbol": "sp_dev_slot_floor",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 10,
-   "section": ".text.dkpool_release",
-   "symbol": ".sec..text.current",
+   "offset": 442,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 28,
-   "section": ".text.dkpool_release",
+   "offset": 448,
+   "section": ".text.dkpool_tick",
    "symbol": ".sec..text.queue_release",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 70,
-   "section": ".text.step",
-   "symbol": ".sec..rodata.dkpool_window_step.str1.1",
+   "offset": 472,
+   "section": ".text.dkpool_tick",
+   "symbol": "cf.samples.site.slot.keys",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 76,
-   "section": ".text.step",
-   "symbol": "cf.storage.fn.path.open",
+   "offset": 516,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 130,
-   "section": ".text.step",
-   "symbol": "cf.storage.fn.path.read",
+   "offset": 552,
+   "section": ".text.dkpool_tick",
+   "symbol": "cf.samples.site.slot.keys",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 144,
-   "section": ".text.step",
-   "symbol": "cf.storage.fn.directory.metadata",
+   "offset": 568,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..text.forget_slot",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 154,
-   "section": ".text.step",
-   "symbol": "cf.storage.fn.path.close",
+   "offset": 596,
+   "section": ".text.dkpool_tick",
+   "symbol": "cf.samples.site.slot.keys",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 196,
-   "section": ".text.step",
-   "symbol": "cf.samples.fn.loader.load",
+   "offset": 612,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..text.forget_slot",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 238,
-   "section": ".text.step",
-   "symbol": "cf.samples.site.record.vector",
+   "offset": 632,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..text.sp_pool_lost",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 258,
-   "section": ".text.step",
-   "symbol": "cf.samples.site.slot.map",
+   "offset": 656,
+   "section": ".text.dkpool_tick",
+   "symbol": ".sec..bss.slot_state",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 302,
-   "section": ".text.step",
-   "symbol": "cf.samples.site.slot.stereo",
+   "offset": 2,
+   "section": ".text.dkpool_clear_tick",
+   "symbol": ".sec..bss.clearing",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 434,
-   "section": ".text.step",
-   "symbol": "sp_dsp_pool_base",
+   "offset": 10,
+   "section": ".text.dkpool_clear_tick",
+   "symbol": ".sec..bss.readers_drained",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 620,
-   "section": ".text.step",
-   "symbol": ".sec..bss.peak_ready",
-   "type": "cf.32"
-  },
-  {
-   "addend": 64,
-   "offset": 654,
-   "section": ".text.step",
-   "symbol": "sp_dsp_pool_base",
+   "offset": 18,
+   "section": ".text.dkpool_clear_tick",
+   "symbol": ".sec..text.progress_readers",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 710,
-   "section": ".text.step",
-   "symbol": ".sec..bss.peaks",
+   "offset": 24,
+   "section": ".text.dkpool_clear_tick",
+   "symbol": "sp_slot_pool_done",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 758,
-   "section": ".text.step",
-   "symbol": ".sec..rodata.dkpool_window_step.str1.1",
+   "offset": 32,
+   "section": ".text.dkpool_clear_tick",
+   "symbol": ".sec..bss.clear_returned",
    "type": "cf.32"
   },
   {
    "addend": 0,
-   "offset": 796,
-   "section": ".text.step",
-   "symbol": ".sec..bss.peak_read",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 802,
-   "section": ".text.step",
-   "symbol": "cf.storage.fn.path.read",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 892,
-   "section": ".text.step",
-   "symbol": ".sec..bss.peak_read",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 960,
-   "section": ".text.step",
-   "symbol": ".sec..bss.peak_read",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 1026,
-   "section": ".text.step",
-   "symbol": "cf.storage.fn.path.close",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 1044,
-   "section": ".text.step",
-   "symbol": "cf.storage.fn.path.close",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 1060,
-   "section": ".text.step",
-   "symbol": "cf.samples.fn.slot.release",
-   "type": "cf.32"
-  },
-  {
-   "addend": 0,
-   "offset": 1080,
-   "section": ".text.step",
-   "symbol": "cf.samples.fn.slot.release",
+   "offset": 40,
+   "section": ".text.dkpool_clear_tick",
+   "symbol": ".sec..text.dkpool_tick",
    "type": "cf.32"
   },
   {
@@ -643,14 +1245,28 @@
   },
   {
    "align": 2,
-   "hex": "206f0004700220804e75",
+   "hex": "2279000000004a8967024ed14e75",
    "kind": "text",
-   "name": ".text.done",
-   "size": 10
+   "name": ".text.sp_pool_lost",
+   "size": 14
   },
   {
    "align": 2,
-   "hex": "2f0241f900000000428043f9000000004a906622223c0000012474014c001800b4b118006610242f0008b4a8000c6606740123821808528041e801247210b28066ce241f4e75",
+   "hex": "2079000000004a88660a700123c0000000004e7542a74e90588f53804a8067ea60f0",
+   "kind": "text",
+   "name": ".text.progress_readers",
+   "size": 34
+  },
+  {
+   "align": 2,
+   "hex": "202f0008206f00044a806c0421400004700220804e75",
+   "kind": "text",
+   "name": ".text.done",
+   "size": 22
+  },
+  {
+   "align": 2,
+   "hex": "2f0241f900000000428043f9000000004a906622223c0000012874014c001800b4b118006610242f0008b4a8000c6606740123821808528041e801287210b28066ce241f4e75",
    "kind": "text",
    "name": ".text.dkpool_cancel",
    "size": 70
@@ -685,10 +1301,10 @@
   },
   {
    "align": 2,
-   "hex": "2f0a7201246f000824812f0a4879000000004879000000004eb9000000004fef000c4a806e0a70fd2540000470022480245f4e75",
+   "hex": "2f032f02206f000c4a88670a202800044a80660a91c8241f2008261f4e75222800084a8167ee241091c843f900000000b491661ab0a900046614b2a90008660e71c8e9882040d1fc0000000060c8528843e900107640b68866d660b8",
    "kind": "text",
-   "name": ".text.post",
-   "size": 52
+   "name": ".text.sps_find.constprop.0",
+   "size": 92
   },
   {
    "align": 1,
@@ -706,24 +1322,66 @@
   },
   {
    "align": 2,
-   "hex": "4fefffec48d71c0c266f00204a8b660c70d04cd71c0c4fef00144e754aaf002467ee24390000000070ffb08267e2428045f900000000223c000001244c001800207218004a88666cc0fc01242240d3fc00000000103388006668420047f218001180b824203900000000538041f90000000028500c80000003fe6232203c000003ff47f900000000767fc6804a8367144a330800660e77c0e98b204376ffb6b0c80067325380b0b90000000064da70f06000ff6052807210b2806600ff7a6000ff50138088245288b1fc00000100668470ff6000ff3e760141f900000000d5c142aa000425400010256f00240020256f0018001842aa000c42aa000811830800178308002042528823c80000000041f9000000002602528321830c00254300142f094eb900000000588f70016000fee4",
+   "hex": "4e56ff8448d73cfc4eb90000000041f9000000004ab900000000671c2f004e90588f206e000870f1214000044cee3cfcff8442804e5e4e7572012f0023c1000000004e90588f206e00084aa8000c660004382a6800084a8d670a70f1214000046000008a428049eeffe045eeffd042b40800721042b208005880b28066f02f0a206e000848790000000047f90000000041e800282f082d48ffb44e934fef000c4a80670870ff206e000860b02f0a4878000c486effc44eb9000000002f0c2f2effd026004eb9000000002f0a24004eb9000000004fef0018700cb08366044a826714206e000872fd2141000442b9000000006000ff38226e00082f2900102f0c4eb900000000508f72ffb280660c206e000878f02144000460d24a80670470fd6084226e0008222effc845f900000000206900242341002028522269001045f900000000245224329c004a826c0670fb6000013424547a34262c0004968a4c453003b48364e849f90000000028541e3498006700015e76024a8167d22c032801dc864c4640054c4640042d46ffbc2d44ffb84a8566b8282effe87c3fbc8464ae0684ffffffc0b88165a478344c042800d5c2242a00144a82679428014c4340044a07670001142c02e28e2846bc846500ff7e49f44820b9c26200ff74282a0010244445eafc00b5fc18ffffff6200ff60247c1900040095c4b5c26500ff520684000000004a07660000e02e040684fffffc40068700000040240706827ffffc000c821fffffff620a7c03ce864a87670000ce42822e04068780000000214200080c871fffffff62127c03c8864a84660ae48f2a07068510000000247c0000bb802145000c216effb80010214a0014214300184a826700fed84a856700fed2b2aeffbc6500feca286e0008294000044aac0004660001e62089216c00140004b3fc000003ef6308262800104a83665c74fb4a8257c2206e0008203c000003ff90a8001041f9000000004482118208006000fe1c76016000fea2068400000040b8826300fefa6000fe68e28a2e04068700000020d8820684fffffc206000ff1ce48a0682100000006000ff2c2c28001820065380e2886698203c000003ff780b9089e9a82440d5fc00000000200a204a0680000008004245425058883145fffeb08866f242aefff0280e0684fffffff02f0442aefff448790000000042aefff842aefffc2f2effb44e934fef000c24004a80660001022e06de872f044878004048790000000049f9000000004e944fef000c72402d47ffb4b280660000d020037a090680000001ffeaa82d40ffb8206e00084aa80008660000a22a2effb4203c000010004c4500002a039a8db08564022a003e2effb62f04cec52f074879000000004e944fef000cbe80666e4aaeffb8676042aeffac42aeffb0222effb8206effb0d1cd2e084c4170070c87000001ff624043f27c002e2effacde8720474287d1fc0000000036587151734bb0816f02328b71690002b0816c04334b00025287be8666e252aeffb0ddaeffacbaaeffb066a8dbc5bbc36500ff562f044eb900000000588fbbc36700fe4a600a2f044eb900000000588f74fd6000fe382f094eb900000000588f6000fc66226e00082f2900104eb900000000246e000842aa000460e2",
    "kind": "text",
-   "name": ".text.dkpool_load",
+   "name": ".text.step",
+   "size": 1184
+  },
+  {
+   "align": 2,
+   "hex": "4feffff4226f001048d7040c4a89677426114a83676e242900044a8267664ab900000000665e2039000000004a80665422390000000045f900000000204ab08166287004b081675a20015281e98823c10000000021890800d1c0214300042142000821690008000c603045ea0010b3eafff0662ae988d1c0b6a800046606b4a80008670c70d04cd7040c4fef000c4e7522690008b3e8000c66ea428060e85280609c70f060e0",
+   "kind": "text",
+   "name": ".text.dkpool_lifecycle_register",
+   "size": 166
+  },
+  {
+   "align": 2,
+   "hex": "4feffff048d70c0c4eb900000000720123c10000000042b90000000023c100000000428141f900000000243c000001284c0128004ab02800670676012183280852817410b48166e22f004eb9000000004ab90000000057c0588f45f90000000042827100448023c000000000b4b900000000652e47f9000000004ab90000000066324ab900000000672a4eb9000000004cd70c0c700123c0000000004fef00104e752f2a00082052528245ea00104e90588f60b84ab90000000066124eb9000000004a80670841f9000000004e904ab90000000066084ab900000000669c487803e84e93588f6092",
+   "kind": "text",
+   "name": ".text.sp_clear",
+   "size": 232
+  },
+  {
+   "align": 2,
+   "hex": "4fefffe848d71c1c242f0024246f00284ab900000000670c70d04cd71c1c4fef00184e754eb9000000004a80666693c941f90000000028504aaf001c67da4a8a67d64a8c67d24a8967ce4aaf002067c8b4af002065c20c82000003ff62ba2239000000004a8166b020390000000076ffb68067a441f90000000047f9000000004a936744528147eb00107840b88166f070f060862f004eb900000000588f20404a80678a22502f00206900284e90588f4a806700ff7a224043e901d26000ff725382b4af002065c8767fc6824a8367f077c2e98b264376ffb6b4b80066e2b6b1b80066dc264842834aab00086704b49367ce528347eb00107840b88366eae9892600528323c300000000428021821800d1c1222f001c2143000842a8000c21410004248225410004254300086000feec",
+   "kind": "text",
+   "name": ".text.dkslots_claim",
    "size": 304
   },
   {
    "align": 2,
-   "hex": "2f0a2f02222f000c428041f900000000243c000001244c0028004ab028006644d1c2740445f900000000c0fc01242141001042a8002042a8000406800000000015821800740145f9000000001582180074012142000c2f40000c241f245f4ef90000000052807410b48066a47003740141f9000000001180180041f90000000011821800241f245f4e75",
+   "hex": "2f2f00044eb900000000588f4a80670442804e7570f160fa",
    "kind": "text",
-   "name": ".text.queue_release",
-   "size": 138
+   "name": ".text.dkslots_check",
+   "size": 24
   },
   {
    "align": 2,
-   "hex": "4fefffd848d73c7c243c00000000428345f90000000047f90000000049f9000000004bf900000000223c0000012470024c031800b0b21800661a2042780120280004b8906650420542b21800178508001985080052830682000001247010b08366c6263900000000243c000003ff45f90000000047f900000000b483650678ffb88266764282203c000003ff43f900000000600000a22068000c2f48002441f2180022680008282800044a8967064a84674093c94ab2180457c542b218002c0544862a06da8519860800178508004a8967062f004e95588f2079000000004a886700ff722f042f2f00284e90508f6000ff64327c000178f160ba71b2280057804a8066062f024e93588f53826000ff6c73b1080055814a81661a22007cffe98941f9000000002050bcb0180057c17301448184815380b083650672ffb28066d04a82663e4cd73c7c4fef00284e7573b0080055814a81660a420411840800138408005380b08365067affba8066e02279000000004a8967cc4cd73c7c4fef00284ed1203c000003ff41f90000000043f90000000060ce",
+   "hex": "2f022f2f00084eb900000000588f4a80672a4ab900000000670c4aaf000c660670d0241f4e75204074ff2228000cb48167ee52812141000c428060e670f160e2",
    "kind": "text",
-   "name": ".text.dkpool_tick",
-   "size": 406
+   "name": ".text.dkslots_begin",
+   "size": 64
+  },
+  {
+   "align": 2,
+   "hex": "4e56fff4206e000870012d40fff8b0a8000c57c02d680010fff42d680014fffc710044802f00486efff44eb900000000508f206e00084a8057c1730144812141001c720120814a806712206e000870fd21400004700220804e5e4e752f2e00084879000000004879000000004eb9000000004fef000c4a806ede60ce",
+   "kind": "text",
+   "name": ".text.post",
+   "size": 124
+  },
+  {
+   "align": 2,
+   "hex": "4e56fff0226e00102f0a4ab90000000067124ab900000000660a70d0246effec4e5e4e754a8967f24aae001467ec4280223c000001284c00180045f900000000207218004a886600009ac0fc01282440d5fc000000001031880066000094420043f900000000d3c12d49fff011809828486efff4487803ff2f3900000000487800014eb9000000004fef00104a80668c7201202efff441f90000000011810800222efffc41f90000000021810c00206efff042a800042140001042a8000c2141001442a80008216e00140024216e000800182f0a4eb900000000588f70016000ff3c52807210b2806600ff466000ff2c158088285288b1fc000001006600ff5870ff6000ff18",
+   "kind": "text",
+   "name": ".text.dkpool_load",
+   "size": 262
+  },
+  {
+   "align": 2,
+   "hex": "2f0a2039000000002f02222f000c4a80666441f900000000243c000001284c0028004ab028006646d1c2740443f90000000043f11c0045f900000000c0fc01282141001042a8002442a800040680000000001582180074012142000c215100142f40000c241f245f4ef90000000052807410b48066a2700341f90000000011801800241f245f4e75",
+   "kind": "text",
+   "name": ".text.queue_release",
+   "size": 136
   },
   {
    "align": 2,
@@ -734,10 +1392,52 @@
   },
   {
    "align": 2,
-   "hex": "4e56ff80206e000848d73cfc4aa8000c6600041c242800084a82670870f121400004604642804beeffe045eeffd042b50800721042b208005880b28066f02f0a286e000848790000000047f90000000049ec00242f0c4e934fef000c4a806716206e000876ff214300044cee3cfcff8042804e5e4e752f0a4878000c486effc44eb9000000002f0d2f2effd028004eb9000000002f0a26004eb9000000004fef0018700cb08466044a83670c72fd206e00082141000460b2226e00082f2900102f0d4eb900000000508f224070ffb089660472f060d84a89670a206e000870fd6000ff3c246e0008202effc84bf900000000206a00202540001c2615246a00104bf9000000002a552835ac004a846c08327cfffb600001182a4372342e15262d000496874c413003b88364e44bf9000000002a551635a8001d43ffb46700013c76024a8067ca2c032200dc864c4610054c4610012d46ffbc2d41ffb84a8566b02c2effe8723fb28664a60686ffffffc0bc80659c7c344c0648002a44dbc72c2d00144a86678a28004c434004222d00104a2effb4670000ea2e06e28f2a47be846500ff6e4bed0020d88db8866200ff620681000000002c01d28d06860000002028060684800000000c841fffffff620a7e03cc874a86670000c042842c01068680000000214400080c861fffffff62127e03c2874a81660ae48e2a060685100000002c3c0000bb802145000c216effb8001021460014214300184a846700fef24a856700feecb0aeffbc6500fee42a6e00082b4900044aad0004660001e4208a216d00140004b5fc000003ef6308282800104a84664e76fb4a8357c3206e0008203c000003ff90a8001041f9000000004483118308006000fdf276016000fec4068400000040b8866200fe860681000000002c016000ff2ae48c0684100000006000ff3a2228001820015380e2882d41ffac4a8066a0203c000003ff7c0b908aeda82440d5fc00000000200a204a0680000008004247425058883147fffeb08866f242aefff02a0e0685fffffff02f0542aefff448790000000042aefff82f0c42aefffc4e934fef000c26004a806600010a2f057c404878004048790000000049f9000000004e944fef000c222effacd2812d41ffb4bc80660000d620047e090680000001ffeea82d40ffb8206e00084aa80008660000a82c2effb4203c000010004c4600002c049c82b08664022c003e2effb62f05cec62f074879000000004e944fef000cbe8066744aaeffb8676642aeffb042aeffa8222effb8206effa8d1c220084c4100000c80000001ff624643f20c00202effb09bcdd0802040d1fc0000000036587f51734bbe816f02328b7f690002be816c04334b0002528dbbeeffac66e0222effac52aeffa8d3aeffb0bcaeffa866a2d486b4846500ff502f054eb900000000588fb4846700fe4c600a2f054eb900000000588f76fd6000fe3a2f0a4eb900000000588f6000fc3e226e00082f2900104eb900000000246e000842aa000460e2",
+   "hex": "2f2f00044eb900000000588f4a80671420402228000c4a81670e53812141000c42804e7570f160fa70d060f6",
    "kind": "text",
-   "name": ".text.step",
-   "size": 1094
+   "name": ".text.dkslots_end",
+   "size": 44
+  },
+  {
+   "align": 2,
+   "hex": "2f0a41f90000000024502f2f00084eb900000000588f20404a8067244a8a660670d0245f4e754aa8000c66f4201072ffe988b2b2080066e842a80008428060e270f160de",
+   "kind": "text",
+   "name": ".text.dkslots_release",
+   "size": 68
+  },
+  {
+   "align": 2,
+   "hex": "4e56fff4222e000870012f0a45f9000000002d41fff441f21c002d40fff82d50fffc486efff44eb900000000588f4a806612222e000841f9000000001180180042b21c00246efff04e5e4e75",
+   "kind": "text",
+   "name": ".text.forget_slot",
+   "size": 76
+  },
+  {
+   "align": 2,
+   "hex": "700123c0000000004e75",
+   "kind": "text",
+   "name": ".text.dkslots_close",
+   "size": 10
+  },
+  {
+   "align": 2,
+   "hex": "41f90000000042804a906610528041e800107240b28066f042804e7570d060fa",
+   "kind": "text",
+   "name": ".text.dkslots_drained",
+   "size": 32
+  },
+  {
+   "align": 2,
+   "hex": "2f0a2f02428041f900000000223c000001284c001800223018004a81670870d0241f245f4e7552807410b48066de41f90000000024504ab90000000067e04a8a67dc41f90000000020104a8066d0528141e800107440b48166ee41f90000000042814aa80008670e2410e98a224274ffb4b1a80066a8528141e800107440b48166e041f900000000428142907440528141e80010b48166f242b90000000041f90000000043f900000000420142981381080052800c800000040066ee42806000ff60",
+   "kind": "text",
+   "name": ".text.dkslots_after_clear",
+   "size": 194
+  },
+  {
+   "align": 2,
+   "hex": "4fefffc848d77c7c45f900000000428347f90000000049f9000000004bf900000000243c0000012870024c032800b0b32800676a528345ea01287210b28366e22839000000004a84670001644ab90000000067404eb9000000004a80663642b90000000045f9000000004282b4b900000000650000fc42b9000000004eb9000000002079000000004a886708487800014e90588f4cd77c7c4fef00384e752c6a00047a012f4500302f6a000800342f4e002c4aaa0010670c486f002c4eb900000000588f7001b092662e200e72ffe98841f9000000002050b2b0080066122f0e4eb900000000588f42b328006000ff467a031985e80060f0202a000c41f328002f40002820280008282800044a8067044a8467464285720242b328001981e8004ab328046744200e72ffe98841f9000000002050b2b0080067262f0e4e95588f2079000000004a886700feea2f042f2f002c4e90508f6000fedc7a0178f160b62f0e4eb900000000588f4a8566cc60d02f2a00042052528245ea00104e90588f6000feea71b4a80057804a8066062f0a4e95588f538ab5c2650670ffb08a66e4203c000003ff43f900000000603e347c03ff24390000000049f9000000004bf90000000060d073b1080055814a81661a22007affe98941f9000000002050bab0180057c17301448188815380b082650672ffb28066d04a846600008e283c000003ff45f900000000b8826500fe8870ffb0846700fe8071b248005b804a80661e20047affe98841f9000000002050bab00800660a2f044eb900000000588f538460c671b2480055804a80661e200472ffe98841f9000000002050b2b0080066202f044eb900000000588f5384b882650670ffb08466cc4eb9000000006000ff7e7a051585480060e2283c000003ff45f90000000060d6",
+   "kind": "text",
+   "name": ".text.dkpool_tick",
+   "size": 662
   },
   {
    "align": 2,
@@ -745,6 +1445,13 @@
    "kind": "text",
    "name": ".text.dkpool_version",
    "size": 4
+  },
+  {
+   "align": 2,
+   "hex": "4ab90000000067244ab90000000066064eb9000000004ab900000000660e4ab90000000067064ef9000000004e75",
+   "kind": "text",
+   "name": ".text.dkpool_clear_tick",
+   "size": 46
   },
   {
    "align": 2,
@@ -757,8 +1464,50 @@
    "align": 2,
    "hex": "",
    "kind": "bss",
-   "name": ".bss.tokens_issued",
+   "name": ".bss.lifecycle_count",
    "size": 4
+  },
+  {
+   "align": 2,
+   "hex": "",
+   "kind": "bss",
+   "name": ".bss.lifecycle_clients",
+   "size": 64
+  },
+  {
+   "align": 2,
+   "hex": "",
+   "kind": "bss",
+   "name": ".bss.readers_drained",
+   "size": 4
+  },
+  {
+   "align": 2,
+   "hex": "",
+   "kind": "bss",
+   "name": ".bss.worker_running",
+   "size": 4
+  },
+  {
+   "align": 2,
+   "hex": "",
+   "kind": "bss",
+   "name": ".bss.clear_returned",
+   "size": 4
+  },
+  {
+   "align": 2,
+   "hex": "",
+   "kind": "bss",
+   "name": ".bss.clearing",
+   "size": 4
+  },
+  {
+   "align": 2,
+   "hex": "",
+   "kind": "bss",
+   "name": ".bss.reservations",
+   "size": 1032
   },
   {
    "align": 2,
@@ -766,13 +1515,6 @@
    "kind": "bss",
    "name": ".bss.slot_token",
    "size": 4096
-  },
-  {
-   "align": 1,
-   "hex": "",
-   "kind": "bss",
-   "name": ".bss.slot_busy",
-   "size": 1024
   },
   {
    "align": 1,
@@ -814,11 +1556,35 @@
    "hex": "",
    "kind": "bss",
    "name": ".bss.reqs",
-   "size": 4672
+   "size": 4736
   }
  ],
- "source_sha256": "6d347f22b1099706c0b885d8ceddde703bd3e99e4b1486a95beb6e4b9ed7d793",
+ "source_sha256": "6a35b9cf5cdc5562374bb8d10c10f97ac755e9a9492530831976a8ed497780e9",
  "symbols": [
+  {
+   "global": false,
+   "name": ".sec..bss.clear_returned",
+   "section": ".bss.clear_returned",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..bss.clearing",
+   "section": ".bss.clearing",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..bss.lifecycle_clients",
+   "section": ".bss.lifecycle_clients",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..bss.lifecycle_count",
+   "section": ".bss.lifecycle_count",
+   "value": 0
+  },
   {
    "global": false,
    "name": ".sec..bss.peak_read",
@@ -839,14 +1605,20 @@
   },
   {
    "global": false,
+   "name": ".sec..bss.readers_drained",
+   "section": ".bss.readers_drained",
+   "value": 0
+  },
+  {
+   "global": false,
    "name": ".sec..bss.reqs",
    "section": ".bss.reqs",
    "value": 0
   },
   {
    "global": false,
-   "name": ".sec..bss.slot_busy",
-   "section": ".bss.slot_busy",
+   "name": ".sec..bss.reservations",
+   "section": ".bss.reservations",
    "value": 0
   },
   {
@@ -863,14 +1635,14 @@
   },
   {
    "global": false,
-   "name": ".sec..bss.tokens_issued",
-   "section": ".bss.tokens_issued",
+   "name": ".sec..bss.win_read",
+   "section": ".bss.win_read",
    "value": 0
   },
   {
    "global": false,
-   "name": ".sec..bss.win_read",
-   "section": ".bss.win_read",
+   "name": ".sec..bss.worker_running",
+   "section": ".bss.worker_running",
    "value": 0
   },
   {
@@ -935,8 +1707,44 @@
   },
   {
    "global": false,
+   "name": ".sec..text.dkslots_after_clear",
+   "section": ".text.dkslots_after_clear",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..text.dkslots_begin",
+   "section": ".text.dkslots_begin",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..text.dkslots_claim",
+   "section": ".text.dkslots_claim",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..text.dkslots_end",
+   "section": ".text.dkslots_end",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..text.dkslots_release",
+   "section": ".text.dkslots_release",
+   "value": 0
+  },
+  {
+   "global": false,
    "name": ".sec..text.done",
    "section": ".text.done",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..text.forget_slot",
+   "section": ".text.forget_slot",
    "value": 0
   },
   {
@@ -947,8 +1755,26 @@
   },
   {
    "global": false,
+   "name": ".sec..text.progress_readers",
+   "section": ".text.progress_readers",
+   "value": 0
+  },
+  {
+   "global": false,
    "name": ".sec..text.queue_release",
    "section": ".text.queue_release",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..text.sp_pool_lost",
+   "section": ".text.sp_pool_lost",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": ".sec..text.sps_find.constprop.0",
+   "section": ".text.sps_find.constprop.0",
    "value": 0
   },
   {
@@ -968,6 +1794,24 @@
    "name": "__udivdi3",
    "section": ".text",
    "value": 120
+  },
+  {
+   "global": true,
+   "name": "cf.project.fn.settings",
+   "section": null,
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "cf.project.fn.singleton",
+   "section": null,
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "cf.rtos.fn.sleep_us",
+   "section": null,
+   "value": 0
   },
   {
    "global": true,
@@ -1031,6 +1875,18 @@
   },
   {
    "global": false,
+   "name": "clear_returned",
+   "section": ".bss.clear_returned",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": "clearing",
+   "section": ".bss.clearing",
+   "value": 0
+  },
+  {
+   "global": false,
    "name": "current",
    "section": ".text.current",
    "value": 0
@@ -1049,8 +1905,20 @@
   },
   {
    "global": true,
+   "name": "dkpool_clear_tick",
+   "section": ".text.dkpool_clear_tick",
+   "value": 0
+  },
+  {
+   "global": true,
    "name": "dkpool_free_frames",
    "section": ".text.dkpool_free_frames",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkpool_lifecycle_register",
+   "section": ".text.dkpool_lifecycle_register",
    "value": 0
   },
   {
@@ -1091,14 +1959,98 @@
   },
   {
    "global": true,
+   "name": "dkrt_clear_ui_progress",
+   "section": null,
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkrt_irq_mask",
+   "section": null,
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkrt_irq_restore",
+   "section": null,
+   "value": 0
+  },
+  {
+   "global": true,
    "name": "dkrt_job_post",
    "section": null,
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_after_clear",
+   "section": ".text.dkslots_after_clear",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_begin",
+   "section": ".text.dkslots_begin",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_check",
+   "section": ".text.dkslots_check",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_claim",
+   "section": ".text.dkslots_claim",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_close",
+   "section": ".text.dkslots_close",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_drained",
+   "section": ".text.dkslots_drained",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_end",
+   "section": ".text.dkslots_end",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "dkslots_release",
+   "section": ".text.dkslots_release",
    "value": 0
   },
   {
    "global": false,
    "name": "done",
    "section": ".text.done",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": "forget_slot",
+   "section": ".text.forget_slot",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": "lifecycle_clients",
+   "section": ".bss.lifecycle_clients",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": "lifecycle_count",
+   "section": ".bss.lifecycle_count",
    "value": 0
   },
   {
@@ -1127,8 +2079,20 @@
   },
   {
    "global": false,
+   "name": "progress_readers",
+   "section": ".text.progress_readers",
+   "value": 0
+  },
+  {
+   "global": false,
    "name": "queue_release",
    "section": ".text.queue_release",
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": "readers_drained",
+   "section": ".bss.readers_drained",
    "value": 0
   },
   {
@@ -1138,15 +2102,15 @@
    "value": 0
   },
   {
-   "global": true,
-   "name": "sample_pool_info",
-   "section": ".rodata.sample_pool_info",
+   "global": false,
+   "name": "reservations",
+   "section": ".bss.reservations",
    "value": 0
   },
   {
-   "global": false,
-   "name": "slot_busy",
-   "section": ".bss.slot_busy",
+   "global": true,
+   "name": "sample_pool_info",
+   "section": ".rodata.sample_pool_info",
    "value": 0
   },
   {
@@ -1163,6 +2127,12 @@
   },
   {
    "global": true,
+   "name": "sp_clear",
+   "section": ".text.sp_clear",
+   "value": 0
+  },
+  {
+   "global": true,
    "name": "sp_dev_slot_floor",
    "section": ".rodata",
    "value": 0
@@ -1175,7 +2145,25 @@
   },
   {
    "global": true,
+   "name": "sp_original_clear",
+   "section": null,
+   "value": 0
+  },
+  {
+   "global": false,
+   "name": "sp_pool_lost",
+   "section": ".text.sp_pool_lost",
+   "value": 0
+  },
+  {
+   "global": true,
    "name": "sp_slot_pool_done",
+   "section": null,
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "sp_slot_pool_drain",
    "section": null,
    "value": 0
   },
@@ -1187,14 +2175,14 @@
   },
   {
    "global": false,
-   "name": "step",
-   "section": ".text.step",
+   "name": "sps_find.constprop.0",
+   "section": ".text.sps_find.constprop.0",
    "value": 0
   },
   {
    "global": false,
-   "name": "tokens_issued",
-   "section": ".bss.tokens_issued",
+   "name": "step",
+   "section": ".text.step",
    "value": 0
   },
   {
@@ -1202,14 +2190,20 @@
    "name": "win_read",
    "section": ".bss.win_read",
    "value": 0
+  },
+  {
+   "global": false,
+   "name": "worker_running",
+   "section": ".bss.worker_running",
+   "value": 0
   }
  ],
  "toolchain": {
   "as": "GNU assembler (GNU Binutils) 2.47.20260726",
   "cflags": "-mcpu=54418 -std=c11 -Os -ffreestanding -fno-builtin -nostdlib -fno-pic -fno-pie -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-stack-protector -Wall -Wextra -Werror",
   "gcc": "m68k-elf-gcc (GCC) 16.2.0",
-  "instructions_redecoded": "1485",
-  "isa_check": "4af5c8a7025f2159b3c9a554137548948562a3e85b4a73819fe737b725792c22",
+  "instructions_redecoded": "2064",
+  "isa_check": "53c747b1aa041a6ad5fa524b1fde20585166cdc64e658212de24c68a7706b883",
   "ld": "GNU ld (GNU Binutils) 2.47.20260726"
  }
 }

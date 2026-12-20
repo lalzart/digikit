@@ -183,8 +183,10 @@ impl Ops for RealOps {
     unsafe fn dsp_retained(&mut self) -> bool {
         crate::package::loader::dsp_retained()
     }
-    unsafe fn dsp_progress(&mut self) -> u32 {
-        crate::package::loader::dsp_progress()
+    unsafe fn dsp_progress(&mut self, rec: usize) -> u32 {
+        crate::package::lifecycle::get()
+            .and_then(|rt| rt.payload_progress(rec))
+            .unwrap_or_else(|| crate::package::loader::dsp_progress())
     }
     unsafe fn begin_load(&mut self, k: usize) {
         crate::package::resident::boot::begin_live(k);

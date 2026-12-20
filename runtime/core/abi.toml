@@ -1153,3 +1153,51 @@ name = "dkrt_record_name"
 sig = "i32 dkrt_record_name(u32 owner, u8 *out)"
 doc = "Called by core/ui: the name of the loaded record `owner` (the number `dkrt_ctx_owner` gave: a content module or a service file) into `out`, 32 bytes, NUL padded, as the file's header has it. core/ui keys the SETTINGS rows of an owner by it. OK, or E_NOT_FOUND for a record that is not loaded, with no package, or with a package built before the entry."
 at = "menu_exports"
+
+[[fn]]
+name = "dkrt_io_post"
+sig = "i32 dkrt_io_post(usize step, usize done, u8 *ctx)"
+doc = "Queue an adapter-owned I/O job (owner 0). Same step/done contract as dk_io_post; file calls retain the I/O task context guard."
+at = "io"
+
+[[fn]]
+name = "dkrt_hash32_init"
+sig = "void dkrt_hash32_init(u8 *state)"
+doc = "Initialize caller-owned 28-byte native file hash state. No firmware or shared state."
+at = "resident::imports"
+
+[[fn]]
+name = "dkrt_hash32_update"
+sig = "void dkrt_hash32_update(u8 *state, const u8 *data, u32 n)"
+doc = "Update caller-owned native file hash state. Any task."
+at = "resident::imports"
+
+[[fn]]
+name = "dkrt_hash32_finish"
+sig = "u32 dkrt_hash32_finish(u8 *state)"
+doc = "Finish caller-owned native file hash; returns the stored odd hash."
+at = "resident::imports"
+
+[[fn]]
+name = "dkrt_file_create"
+sig = "i32 dkrt_file_create(u32 root, const u8 *path, u32 size, const u8 *hash4, u32 flags)"
+doc = "Adapter I/O step: begin a file using the existing SDK writer and its task/owner checks."
+at = "storage::sdk_files"
+
+[[fn]]
+name = "dkrt_file_write"
+sig = "i32 dkrt_file_write(i32 handle, u32 offset, const u8 *data, u32 n)"
+doc = "Adapter I/O step: sequential aligned file write; existing writer semantics."
+at = "storage::sdk_files"
+
+[[fn]]
+name = "dkrt_file_close"
+sig = "i32 dkrt_file_close(i32 handle, u8 *hash4)"
+doc = "Adapter I/O step: close and commit through the existing writer."
+at = "storage::sdk_files"
+
+[[fn]]
+name = "dkrt_file_abort"
+sig = "i32 dkrt_file_abort(i32 handle)"
+doc = "Adapter I/O step: abort its file through the existing writer."
+at = "storage::sdk_files"

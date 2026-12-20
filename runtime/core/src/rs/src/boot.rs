@@ -211,6 +211,13 @@ pub(crate) unsafe fn run<E: BootEnv>(env: &E) {
         r.flags &= !sel::FLAG_SAFE_ONCE;
         update_with(env.platform(), r, copy, valid);
     }
+    // A saved zero-count selection means the user explicitly disabled the modules.
+    // Only a proven blank store gets defaults, through the normal counted write.
+    #[cfg(feature = "bundled")]
+    if crate::bundled::defaults(&mut r, !valid && !unreadable, card::state(), level) {
+        b.count = r.count;
+        REC = r;
+    }
     let mut counted = crate::safe_mode::count_boot_with(env.platform(), level, r, copy, valid, card::writable());
     // the package gets the resident table and gives its hooks (declare-check-commit of its services); a core-only boot runs none of its code. The host directory is empty and
     // not ready until the core has filled its own entries (the block the package is placed in, before the package starts) and the package has filled its own at its entry; the

@@ -18,7 +18,7 @@ enum Stand {
     /// No attach call yet (or the walk ended).
     Idle,
     /// The records are in and the payloads are being installed: bit `i` is set while payload `i` answered `Pending`.
-    Installing { pending: u8 },
+    Installing { pending: u8, acknowledged: u32 },
     /// A payload refused with the status: the owners retire (`Pending` until all are done), then the refusal is the answer.
     Undoing { status: i32 },
 }
@@ -32,6 +32,14 @@ impl PayloadWalk {
     pub(crate) const fn new() -> PayloadWalk {
         PayloadWalk {
             stand: [Stand::Idle; dkrt_abi::REC_MAX],
+        }
+    }
+
+    /// Bulk completions consumed by this package's pending payloads, if any.
+    pub(crate) fn progress(&self, rec: usize) -> Option<u32> {
+        match self.stand.get(rec)? {
+            Stand::Installing { acknowledged, .. } => Some(*acknowledged),
+            _ => None,
         }
     }
 
@@ -70,8 +78,12 @@ impl<P: PackagePlatform, M: Images, R: Registry> Loader<P, M, R> {
                 return Ok(Step::Done);
             }
             walk.stand[at] = self.install_first(consumer, services, flight);
-        } else if let Stand::Installing { pending } = walk.stand[at] {
-            walk.stand[at] = self.install_again(consumer, services, pending);
+        } else if let Stand::Installing {
+            pending,
+            acknowledged,
+        } = walk.stand[at]
+        {
+            walk.stand[at] = self.install_again(consumer, services, pending, acknowledged);
         }
         if let Stand::Undoing { status } = walk.stand[at] {
             // the payloads that were installed are given back; the records go with them
@@ -83,7 +95,7 @@ impl<P: PackagePlatform, M: Images, R: Registry> Loader<P, M, R> {
             return Err(status);
         }
         match walk.stand[at] {
-            Stand::Installing { pending: 0 } => {
+            Stand::Installing { pending: 0, .. } => {
                 walk.stand[at] = Stand::Idle;
                 Ok(Step::Done)
             }
@@ -112,7 +124,10 @@ impl<P: PackagePlatform, M: Images, R: Registry> Loader<P, M, R> {
             }
             i += 1;
         }
-        Stand::Installing { pending }
+        Stand::Installing {
+            pending,
+            acknowledged: 0,
+        }
     }
 
     /// The later `install` calls: only the payloads that are pending, with no body.
@@ -121,7 +136,11 @@ impl<P: PackagePlatform, M: Images, R: Registry> Loader<P, M, R> {
         consumer: PackageId,
         services: &[PackageId],
         mut pending: u8,
+        acknowledged: u32,
     ) -> Stand {
+        // On the UI task, count only successful bulk results taken inside
+        // this consumer's install calls. Traffic between polls belongs elsewhere.
+        let before = crate::package::link::lk().stats.bulk_taken();
         let mut i = 0;
         while i < MAX_PAYLOADS {
             if pending & (1 << i) != 0 {
@@ -136,7 +155,14 @@ impl<P: PackagePlatform, M: Images, R: Registry> Loader<P, M, R> {
             }
             i += 1;
         }
-        Stand::Installing { pending }
+        let taken = crate::package::link::lk()
+            .stats
+            .bulk_taken()
+            .wrapping_sub(before);
+        Stand::Installing {
+            pending,
+            acknowledged: acknowledged.wrapping_add(taken),
+        }
     }
 
     /// One `install` call of payload `p` to its owner among `services`.

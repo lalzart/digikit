@@ -867,4 +867,28 @@ void dkrt_ui_settings_rows(uint8_t *settings_menu);
 /* Called by core/ui: the name of the loaded record `owner` (the number `dkrt_ctx_owner` gave: a content module or a service file) into `out`, 32 bytes, NUL padded, as the file's header has it. core/ui keys the SETTINGS rows of an owner by it. OK, or E_NOT_FOUND for a record that is not loaded, with no package, or with a package built before the entry. */
 int32_t dkrt_record_name(uint32_t owner, uint8_t *out);
 
+/* Queue an adapter-owned I/O job (owner 0). Same step/done contract as dk_io_post; file calls retain the I/O task context guard. */
+int32_t dkrt_io_post(uintptr_t step, uintptr_t done, uint8_t *ctx);
+
+/* Initialize caller-owned 28-byte native file hash state. No firmware or shared state. */
+void dkrt_hash32_init(uint8_t *state);
+
+/* Update caller-owned native file hash state. Any task. */
+void dkrt_hash32_update(uint8_t *state, const uint8_t *data, uint32_t n);
+
+/* Finish caller-owned native file hash; returns the stored odd hash. */
+uint32_t dkrt_hash32_finish(uint8_t *state);
+
+/* Adapter I/O step: begin a file using the existing SDK writer and its task/owner checks. */
+int32_t dkrt_file_create(uint32_t root, const uint8_t *path, uint32_t size, const uint8_t *hash4, uint32_t flags);
+
+/* Adapter I/O step: sequential aligned file write; existing writer semantics. */
+int32_t dkrt_file_write(int32_t handle, uint32_t offset, const uint8_t *data, uint32_t n);
+
+/* Adapter I/O step: close and commit through the existing writer. */
+int32_t dkrt_file_close(int32_t handle, uint8_t *hash4);
+
+/* Adapter I/O step: abort its file through the existing writer. */
+int32_t dkrt_file_abort(int32_t handle);
+
 #endif /* DKRT_H */

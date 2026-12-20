@@ -151,21 +151,126 @@
   },
   {
    "addend": 0,
-   "offset": 106,
+   "offset": 103,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_active",
+   "type": "sharc.abs32"
+  },
+  {
+   "addend": 0,
+   "offset": 107,
+   "section": "seg_pmco",
+   "symbol": "_dv_native",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 113,
+   "section": "seg_pmco",
+   "symbol": "_dv_native",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 119,
+   "section": "seg_pmco",
+   "symbol": "_dv_native",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 132,
+   "section": "seg_pmco",
+   "symbol": "_dv_native",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 135,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_planes",
+   "type": "sharc.abs32"
+  },
+  {
+   "addend": 0,
+   "offset": 142,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_left",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 147,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_found",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 154,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_find",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 157,
+   "section": "seg_pmco",
+   "symbol": "_dv_native",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 173,
+   "section": "seg_pmco",
+   "symbol": "_dv_native",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 179,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_trim",
+   "type": "sharc.abs32"
+  },
+  {
+   "addend": 0,
+   "offset": 203,
+   "section": "seg_pmco",
+   "symbol": "_dv_native",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": -1,
+   "offset": 207,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_after",
+   "type": "sharc.abs32"
+  },
+  {
+   "addend": 0,
+   "offset": 222,
+   "section": "seg_pmco",
+   "symbol": "_dv_buf_gain",
+   "type": "sharc.abs24"
+  },
+  {
+   "addend": 0,
+   "offset": 235,
    "section": "seg_pmco",
    "symbol": "_fw_render_next",
    "type": "sharc.abs24"
   },
   {
    "addend": 0,
-   "offset": 159,
+   "offset": 288,
    "section": "seg_pmco",
    "symbol": "_fw_frame",
    "type": "sharc.abs32"
   },
   {
    "addend": 0,
-   "offset": 187,
+   "offset": 316,
    "section": "seg_pmco",
    "symbol": "_fw_frame",
    "type": "sharc.abs32"
@@ -174,10 +279,10 @@
  "sections": [
   {
    "align": 8,
-   "hex": "00100000000000c20006000000002d11000000001c1100000000ad0f00003e703f0e3f083f28800f20000ec320060000000001100000000011c50111000000007e72bf800111000000007f72bf000111000000007f72bf80011100000000fe72bf80011100000000ff72bf00011100000000ff72bf800111000000007f71bf000111000000007f71bf800111000000007f74bf800111000000007f73bf800111000000003f77bf0001110000000000100000000000c20006000000002d1100000000ad0f00003e703f0e3f083f288715ffffe6ff3e0600000000010f8042000001c88c0100d121ca02c9020ff63a421920cf030f133cf44723c820cf030f643d27aa23c820cf030f753ed4ea23c820cf030f313f7b7223c820cf030f7f3fffff23c8830fc0ff800131118b0121d0be0a810ffe01840101013e0200001101020f00000000800121113e703f8a089880003e02100020403e0200002204800f000420cda4011200be0a810ffe01840101013e0200001101020f00000000800121113e703f8a089880003e02100020403e0200002204800f000420cda40112003e0200000010810ff0ffa0010140be0a",
+   "hex": "00100000000000c20006000000002d11000000001c1100000000ad0f00003e703f0e3f083f28800f20000ec320060000000001100000000011c50111000000007e72bf800111000000007f72bf000111000000007f72bf80011100000000fe72bf80011100000000ff72bf00011100000000ff72bf800111000000007f71bf000111000000007f71bf800111000000007f74bf800111000000007f73bf800111000000003f77bf0001110000000000100000000000c20006000000002d1100000000ad0f00003e703f0e3f083f2800100000000000c20006000000007e733f0000c2200600000000800f20000cc32006000000007e703f0a5099810fff0f84010101820fe80912c3200600000000140f00000000820f2000919901c3000600000000919901c30006000000009199810f010021c12006000000003e060000000091995199800f200080010e223e02007822ff800f1000800120b02206000000003e0200002202000f0000000020c03f703f0a5299800f00018001022222ca000f803b000020cf12cf8715fffffeff089d7e04089dfd00041800000000f29fc09f00000000089c7e0a089cfd00880f20008c0f0100529921cfb2998cc1200600000000089c7f0e3f083f34089c7e0401198715ffffe6ff3e0600000000010f8042000001c88c0100d121ca02c9020ff63a421920cf030f133cf44723c820cf030f643d27aa23c820cf030f753ed4ea23c820cf030f313f7b7223c820cf030f7f3fffff23c8830fc0ff800131118b0121d0be0a810ffe01840101013e0200001101020f00000000800121113e703f8a089880003e02100020403e0200002204800f000420cda4011200be0a810ffe01840101013e0200001101020f00000000800121113e703f8a089880003e02100020403e0200002204800f000420cda40112003e0200000010810ff0ffa0010140be0a",
    "kind": "text",
    "name": "seg_pmco",
-   "size": 430
+   "size": 688
   },
   {
    "align": 8,
@@ -185,6 +290,27 @@
    "kind": "data",
    "name": "seg_dmda",
    "size": 32
+  },
+  {
+   "align": 4,
+   "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "kind": "data",
+   "name": "pkdata__dv_buf_planes",
+   "size": 384
+  },
+  {
+   "align": 4,
+   "hex": "00000000",
+   "kind": "data",
+   "name": "pkdata__dv_buf_active",
+   "size": 4
+  },
+  {
+   "align": 4,
+   "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "kind": "data",
+   "name": "pkdata__dv_buf_trim",
+   "size": 64
   },
   {
    "align": 4,
@@ -320,8 +446,38 @@
    "size": 64
   }
  ],
- "source_sha256": "7b8ca1f63ff99f4c030d25b472657e92d5c376c2e668f1ac5101a39ac3e409fa",
+ "source_sha256": "6acbe8a3c20e5eb9570b1b4d2a2971d3e96b313d063eff0fc589285b564d5f31",
  "symbols": [
+  {
+   "global": false,
+   "name": "_dv_buf_after",
+   "section": "seg_pmco",
+   "value": 210
+  },
+  {
+   "global": false,
+   "name": "_dv_buf_find",
+   "section": "seg_pmco",
+   "value": 140
+  },
+  {
+   "global": false,
+   "name": "_dv_buf_found",
+   "section": "seg_pmco",
+   "value": 161
+  },
+  {
+   "global": false,
+   "name": "_dv_buf_gain",
+   "section": "seg_pmco",
+   "value": 218
+  },
+  {
+   "global": false,
+   "name": "_dv_buf_left",
+   "section": "seg_pmco",
+   "value": 160
+  },
   {
    "global": true,
    "name": "_dv_entry",
@@ -332,25 +488,31 @@
    "global": true,
    "name": "_dv_exp2",
    "section": "seg_pmco",
-   "value": 109
+   "value": 238
   },
   {
    "global": true,
    "name": "_dv_frame_hw",
    "section": "seg_pmco",
-   "value": 152
+   "value": 281
   },
   {
    "global": true,
    "name": "_dv_frame_sw",
    "section": "seg_pmco",
-   "value": 180
+   "value": 309
   },
   {
    "global": true,
    "name": "_dv_idle",
    "section": "seg_pmco",
    "value": 103
+  },
+  {
+   "global": false,
+   "name": "_dv_native",
+   "section": "seg_pmco",
+   "value": 232
   },
   {
    "global": false,
@@ -374,6 +536,24 @@
    "global": true,
    "name": "_dv_blk",
    "section": "pkdata__dv_blk",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "_dv_buf_active",
+   "section": "pkdata__dv_buf_active",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "_dv_buf_planes",
+   "section": "pkdata__dv_buf_planes",
+   "value": 0
+  },
+  {
+   "global": true,
+   "name": "_dv_buf_trim",
+   "section": "pkdata__dv_buf_trim",
    "value": 0
   },
   {
@@ -510,7 +690,7 @@
   }
  ],
  "toolchain": {
-  "instructions_redecoded": "99",
+  "instructions_redecoded": "166",
   "selache_rev": "967c1d1e4d02e41f483181964f0ba333558a1fa7"
  }
 }

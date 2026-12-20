@@ -98,7 +98,8 @@ impl Ops for Script {
     unsafe fn dsp_retained(&mut self) -> bool {
         self.retained
     }
-    unsafe fn dsp_progress(&mut self) -> u32 {
+    unsafe fn dsp_progress(&mut self, rec: usize) -> u32 {
+        assert_eq!(Some(rec), self.found.map(|(record, _)| record));
         if self.progressing {
             self.progress += 1;
         }
@@ -344,6 +345,7 @@ fn all() -> Facts {
 
 mod commands;
 mod load;
+mod payload;
 mod refusals;
 mod reload;
 mod service;

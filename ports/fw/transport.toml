@@ -1,0 +1,74 @@
+# transport: OS1.17 native capture bindings.
+
+# Native capture services (DT2 OS1.17).
+
+[[fn]]
+name = "cf.transport.fn.tempo"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 ()"
+rule = { kind = "cf_words", as = "code", words = [0x2039402b, 0x67fc4e75, 0x20394096, 0x683c4e75], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native tempo; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.transport.fn.playing"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 ()"
+rule = { kind = "cf_words", as = "code", words = [0x4e752039, 0x43165010, 0x80b94316, 0x4f944e75], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native playing; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[site]]
+name = "cf.transport.site.live_sequencer_irq_tail"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x46c34cd7, 0x7fff4fef, 0x944e73, 0x79f94316], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 sequencer irq tail interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.transport.hook.live_sequencer_irq_tail"
+site = "cf.transport.site.live_sequencer_irq_tail"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.transport.site.live_active_pattern_lit"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4316501c, 0x223c0001, 0xdb7943f9, 0x43165055], offset = 0, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Address literal of OS1.17 active pattern; the adapter reads the authenticated address operand. Layout remains OS1.17-specific."
+
+[[site]]
+name = "cf.transport.site.live_sequencer_step_lit"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x43164f98, 0x7141b480, 0x670e75c9, 0xb0826e08], offset = 0, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Address literal of OS1.17 sequencer step; the adapter reads the authenticated address operand. Layout remains OS1.17-specific."
+
+[[site]]
+name = "cf.transport.site.live_sample_tick_lit"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0xd1b94096, 0x650052b9, 0x40966840, 0x20394096], offset = 2, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Address literal of OS1.17 sample tick; the adapter reads the authenticated address operand. Layout remains OS1.17-specific."

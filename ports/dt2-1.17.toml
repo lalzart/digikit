@@ -2933,6 +2933,16 @@ mark = "D"
 rule = "fw/rtos:cf_reset_helper"
 
 [[anchor]]
+name = "cf.samples.data.live_source_draw"
+cpu = "cf"
+kind = "data"
+addr = 0x401edca8
+len = 16
+sha256 = "a73ed295ee5dd198640cc64d3418fc1964fa714a289821268e5d0b20527d5a39"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
 name = "cf.samples.fn.loader.load"
 cpu = "cf"
 kind = "code"
@@ -4967,3 +4977,1316 @@ name = "dsp.voice.hook.render_entry"
 site = "dsp.voice.fn.render_entry"
 mode = "replace"
 clobbers = ["r0-r2", "i4", "astat"]
+
+[[anchor]]
+name = "cf.input.fn.encoder_active"
+cpu = "cf"
+kind = "code"
+addr = 0x40111a12
+len = 2
+sha256 = "d184909b8e14b73e5fdfa78f06493fb98a4c2b75220ea6166be3cd940555557a"
+mark = "D"
+rule = "fw/input:cf_words"
+
+[[anchor]]
+name = "cf.input.fn.encoder_choice"
+cpu = "cf"
+kind = "code"
+addr = 0x40111e42
+len = 2
+sha256 = "5e5be2db18c49bd9863ac94af1ee2a6b6fbe6df2a2033e188c545979a0148880"
+mark = "D"
+rule = "fw/input:cf_words"
+
+[[anchor]]
+name = "cf.input.fn.led_pulse"
+cpu = "cf"
+kind = "code"
+addr = 0x40133e58
+len = 4
+sha256 = "932bbddb03ada19536fa5af4c9a118f86b4a7731a45a3adc9ad1c578afc93bc7"
+mark = "D"
+rule = "fw/input:cf_words"
+
+[[anchor]]
+name = "cf.input.fn.scaler_ctor"
+cpu = "cf"
+kind = "code"
+addr = 0x40111b68
+len = 2
+sha256 = "5e5be2db18c49bd9863ac94af1ee2a6b6fbe6df2a2033e188c545979a0148880"
+mark = "D"
+rule = "fw/input:cf_words"
+
+[[anchor]]
+name = "cf.input.site.led_base_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x40134076
+len = 4
+sha256 = "cb69953e68698debd85b866086701d40ce3f58f0e6d987aa9c75afa3c948bfa4"
+mark = "D"
+rule = "fw/input:cf_words"
+
+[[anchor]]
+name = "cf.input.site.led_pulse_color_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x40133eba
+len = 4
+sha256 = "0f63ac7afc2d5c2da237e27a4f09c84f66243164d9a274ca39d4dc774fe1c551"
+mark = "D"
+rule = "fw/input:cf_words"
+
+[[anchor]]
+name = "cf.input.site.led_pulse_ticks_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x40133e8e
+len = 4
+sha256 = "2751c1c4f85b8413d52cbdc677a47152d25f1ef870f69a5b2d915f42aacffab8"
+mark = "D"
+rule = "fw/input:cf_words"
+
+[[anchor]]
+name = "cf.link.fn.sample_page"
+cpu = "cf"
+kind = "code"
+addr = 0x400cd79c
+len = 2
+sha256 = "5e5be2db18c49bd9863ac94af1ee2a6b6fbe6df2a2033e188c545979a0148880"
+mark = "D"
+rule = "fw/link:cf_words"
+
+[[anchor]]
+name = "cf.link.site.live_reply_copy_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4002d3aa
+len = 4
+sha256 = "34210e1412e209d95d960c803098c94b6ae935878b7b9bf87621af6827c98d03"
+mark = "D"
+rule = "fw/link:cf_words"
+
+[[anchor]]
+name = "cf.link.site.live_reply_driver"
+cpu = "cf"
+kind = "code"
+addr = 0x400cd420
+len = 8
+sha256 = "e139cb714d36499580689af954df4b1399d718a5de1edb8d36d570d1034e3fe3"
+mark = "D"
+rule = "fw/link:cf_words"
+
+[[anchor]]
+name = "cf.link.site.live_reply_stage_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x400cd442
+len = 4
+sha256 = "4d976f406abdcf134844b8c3d9905ca31691b246e55f77dcea7b04d99cfe55ba"
+mark = "D"
+rule = "fw/link:cf_words"
+
+[[anchor]]
+name = "cf.link.site.live_reply_status_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x400cd454
+len = 4
+sha256 = "c8aacbaae9229e60d7e1defbe32967f20e6bcbd8320d064dd99ae8761001ed9f"
+mark = "D"
+rule = "fw/link:cf_words"
+
+[[anchor]]
+name = "cf.link.site.live_reply_wire_size_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x400cd41a
+len = 4
+sha256 = "2f0e40e1d31b677b98e1f536fa42aafb7640c05f475cd8df50deb63276efc23e"
+mark = "D"
+rule = "fw/link:cf_words"
+
+[[anchor]]
+name = "cf.mem.fn.allocation_wrapper"
+cpu = "cf"
+kind = "code"
+addr = 0x4011ebd0
+len = 2
+sha256 = "fe6ae16b46ed7ac470900c611ea0ad55cdd200ade9d920f5eb70dd09c8316895"
+mark = "D"
+rule = "fw/mem:cf_words"
+
+[[anchor]]
+name = "cf.mem.fn.deallocation_wrapper"
+cpu = "cf"
+kind = "code"
+addr = 0x4011ebdc
+len = 2
+sha256 = "fe6ae16b46ed7ac470900c611ea0ad55cdd200ade9d920f5eb70dd09c8316895"
+mark = "D"
+rule = "fw/mem:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.sample_parameter"
+cpu = "cf"
+kind = "code"
+addr = 0x40045582
+len = 2
+sha256 = "5e5be2db18c49bd9863ac94af1ee2a6b6fbe6df2a2033e188c545979a0148880"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.selected_track"
+cpu = "cf"
+kind = "code"
+addr = 0x4004abe8
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.param.fn.live_set_glide_word"
+cpu = "cf"
+kind = "code"
+addr = 0x400d91e2
+len = 46
+sha256 = "40e5b17cf6c3bfd1037a1ef24272cd7ceacf3dc651c4ed5e75b2b8aeae5cd76d"
+mark = "D"
+rule = "fw/param:cf_func"
+
+[[anchor]]
+name = "cf.param.site.live_mirror_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4002d7b6
+len = 4
+sha256 = "04a10ba70be7033cdb9fb1209b6eef6521a54ce724af24a27b4060ee781e15d3"
+mark = "D"
+rule = "fw/param:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_active_kit_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4002d7f0
+len = 4
+sha256 = "b218f484cc22848056a4e0b3ac959fba8649501f36734e4daacbffd24e2c5987"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.channel_label"
+cpu = "cf"
+kind = "code"
+addr = 0x4001fdf4
+len = 2
+sha256 = "771260b3e7ad3e3bbe992aa16c9958440f42bf5762b268b299898d6eefe67772"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.chunk"
+cpu = "cf"
+kind = "code"
+addr = 0x4001282e
+len = 2
+sha256 = "04cd1c6d463ba6752ff68f9125991b1c4af983ae355b62366122ba2d47eee3b2"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.controller"
+cpu = "cf"
+kind = "code"
+addr = 0x40199b66
+len = 2
+sha256 = "879f726747ef3fdd65f7b0f6df0d6384c0a9445c2a9b31cea51d5645e9ad4ca9"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.count"
+cpu = "cf"
+kind = "code"
+addr = 0x40015f7c
+len = 2
+sha256 = "5f3ff264061a0e921b183f7e25c5d2a4df1ce7bb810228e43d0f149df5a40d97"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.discard"
+cpu = "cf"
+kind = "code"
+addr = 0x40015ff8
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.lock"
+cpu = "cf"
+kind = "code"
+addr = 0x40012542
+len = 2
+sha256 = "7c95eb2a516126e1d6f9710e6cb1878ca9f8cf6c65deac035cae551e562e956d"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_channel"
+cpu = "cf"
+kind = "code"
+addr = 0x4004cca2
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_length"
+cpu = "cf"
+kind = "code"
+addr = 0x4004cc42
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_monitor"
+cpu = "cf"
+kind = "code"
+addr = 0x4004cd02
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_set_channel"
+cpu = "cf"
+kind = "code"
+addr = 0x4004d030
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_set_length"
+cpu = "cf"
+kind = "code"
+addr = 0x4004cf7c
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_set_monitor"
+cpu = "cf"
+kind = "code"
+addr = 0x4004d0d2
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_set_source"
+cpu = "cf"
+kind = "code"
+addr = 0x4004cfd6
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.rec_source"
+cpu = "cf"
+kind = "code"
+addr = 0x4004cc72
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.source_prefix"
+cpu = "cf"
+kind = "code"
+addr = 0x4001fd88
+len = 2
+sha256 = "3be065a4a96aa0ffce95bad5a91153ac4c8b659b77cffb03bd98615ccf1e34ce"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.source_suffix"
+cpu = "cf"
+kind = "code"
+addr = 0x4001fdbe
+len = 2
+sha256 = "3be065a4a96aa0ffce95bad5a91153ac4c8b659b77cffb03bd98615ccf1e34ce"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.start"
+cpu = "cf"
+kind = "code"
+addr = 0x40015fda
+len = 2
+sha256 = "ff94fe54203a912ee5ed2b3372fdc137d11a53d9c4cf2e7e342139ff365c95a6"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.state"
+cpu = "cf"
+kind = "code"
+addr = 0x40015f6c
+len = 2
+sha256 = "5f3ff264061a0e921b183f7e25c5d2a4df1ce7bb810228e43d0f149df5a40d97"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.stop"
+cpu = "cf"
+kind = "code"
+addr = 0x400162c0
+len = 2
+sha256 = "a2c2339691fc48fbd14fb307292dff3e21222712d9240810742d7df0c6d74dfb"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.recorder.fn.unlock"
+cpu = "cf"
+kind = "code"
+addr = 0x40012552
+len = 2
+sha256 = "7c95eb2a516126e1d6f9710e6cb1878ca9f8cf6c65deac035cae551e562e956d"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[anchor]]
+name = "cf.samples.data.live_selector_tables"
+cpu = "cf"
+kind = "data"
+addr = 0x401ee8c0
+len = 16
+sha256 = "0b45b1ab83921f94d4663a72ef1e1b6d4d15275c0f8c344eb5a265c15ced0783"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.fn.preview_start"
+cpu = "cf"
+kind = "code"
+addr = 0x40030b10
+len = 2
+sha256 = "a2c2339691fc48fbd14fb307292dff3e21222712d9240810742d7df0c6d74dfb"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.fn.preview_stop"
+cpu = "cf"
+kind = "code"
+addr = 0x40030b3a
+len = 2
+sha256 = "bd3b6402695a1a1edd260f040ac2a9b6e679e1c8881d9d24f3c46c4d3deb5ce4"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.fn.row_index"
+cpu = "cf"
+kind = "code"
+addr = 0x401157c0
+len = 2
+sha256 = "5f3ff264061a0e921b183f7e25c5d2a4df1ce7bb810228e43d0f149df5a40d97"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.fn.selector_rotate_original"
+cpu = "cf"
+kind = "code"
+addr = 0x40111f30
+len = 2
+sha256 = "f6c6e57cc3dac1d6a2349701056ff5a3e48134efe4496a8c0f5cb9fc9e6dfc12"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.fn.slot_clear"
+cpu = "cf"
+kind = "code"
+addr = 0x40153ec6
+len = 2
+sha256 = "ad69657fa5f7a9f4c954e7ae1292191b9767d30b44940e0b7233310460419328"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_sample_loader"
+cpu = "cf"
+kind = "code"
+addr = 0x4015481c
+len = 8
+sha256 = "4613916ca4003643c2f54333c975fabc75cf0ac81ad663f046cb1d4ae2a24f16"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_sample_tile"
+cpu = "cf"
+kind = "code"
+addr = 0x400c7d96
+len = 8
+sha256 = "8f96d172c43d6e9d5f2d435bd2b96f60df07aaf653786f343036ee418a71b004"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_build"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e31a
+len = 8
+sha256 = "e0cd6ce4242872ffd909eff73df91a37546966a8961e72455494429428288ee2"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_count"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e47c
+len = 8
+sha256 = "e8defacbb3ef0f5dfd75fede01185f5d8d8d23d86e055084fddc00573b2ccd60"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_count_done"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e484
+len = 2
+sha256 = "5f3ff264061a0e921b183f7e25c5d2a4df1ce7bb810228e43d0f149df5a40d97"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_cursor"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e0ac
+len = 8
+sha256 = "f884edfcc4fdbe8c922f8080094cae67fdc2e7e87655c90c4eb6b79282f65f60"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_draw"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e78a
+len = 8
+sha256 = "2207fffe6c6df168aa44f4d606cde43662645ed9419bdd8f89b00259d5778c93"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_format"
+cpu = "cf"
+kind = "code"
+addr = 0x4001dfbe
+len = 8
+sha256 = "bda622e7ef333304ffa449d571f4c67ba66bfb672d1561659105ffb1a0b8546d"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_initial"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e5bc
+len = 20
+sha256 = "e197a99471d94404bb2b2e044c880c49fb64764de906b2822b4d244fd5776866"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_initial_done"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e5d0
+len = 2
+sha256 = "b44a3545639ae7011a326102add6e9f92b8b4db059f0d2d3990cc965ad5d85d0"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_key"
+cpu = "cf"
+kind = "code"
+addr = 0x4001ebc8
+len = 8
+sha256 = "14ae96b5ee23755dbfc397b9b99289746f90c34decbab256dae2420533e12eef"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_loop"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e418
+len = 2
+sha256 = "783fd176200de57e7763ba20ea1b2cde1fa53812ec7128f47d29221eb110479c"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_normal"
+cpu = "cf"
+kind = "code"
+addr = 0x4001dfea
+len = 6
+sha256 = "9f30e4d37511c5d9772f77b4a842058eec7f2db59333d79867baa932e2f8cde4"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_resolve"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e1be
+len = 6
+sha256 = "8e39ccf552055b7ea2ab1f6192e4f96c74bf5e05c8493ec96b45518061db8501"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.live_selector_resolve_done"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e1e6
+len = 2
+sha256 = "24b9f542d200ba5bee13867f87c5d274ffa4cd172de2d4579c7f1c1aa8e6c6cc"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.pool_clear"
+cpu = "cf"
+kind = "code"
+addr = 0x40154634
+len = 6
+sha256 = "eee09ae26d08a54503883da348b0827c9b58e3235d4fc3874abecd00ba1d5cd7"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.preview_open_return"
+cpu = "cf"
+kind = "code"
+addr = 0x40154166
+len = 2
+sha256 = "5e5be2db18c49bd9863ac94af1ee2a6b6fbe6df2a2033e188c545979a0148880"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.preview_read_initial_return"
+cpu = "cf"
+kind = "code"
+addr = 0x401541b0
+len = 2
+sha256 = "ff94fe54203a912ee5ed2b3372fdc137d11a53d9c4cf2e7e342139ff365c95a6"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.preview_read_stream_return"
+cpu = "cf"
+kind = "code"
+addr = 0x4015405a
+len = 2
+sha256 = "5e5be2db18c49bd9863ac94af1ee2a6b6fbe6df2a2033e188c545979a0148880"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.selector_choice_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4001b620
+len = 4
+sha256 = "c7952ae67edc062e286056ddbdc85b0d0bd218f0b234e26df5c9140521195498"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.samples.site.selector_view_vtable_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e502
+len = 4
+sha256 = "494a724f07ca6712debdd727679e091320f194c575cd47ea875e0c42b739b6eb"
+mark = "D"
+rule = "fw/samples:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_close"
+cpu = "cf"
+kind = "code"
+addr = 0x401588c0
+len = 6
+sha256 = "8d1503d38f264a9b0be0700a53c1e2e61354803cc529f54092a511ae826bca7f"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_key"
+cpu = "cf"
+kind = "code"
+addr = 0x4015aec2
+len = 6
+sha256 = "d2763966620cb1aa291851627deea15b77dcdb98518829d1116760f8605d94fd"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_name"
+cpu = "cf"
+kind = "code"
+addr = 0x401578d2
+len = 8
+sha256 = "3d2d3d9114a450a928247e265452d5e117807a133aba81804d4f1a9e7b2456c8"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_open"
+cpu = "cf"
+kind = "code"
+addr = 0x4015b5ac
+len = 6
+sha256 = "c1c8a5842cd9f310c79025f20deae470308f595148df85076a4f6eb3e134f514"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_read"
+cpu = "cf"
+kind = "code"
+addr = 0x4015860a
+len = 8
+sha256 = "c0625c05ebaea4e811a9b30d8781875a60b3a7619a301a44cb01b2d6c12bee95"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_resolve"
+cpu = "cf"
+kind = "code"
+addr = 0x4015b454
+len = 8
+sha256 = "784938370f9fb15c505636fe4e5a94b5efb1d9276ec09a27de55484f781bed1f"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_size"
+cpu = "cf"
+kind = "code"
+addr = 0x4015bcfe
+len = 10
+sha256 = "a70c4e16561111a2405f30869e7ee0ee1b5bcfaac2fb4b356d956ba7014ace86"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.text.fn.font_construct"
+cpu = "cf"
+kind = "code"
+addr = 0x401147d8
+len = 2
+sha256 = "5f3ff264061a0e921b183f7e25c5d2a4df1ce7bb810228e43d0f149df5a40d97"
+mark = "D"
+rule = "fw/text:cf_words"
+
+[[anchor]]
+name = "cf.text.fn.font_destruct"
+cpu = "cf"
+kind = "code"
+addr = 0x40114654
+len = 2
+sha256 = "5f3ff264061a0e921b183f7e25c5d2a4df1ce7bb810228e43d0f149df5a40d97"
+mark = "D"
+rule = "fw/text:cf_words"
+
+[[anchor]]
+name = "cf.transport.fn.playing"
+cpu = "cf"
+kind = "code"
+addr = 0x400d688a
+len = 2
+sha256 = "087e22170ad1abed6bbb7ea90390ed159d1445f1f3e4c402a6865433de5c28fa"
+mark = "D"
+rule = "fw/transport:cf_words"
+
+[[anchor]]
+name = "cf.transport.fn.tempo"
+cpu = "cf"
+kind = "code"
+addr = 0x4002d744
+len = 2
+sha256 = "087e22170ad1abed6bbb7ea90390ed159d1445f1f3e4c402a6865433de5c28fa"
+mark = "D"
+rule = "fw/transport:cf_words"
+
+[[anchor]]
+name = "cf.transport.site.live_active_pattern_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x400d5bd8
+len = 4
+sha256 = "920caa59af7cb28b0f1730387ba121f4cd969399952afe910218ecbee5566b89"
+mark = "D"
+rule = "fw/transport:cf_words"
+
+[[anchor]]
+name = "cf.transport.site.live_sample_tick_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4002f35a
+len = 4
+sha256 = "18230d5877141cc28a3c7b4b0a2d06f967b8af8afc60f5fce6781f115d3b236d"
+mark = "D"
+rule = "fw/transport:cf_words"
+
+[[anchor]]
+name = "cf.transport.site.live_sequencer_irq_tail"
+cpu = "cf"
+kind = "code"
+addr = 0x400d8dd2
+len = 8
+sha256 = "808955a48420b370b61a81c4aa20ac39bfc9c8378385abd701d718b8e35c4ac9"
+mark = "D"
+rule = "fw/transport:cf_words"
+
+[[anchor]]
+name = "cf.transport.site.live_sequencer_step_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x400d5c38
+len = 4
+sha256 = "a7b3d11ce7f6c16c1debc807c17abb46fd3608961c6d8343535da050f771cec9"
+mark = "D"
+rule = "fw/transport:cf_words"
+
+[[anchor]]
+name = "cf.view.data.base_view_tables"
+cpu = "cf"
+kind = "data"
+addr = 0x4021dfd0
+len = 16
+sha256 = "847697268e499874607ae247e2b1f637bab31563fceacf13dbc409e63a2f2166"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.fn.ctor"
+cpu = "cf"
+kind = "code"
+addr = 0x4011b06e
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.fn.dtor"
+cpu = "cf"
+kind = "code"
+addr = 0x4011b2c4
+len = 2
+sha256 = "8780ea8a436f0cddf90a0078faa7d2b88546db279383a92a020a3bbe51279cb7"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.fn.push_noop"
+cpu = "cf"
+kind = "code"
+addr = 0x4011afdc
+len = 2
+sha256 = "f6c6e57cc3dac1d6a2349701056ff5a3e48134efe4496a8c0f5cb9fc9e6dfc12"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.site.choice_config_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x40019b0e
+len = 4
+sha256 = "39e323f7fe588c347bf4e2f827001692419d5b546597075319e77268e27ee5a9"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.site.font_label_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4001c55e
+len = 4
+sha256 = "4f5ac9eba9e78911ef6a6d8880f74a7148acc535b398715c396e70970e099af2"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.site.font_value_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4001e8e2
+len = 4
+sha256 = "a0e85115ec9636c9065ad48abf9775a66ab8786619e116903c2eaf52433f1e09"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.site.name_cb_vtable_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x40021aca
+len = 4
+sha256 = "65a8d26a219ec99d6742c14e0d6d7ecd055f675f42a17692484c0d5bc4a82c7c"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "cf.view.site.tool_main_key"
+cpu = "cf"
+kind = "code"
+addr = 0x400649c4
+len = 8
+sha256 = "99b0812f02a96ac5c60cdd077edc3e21145977b1ffd7c0926a43881882e96ecd"
+mark = "D"
+rule = "fw/view:cf_words"
+
+[[anchor]]
+name = "dsp.link.site.live_boot_wire_size"
+cpu = "sharc"
+kind = "code"
+addr = 0x28390140
+pm = 0x1c80a0
+len = 4
+sha256 = "16ed86153ec020d82d62c405ffde99410370ce4cf94951ecd73ee98cd7ba41a4"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.site.live_lp0_event"
+cpu = "sharc"
+kind = "code"
+addr = 0x2838fc6a
+pm = 0x1c7e35
+len = 6
+sha256 = "53ab106290bfc1300551d5e799c0c647a8e82dca165d48e9007c3bdc0ed6ff54"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.site.live_lp0_rearm"
+cpu = "sharc"
+kind = "code"
+addr = 0x2838fc86
+pm = 0x1c7e43
+len = 6
+sha256 = "d888520c941b6ac756138afed2bc8aa61608bd4830cd4fc8c0a92c7eb6e30174"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.value.live_reply_a"
+cpu = "sharc"
+kind = "value"
+addr = 0x266220
+src = 0x2838f8fa
+len = 6
+sha256 = "9c0316b779dbdf55121ea0c1212e2a7c03b523cf1f85470c529e8ee8a2f9a219"
+mark = "D"
+rule = "fw/dsp/link:sharc_literal"
+
+[[anchor]]
+name = "dsp.link.value.live_reply_b"
+cpu = "sharc"
+kind = "value"
+addr = 0x267220
+src = 0x2838f906
+len = 6
+sha256 = "d6f4593aafdeeb2bacc0d9f087f1cd7d4373ce71341bec93a5882446b24be603"
+mark = "D"
+rule = "fw/dsp/link:sharc_literal"
+
+[[anchor]]
+name = "dsp.link.value.live_request_tag"
+cpu = "sharc"
+kind = "value"
+addr = 0x268240
+src = 0x2838fc6a
+len = 6
+sha256 = "53ab106290bfc1300551d5e799c0c647a8e82dca165d48e9007c3bdc0ed6ff54"
+mark = "D"
+rule = "fw/dsp/link:sharc_mem_addr"
+
+[[hook]]
+name = "cf.link.hook.live_reply_driver"
+site = "cf.link.site.live_reply_driver"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_sample_loader"
+site = "cf.samples.site.live_sample_loader"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_sample_tile"
+site = "cf.samples.site.live_sample_tile"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_build"
+site = "cf.samples.site.live_selector_build"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_count"
+site = "cf.samples.site.live_selector_count"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_cursor"
+site = "cf.samples.site.live_selector_cursor"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_draw"
+site = "cf.samples.site.live_selector_draw"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_format"
+site = "cf.samples.site.live_selector_format"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_initial"
+site = "cf.samples.site.live_selector_initial"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_key"
+site = "cf.samples.site.live_selector_key"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_normal"
+site = "cf.samples.site.live_selector_normal"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.live_selector_resolve"
+site = "cf.samples.site.live_selector_resolve"
+mode = "before"
+
+[[hook]]
+name = "cf.samples.hook.pool_clear"
+site = "cf.samples.site.pool_clear"
+mode = "before"
+
+[[hook]]
+name = "cf.storage.hook.live_resource_close"
+site = "cf.storage.site.live_resource_close"
+mode = "before"
+
+[[hook]]
+name = "cf.storage.hook.live_resource_key"
+site = "cf.storage.site.live_resource_key"
+mode = "before"
+
+[[hook]]
+name = "cf.storage.hook.live_resource_name"
+site = "cf.storage.site.live_resource_name"
+mode = "before"
+
+[[hook]]
+name = "cf.storage.hook.live_resource_open"
+site = "cf.storage.site.live_resource_open"
+mode = "before"
+
+[[hook]]
+name = "cf.storage.hook.live_resource_read"
+site = "cf.storage.site.live_resource_read"
+mode = "before"
+
+[[hook]]
+name = "cf.storage.hook.live_resource_resolve"
+site = "cf.storage.site.live_resource_resolve"
+mode = "before"
+
+[[hook]]
+name = "cf.storage.hook.live_resource_size"
+site = "cf.storage.site.live_resource_size"
+mode = "before"
+
+[[hook]]
+name = "cf.transport.hook.live_sequencer_irq_tail"
+site = "cf.transport.site.live_sequencer_irq_tail"
+mode = "before"
+
+[[hook]]
+name = "cf.view.hook.tool_main_key"
+site = "cf.view.site.tool_main_key"
+mode = "before"
+
+[[hook]]
+name = "dsp.link.hook.live_lp0_event"
+site = "dsp.link.site.live_lp0_event"
+mode = "before"
+
+[[anchor]]
+name = "cf.window.fn.tool_name_ctor"
+cpu = "cf"
+kind = "code"
+addr = 0x40117c70
+len = 2
+sha256 = "879f726747ef3fdd65f7b0f6df0d6384c0a9445c2a9b31cea51d5645e9ad4ca9"
+mark = "D"
+rule = "fw/window:cf_words"
+
+[[anchor]]
+name = "cf.recorder.site.model_init_base"
+cpu = "cf"
+kind = "code"
+addr = 0x4004db72
+len = 8
+sha256 = "d27734992e296b6ce2a47749049a00d0e7ffb07ea74c48189bdb5d5e38a009c0"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[hook]]
+name = "cf.recorder.hook.model_init_base"
+site = "cf.recorder.site.model_init_base"
+mode = "before"
+
+[[anchor]]
+name = "cf.recorder.site.model_init_complete"
+cpu = "cf"
+kind = "code"
+addr = 0x4004dc3c
+len = 8
+sha256 = "d27734992e296b6ce2a47749049a00d0e7ffb07ea74c48189bdb5d5e38a009c0"
+mark = "D"
+rule = "fw/recorder:cf_words"
+
+[[hook]]
+name = "cf.recorder.hook.model_init_complete"
+site = "cf.recorder.site.model_init_complete"
+mode = "before"
+
+[[anchor]]
+name = "dsp.link.site.ex_private"
+cpu = "sharc"
+kind = "code"
+addr = 0x28387f20
+pm = 0x1c3f90
+len = 6
+sha256 = "267b505a76cb0f8fcbf898c2418b5f47d9378d69516ac7c999a550d45067da60"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[anchor]]
+name = "dsp.link.site.ex_copy"
+cpu = "sharc"
+kind = "code"
+addr = 0x28387f26
+pm = 0x1c3f93
+len = 4
+sha256 = "9046e846d04db4640dd6192f1cf4ffb8aa8b5f9a57749af5ea30e3234fbb3006"
+mark = "D"
+rule = "fw/dsp/link:sharc_func"
+
+[[hook]]
+name = "dsp.link.hook.ex_private"
+site = "dsp.link.site.ex_private"
+mode = "before"
+
+[[anchor]]
+name = "cf.project.fn.live_pattern_move"
+cpu = "cf"
+kind = "code"
+addr = 0x40136388
+len = 12
+sha256 = "a48eab821488cf202e892b5cad063488c972824e57c3d851ab402463dc0f5657"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_pattern_copy"
+cpu = "cf"
+kind = "code"
+addr = 0x400479e8
+len = 4
+sha256 = "0cbb37bc7ad7bf072d507f422a06448f7412b63be477d493f9c88fc8545d0121"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_pattern_paste"
+cpu = "cf"
+kind = "code"
+addr = 0x4004a68e
+len = 4
+sha256 = "0cbb37bc7ad7bf072d507f422a06448f7412b63be477d493f9c88fc8545d0121"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_slot_save"
+cpu = "cf"
+kind = "code"
+addr = 0x40043b28
+len = 10
+sha256 = "8beed0ecb439b501f6ab38f227394e88144fca0faaefc5834d8cda5d1d8ed360"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[hook]]
+name = "cf.project.hook.live_slot_save"
+site = "cf.project.site.live_slot_save"
+mode = "before"
+
+[[anchor]]
+name = "cf.machine.site.live_machine_choice"
+cpu = "cf"
+kind = "code"
+addr = 0x40061832
+len = 4
+sha256 = "db2e1a1af49444f3b7ecd4e54d035d2bff2fce5abe3467c50ff36bd1715da04f"
+mark = "D"
+rule = "fw/machine:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_name"
+cpu = "cf"
+kind = "code"
+addr = 0x40042140
+len = 8
+sha256 = "238d55d7f5a18f6ed0397d7c2a0dc0fd6510ca72c661d98d5addbc89881381d3"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_name"
+cpu = "cf"
+kind = "code"
+addr = 0x400a4f86
+len = 4
+sha256 = "f75b06559ccbcaaabdd669b0cee932b4dc1871c16b01a1328cf6c3cec3ced161"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_save"
+cpu = "cf"
+kind = "code"
+addr = 0x40043b78
+len = 8
+sha256 = "dcb52d944a44c64ff9d3b4b9df64048fbfdde2ddce57ff2d9fc520ad532731bb"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_save"
+cpu = "cf"
+kind = "code"
+addr = 0x400a2258
+len = 4
+sha256 = "7d1ed8b5a02c6aac9cf5d49959cb5651a834474d6d88a365a7ebfbc8f46030a3"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_rename"
+cpu = "cf"
+kind = "code"
+addr = 0x400a1246
+len = 8
+sha256 = "e468fb976f354103b173d74cc80caba66496ff399c00bea277273cdf1c27388d"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_rename"
+cpu = "cf"
+kind = "code"
+addr = 0x400a0fd6
+len = 4
+sha256 = "e22c25c1f8202040a9774ecb4e13ff1a9113da98c9f78143e332c62f87ce6d97"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_clear"
+cpu = "cf"
+kind = "code"
+addr = 0x400a131e
+len = 8
+sha256 = "e468fb976f354103b173d74cc80caba66496ff399c00bea277273cdf1c27388d"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_clear"
+cpu = "cf"
+kind = "code"
+addr = 0x400a11f6
+len = 4
+sha256 = "1e345511d4e9412288cda3e130cb508490fce36d3ed72ae4c5624bdf7e76d924"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_write"
+cpu = "cf"
+kind = "code"
+addr = 0x400f5150
+len = 8
+sha256 = "92b9e50159961a82dfafe5caba7ca403e8ed32f92a5e7d5dcb5cc69ea90a385c"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_write"
+cpu = "cf"
+kind = "code"
+addr = 0x400a139a
+len = 4
+sha256 = "aa3f609362dc9a85e21678ee78268d6f38825aa7bcc1c05c5fc68498ea9fa61b"
+mark = "D"
+rule = "fw/project:cf_words"

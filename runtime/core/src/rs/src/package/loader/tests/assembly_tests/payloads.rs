@@ -184,6 +184,63 @@ fn each_payload_goes_to_its_owner_by_kind_and_a_pending_install_is_stepped_to_ac
 }
 
 #[test]
+fn unrelated_bulk_completions_do_not_advance_a_pending_payload() {
+    use crate::package::{cleanup_tests::LinkScript, link::lk};
+    use dkrt_abi::link::{LinkResult, Owner, Stream};
+    let _g = clean();
+    for dev in DEVICES.iter().copied().filter(Dev::has_firmware) {
+        let image = Image::read(dev, "emulator");
+        for cancel in [false, true] {
+            unsafe {
+                let (mut l, _) = planned(
+                    dev,
+                    &image,
+                    &[],
+                    &[&LOCAL_PAYLOAD_USER],
+                    &[LOCAL_PAYLOAD, LOCAL_PING],
+                );
+                let rec = boot_record(&[LOCAL_PAYLOAD_USER.leaf]);
+                let mut rt = Rt::new(&mut l as *mut _);
+                rt.boot_with(&rec, &capacity(&l.p));
+                assert_eq!(rt.payload_progress(USER), Some(0));
+                assert_eq!(rt.payload_progress(USER + 1), None);
+                assert_eq!(rt.payload_progress(usize::MAX), None);
+                // The fixture answers Pending without consuming a bulk result.
+                // Other users of the link collect results between its calls.
+                let _link = LinkScript::new(true);
+                let bytes = [0u8; 16];
+                let stream = Stream::Bulk {
+                    dst: 0x2000_0000,
+                    src: bytes.as_ptr(),
+                    len: bytes.len() as u32,
+                };
+                for n in 1..=2 {
+                    let ticket = lk().submit(Owner::Core, &stream).unwrap();
+                    lk().pump();
+                    lk().pump();
+                    assert_eq!(lk().result(ticket), LinkResult::Done);
+                    assert_eq!(lk().stats.bulk_taken(), n);
+                    rt.manager().unwrap().step();
+                    assert_eq!(rt.payload_progress(USER), Some(0));
+                }
+                if cancel {
+                    assert!(rt.cancel_dsp(USER, dkrt_sdk::E_DSP_XFER));
+                    assert!(!rt.manager().unwrap().live().contains(id(USER)));
+                } else {
+                    rt.manager().unwrap().step();
+                    assert_eq!(
+                        rt.manager().unwrap().state_of(id(USER)),
+                        Some(State::Active)
+                    );
+                }
+                assert_eq!(rt.payload_progress(USER), None);
+            }
+            clean_state();
+        }
+    }
+}
+
+#[test]
 fn a_retire_that_is_pending_keeps_the_take_down_waiting_and_a_retry_finishes_it() {
     let _g = clean();
     for dev in DEVICES.iter().copied().filter(Dev::has_firmware) {

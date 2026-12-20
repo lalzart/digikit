@@ -56,12 +56,14 @@ function flags(options: CHarnessOptions): string[] {
 
 /** The headers and sources the program reads, from the compiler's own dependency scan. */
 function dependencies(args: string[], sources: string[]): string[] {
-  const scan = execFileSync(HOST_CC, ['-MM', ...args, ...sources], { encoding: 'utf8', timeout: 25_000 });
-  return scan
-    .replace(/\\\n/g, ' ')
-    .split(/\s+/)
-    .filter((t) => t && !t.endsWith(':'))
-    .sort();
+  const scan = execFileSync(HOST_CC, ['-MM', '-MT', 'harness', ...args, ...sources], {
+    encoding: 'utf8',
+    timeout: 25_000,
+  });
+  // Compiler dependency files use Make quoting, including backslash-space in worktree paths.
+  const prerequisites = scan.replace(/\\\r?\n/g, ' ').replace(/^harness:\s*/gm, '');
+  const words = prerequisites.match(/(?:\\[^\n]|[^\s\\])+/g) ?? [];
+  return words.map((word) => word.replace(/\\([ \t#\\])/g, '$1').replace(/\$\$/g, '$')).sort();
 }
 
 /**

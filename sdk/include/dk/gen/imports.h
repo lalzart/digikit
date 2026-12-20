@@ -26,6 +26,8 @@ typedef struct dk_param dk_param;
 typedef struct dk_page_frame dk_page_frame;
 typedef struct dk_page_event dk_page_event;
 typedef struct dk_shortcut_def dk_shortcut_def;
+typedef struct dk_live_samples dk_live_samples;
+typedef struct dk_tool_view dk_tool_view;
 
 /* Callback types ([handle.callbacks]): `arg` is the user-data pointer the module gave with the callback. */
 typedef void dk_files_event_fn(uint32_t client, uint32_t request, int32_t state, void *arg);
@@ -40,6 +42,7 @@ typedef int32_t dk_job_step_fn(void *arg);
 typedef void dk_page_draw_fn(void *arg, const dk_page_frame *frame);
 typedef void dk_page_event_fn(void *arg, const dk_page_event *event);
 typedef void dk_param_click_fn(void *arg, uint32_t track);
+typedef void dk_tool_name_fn(void *arg, const char *name);
 typedef void dk_ui_action_fn(void *arg, int32_t value);
 typedef void dk_ui_choice_fn(void *arg, int32_t index);
 typedef void dk_ui_confirm_fn(void *arg, int32_t yes);
@@ -460,5 +463,87 @@ uint32_t dk_sdhc_large_ctl(dk_sdhc_large *sl, uint32_t key, uint32_t val);
 
 /* Bind a key combination: while `def->keys[0]` is held, pressing `def->keys[1]` calls `def->on(arg)` and the press is not passed to the stock views; releasing either key calls `def->off(arg)`. The keys are logical (`dk_key`, <dk/gen/keys.h>); a key the device lacks makes the shortcut inactive. `id` (unique in the module, at most 15 characters) and `label` (at most 23) are copied. Returns 0, or DK_E_FORMAT (a missing or repeated id or label, a key that is DK_KEY_NONE or the same twice, no `on`) or DK_E_DECL_FULL (more than 4 shortcuts in the module); the commit refuses the module for the first error. A second module that binds the same two keys is loaded with its shortcut disabled. See <dk/platform/shortcuts.h>. Context: init. Since runtime 0.10.5. */
 int32_t dk_shortcut_add(dk_module_ctx *ctx, const dk_shortcut_def *def);
+
+/* ---- service live_v1 ---- */
+
+/* Open the exclusive native live-sample session. No recorder or slot is acquired until a UI operation. Context: init. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_open(dk_module_ctx *ctx, dk_live_samples **out);
+
+/* Create a volatile live endpoint. Positive reference, or a negative error. No firmware addresses escape. Context: init. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_create(dk_live_samples *s);
+
+/* Capture into a live endpoint using a copied dk_live_config. Positive operation ID; publication is asynchronous. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_record(dk_live_samples *s, uint32_t reference, const void *config, uint32_t size);
+
+/* Keep the current capture at its actual native endpoint. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_finish(dk_live_samples *s);
+
+/* Cancel capture before publication; previous live take remains intact. An in-progress publication drains. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_cancel(dk_live_samples *s);
+
+/* Pin the live endpoint as a frozen reference. Positive operation ID; match the returned operation ID with status.completed_ref. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_freeze(dk_live_samples *s, uint32_t reference);
+
+/* Explicitly assign a live or frozen reference to a supported stock playback track. Refuses other machine types. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_assign(dk_live_samples *s, uint32_t reference, uint32_t track);
+
+/* Explicitly export the exact latched take to a root-relative +Drive path using the existing file writer. No overwrite. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_export(dk_live_samples *s, uint32_t reference, const char *path);
+
+/* Cancel export before its atomic commit. Retains the take until real DSP readback CLOSE. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_export_cancel(dk_live_samples *s);
+
+/* Audition a take through the native sample reader. Temporary source survives until actual reader CLOSE. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_preview(dk_live_samples *s, uint32_t reference);
+
+/* Stop audition; source retirement follows native reader completion. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_preview_stop(dk_live_samples *s);
+
+/* Copy dk_live_status_info. Read-only, no I/O. A project reset advances epoch and invalidates take tokens. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_status(dk_live_samples *s, void *out, uint32_t size);
+
+/* Copy dk_live_take_info for an immutable current take; no PCM or firmware pointer is returned. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_info(dk_live_samples *s, uint32_t reference, void *out, uint32_t size);
+
+/* Experimental revision 1 capability/limit query. Copy dk_live_capabilities_info; no resource admission. Context: init. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_capabilities(dk_live_samples *s, void *out, uint32_t size);
+
+/* Export the immutable token and epoch latched before naming; never follows a replaced live endpoint. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_export_take(dk_live_samples *s, uint32_t token, uint32_t epoch, const char *path);
+
+/* Copy dk_live_context_info for the current UI context; no resource admission. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_context(dk_live_samples *s, void *out, uint32_t size);
+
+/* Copy a recorder source/channel choice label. Unknown or undersized choices refuse without modifying output. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_choice(dk_live_samples *s, uint32_t kind, uint32_t index, char *out, uint32_t size);
+
+/* Copy a bounded live/FREEZE session-list entry as dk_live_reference_info. No raw backing address. Context: ui. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_reference(dk_live_samples *s, uint32_t kind, uint32_t index, void *out, uint32_t size);
+
+/* Opt all four created live endpoints into native DT2 SRC aliases. Boot-resident; no durable project keys are rewritten. Context: init. Since runtime 0.14.2. Needs core/live-samples: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_live_v1_src_aliases(dk_live_samples *s);
+
+/* ---- service tool_view_v1 ---- */
+
+/* Register one boot-resident revision-1 tool descriptor; no native view is created. Context: init. Since runtime 0.14.2. Needs core/tool-view: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_tool_view_v1_open(dk_module_ctx *ctx, const void *descriptor, uint32_t size, dk_tool_view **out);
+
+/* Show the registered tool view. Context: ui. Since runtime 0.14.2. Needs core/tool-view: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_tool_view_v1_show(dk_tool_view *v);
+
+/* Close the tool view; closed callback stops module-owned preview intent. Context: ui. Since runtime 0.14.2. Needs core/tool-view: without it the import binds to a stub that does nothing. */
+void dk_tool_view_v1_close(dk_tool_view *v);
+
+/* Whether the registered native view exists. Context: ui. Since runtime 0.14.2. Needs core/tool-view: without it the import binds to a stub that returns 0. */
+uint32_t dk_tool_view_v1_is_open(dk_tool_view *v);
+
+/* Whether the registered native view is focused. Context: ui. Since runtime 0.14.2. Needs core/tool-view: without it the import binds to a stub that returns 0. */
+uint32_t dk_tool_view_v1_is_active(dk_tool_view *v);
+
+/* Request a redraw. Context: ui. Since runtime 0.14.2. Needs core/tool-view: without it the import binds to a stub that does nothing. */
+void dk_tool_view_v1_invalidate(dk_tool_view *v);
+
+/* Open bounded native filename entry; call on the release of the opening gesture. Context: ui. Since runtime 0.14.2. Needs core/tool-view: without it the import binds to a stub that returns DK_E_MISSING. */
+int32_t dk_tool_view_v1_name(dk_tool_view *v, const char *title, const char *initial, uint32_t limit, dk_tool_name_fn *done, void *arg);
 
 #endif /* DK_GEN_IMPORTS_H */

@@ -2267,6 +2267,9 @@ impl Actor {
             "flash.status" => self.rpc_flash_status().map(Some),
             "flash.read" => self.rpc_flash_read(&p).map(Some),
             "mem.cf.write" => self.rpc_mem_write(&p).map(Some),
+            "recorder.model" => self.rpc_recorder_model(&p).map(Some),
+            "recorder.report" => self.rpc_recorder_report().map(Some),
+            "dspi2.rx_hold" => self.rpc_dspi2_rx_hold(&p).map(Some),
             "dev.reload" => self.rpc_dev_reload(&p, &reply),
             "runtime.maps" => self.rpc_runtime_maps(&p).map(Some),
             "guard.set" => self.rpc_guard_set(&p).map(Some),
@@ -3309,6 +3312,57 @@ impl Actor {
         let bytes = decode_hex(p.str("hex")?).map_err(RpcError::bad_params)?;
         self.with_runtime(|r| r.write_ram(addr, &bytes).map_err(RpcError::bad_params))?;
         Ok(json!({"addr": addr, "len": bytes.len()}))
+    }
+
+    /// Explicit diagnostic input: raw big-endian stereo PCM16. The model
+    /// replaces the external recorder peer only; native loading and DSP
+    /// publication still execute. It is not installed by ordinary sessions.
+    fn rpc_recorder_model(&mut self, p: &Params) -> RpcResult {
+        let path = Path::new(p.str("file")?);
+        let length = std::fs::metadata(path)
+            .map_err(|e| RpcError::bad_params(e.to_string()))?
+            .len();
+        if !(141 * 4..=1_440_000 * 4).contains(&length) || length % 4 != 0 {
+            return Err(RpcError::bad_params(
+                "expected 141..1440000 stereo PCM16 frames",
+            ));
+        }
+        let source = std::fs::read(path).map_err(|e| RpcError::bad_params(e.to_string()))?;
+        let mut peer =
+            elektron_native_boot::RecorderPeer::new(source).map_err(RpcError::bad_params)?;
+        peer.timeline_input = p.opt_bool("timeline_input")?.unwrap_or(false);
+        self.with_runtime(|r| {
+            if !r.has_audio() {
+                return Err(RpcError::bad_params(
+                    "recorder model requires the coupled SHARC runtime",
+                ));
+            }
+            r.set_recorder_peer(peer).map_err(RpcError::bad_params)
+        })?;
+        Ok(json!({"model": "external-recorder-input", "frames": length / 4}))
+    }
+
+    fn rpc_dspi2_rx_hold(&mut self, p: &Params) -> RpcResult {
+        let blocks = p
+            .opt_u64("blocks")?
+            .map(u16::try_from)
+            .transpose()
+            .map_err(|_| RpcError::bad_params("blocks must fit a 16-bit unsigned count"))?;
+        self.with_runtime(|r| Ok(json!({ "remaining": r.dspi2_rx_hold(blocks) })))
+    }
+
+    fn rpc_recorder_report(&mut self) -> RpcResult {
+        self.with_runtime(|r| {
+            let p = r
+                .recorder_peer()
+                .ok_or_else(|| RpcError::bad_params("recorder model is not installed"))?;
+            Ok(json!({
+                "model": "external-recorder-input", "active": p.active,
+                "frames": p.captured, "source_frames": p.source.len() / 4,
+                "lock_depth": p.lock_depth, "events": p.events,
+                "sample_pages": p.pages.len(),
+            }))
+        })
     }
 
     /// `dev.reload {modules_dir?, swap_modules?}`: bring the running session to the module objects as they are on disk now, by the

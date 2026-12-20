@@ -688,7 +688,7 @@ selection replays the samples into another directory and compares with `--diff`.
 
 ## Byte manifests for repository moves
 
-Install the development dependencies and module toolchains using the [README setup](../README.md#setup). Provide DT2 1.17 and DN2 1.12 stock firmware in `firmware/`, or set `DIGI_FIRMWARE_DIR`. From a clean checkout of the baseline revision, run:
+Install the development dependencies and module toolchains using the [README setup](../DIGIKIT.md#setup). Provide DT2 1.17 and DN2 1.12 stock firmware in `firmware/`, or set `DIGI_FIRMWARE_DIR`. From a clean checkout of the baseline revision, run:
 
 ```sh
 node tools/nx/byte-manifest.mjs write

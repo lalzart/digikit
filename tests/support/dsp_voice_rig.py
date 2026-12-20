@@ -33,7 +33,7 @@ SV_L4 = DIAG + 0x100  # the wrapper's data symbols (the build places them in fre
 SV3, SV5, BCW, REC_PTRS = DIAG + 0x104, DIAG + 0x108, DIAG + 0x10C, DIAG + 0x110
 STEP_WORD = (
     DIAG + 0x120
-)  # a stand-in for the module step word `_dk_step` (core/dsp-link's); its address is `_dv_rec[2]`
+)  # a stand-in for the module step word `_dk_step` (core/dsp-link's); its address is `_dv_rec_v2[2]`
 MASK = (
     DIAG + 0x11C
 )  # `_dv_mask`: the registered types, rebuilt by voice 0 from the table
@@ -93,7 +93,7 @@ def core_externs() -> dict[str, int]:
         "_dv_sv_m13u": SV_M13U,
         "_dv_sv_i12u": SV_I12U,
         "_dl_slots": SLOTS,
-        "_dv_rec": REC_PTRS,
+        "_dv_rec_v2": REC_PTRS,
         "_dv_mask": MASK,
         "_dv_g": GUARD,
         **ADAPTER,

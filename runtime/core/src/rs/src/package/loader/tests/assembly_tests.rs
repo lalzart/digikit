@@ -1368,7 +1368,7 @@ fn dsp_info_of(dev: Dev, l: &Boot, plan: &Plan) -> Option<Vec<u32>> {
     let names: Vec<&str> = src
         .lines()
         .filter_map(|t| t.trim().strip_prefix("DSP_IMPORT "))
-        .map(str::trim)
+        .map(|args| args.split(',').next().unwrap().trim())
         .collect();
     let mut t = vec![0u32; dkrt_abi::dsp::I_IMPORTS];
     t[dkrt_abi::dsp::I_MAGIC] = dkrt_abi::dsp::INFO_MAGIC;

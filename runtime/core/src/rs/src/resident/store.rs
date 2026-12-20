@@ -1,5 +1,9 @@
 //! `StoreFns`: the module store, read side. `stage`, `list` and `read_sector` are the owner's own `extern "C"` functions.
-use crate::{card, store};
+use crate::card;
+#[cfg(not(feature = "bundled"))]
+use crate::store;
+#[cfg(feature = "bundled")]
+use crate::bundled as store;
 use dkrt_abi::resident::{Group, StoreFns};
 use dkrt_abi::storage::StoreFile;
 use dkrt_sdk::{DkrtStoreEntry, CARD_TOO_SMALL};

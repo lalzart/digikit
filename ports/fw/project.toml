@@ -207,3 +207,184 @@ mark = "V"
 context = "task"
 users = ["core/services/project"]
 doc = "Before the rts of the paste: when D0.b is nonzero it records the destination slot D6 as pasted over (a paste that did not reach the card write records nothing). The routine saves D1, A0, A1 and the flags and keeps D0 and D6."
+
+[[fn]]
+name = "cf.project.fn.sample_parameter"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0, u32 a1, u32 a2)"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xfff47010, 0x48d7001c, 0x262f0010], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native sample parameter; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[site]]
+name = "cf.project.site.live_active_kit_lit"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x80004704, 0xb0b01c00, 0x670442b0, 0x1c00241f], offset = 0, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Address literal of OS1.17 active kit; the adapter reads the authenticated address operand. Layout remains OS1.17-specific."
+
+[[fn]]
+name = "cf.project.fn.selected_track"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 settings)"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a246f, 0x82052, 0x2f0a2068, 0x284e90, 0x588f4a80, 0x67142052, 0x2f0a2068, 0x284e90, 0x588f2040, 0x2028000c], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[fn]]
+name = "cf.project.fn.live_pattern_move"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 destination, u32 source, u32 size)"
+rule = { kind = "cf_words", as = "code", words = [0x226f0004, 0x206f0008, 0x202f000c, 0x72109fc1], offset = 0, len = 12 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Stock OS1.17 byte copy shared by both pattern clipboard paths. Retain the native call before observing a completed kit transfer."
+
+[[site]]
+name = "cf.project.site.live_pattern_copy"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x2f00486b, 0x447f9, 0x40136388, 0x4e93206a, 0xf42f02, 0x486a00f4], offset = 8, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 whole-pattern copy. The lea into A3 supplies the native mover for the pattern followed by its kit."
+
+[[site]]
+name = "cf.project.site.live_pattern_paste"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x40682, 0xf4, 0x4bf94013, 0x6388b68c, 0x670000ba, 0x206efff0], offset = 10, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 whole-pattern paste. The lea into A5 supplies the native mover for each destination pattern and kit."
+
+[[site]]
+name = "cf.project.site.live_slot_save"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x202f0008, 0xc800000, 0x806204, 0x6000fefa], offset = 0, len = 10 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 slot save range check. The saved slot is at 8(sp) and the low return byte signals the card write result. The stock mirror save and independent project service exit remain intact."
+
+[[hook]]
+name = "cf.project.hook.live_slot_save"
+site = "cf.project.site.live_slot_save"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Observe the current saved owner on either side of the original native slot save. Keep the stock return value."
+
+[[fn]]
+name = "cf.project.fn.live_manage_name"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 project, u32 name)"
+rule = { kind = "cf_words", as = "code", words = [0x4e56fff8, 0x2f0a246e, 0x82052, 0x2f0a2068, 0x284e90, 0x588f4a80, 0x67422052, 0x2f0a2068, 0x284e90, 0x48780010, 0x2f2e000c, 0x6800000], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 stock entry. The native Save As name setter runs before the project save worker is queued."
+
+[[site]]
+name = "cf.project.site.live_manage_call_name"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4bf94019, 0x8cd42f00, 0x4eb94004, 0x21402f05, 0x2f034e95, 0x4fef001c], offset = 10, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 call operand. The native Save As name setter runs before the project save worker is queued."
+
+[[fn]]
+name = "cf.project.fn.live_manage_save"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 project, u32 slot, u32 progress)"
+rule = { kind = "cf_words", as = "code", words = [0x4fefffd4, 0x48d70c7c, 0x242f0030, 0x282f0034, 0x2a2f0038, 0x4a846c0c], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 stock entry. The project manager save, including the slot change, real card save and mirror. This call excludes the CREATE NEW branch."
+
+[[site]]
+name = "cf.project.site.live_manage_call_save"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a45f9, 0x40197ce0, 0x2f004eb9, 0x40043b78, 0x2f021800, 0x4e922f03], offset = 12, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 call operand. The project manager save, including the slot change, real card save and mirror. This call excludes the CREATE NEW branch."
+
+[[fn]]
+name = "cf.project.fn.live_manage_rename"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 job)"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xffe448d7, 0xc04206f, 0x2047f9, 0x4019e6f8, 0x24502412], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 stock entry. The MANAGE PROJECTS rename callback, with the selected slot at **job. The return value alone does not identify a successful rename."
+
+[[site]]
+name = "cf.project.site.live_manage_call_rename"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x41faecfa, 0x2d40fff0, 0x203c400a, 0x12462d48, 0xfff82d40, 0xfffc4eb9], offset = 10, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 call operand. The MANAGE PROJECTS rename callback, with the selected slot at **job. The return value alone does not identify a successful rename."
+
+[[fn]]
+name = "cf.project.fn.live_manage_clear"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 job)"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xffe448d7, 0xc04206f, 0x2045f9, 0x4019e6f8, 0x26502413], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 stock entry. The single-slot MANAGE PROJECTS clear callback, with the selected slot at **job. The independent project service exit remains intact."
+
+[[site]]
+name = "cf.project.site.live_manage_call_clear"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x20402082, 0x2f400024, 0x203c400a, 0x131e41fa, 0xf2c22f48, 0x2c2f40], offset = 10, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 call operand. The single-slot MANAGE PROJECTS clear callback, with the selected slot at **job. The independent project service exit remains intact."
+
+[[fn]]
+name = "cf.project.fn.live_manage_write"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 cache, u32 slot, u32 progress)"
+rule = { kind = "cf_words", as = "code", words = [0x4fefffe0, 0x48d7001c, 0x262f0024, 0x202f0028, 0xc800000, 0x806240], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 stock entry. Per-slot card write inside the vector CLEAR job. No other users of the general stock card writer are intercepted."
+
+[[site]]
+name = "cf.project.site.live_manage_call_write"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x2449f9, 0x400f4ed6, 0x4bf9400f, 0x51504df9, 0x40197ce0, 0x20502050], offset = 10, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 call operand. Per-slot card write inside the vector CLEAR job. No other users of the general stock card writer are intercepted."

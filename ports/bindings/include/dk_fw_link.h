@@ -10,8 +10,20 @@
 /* cf.link.fn.frame: no sig yet */
 /* Original DN2 reply memcpy, returning destination in D0; retained by the private extension wrapper. */
 uint8_t * dk_fw_link_reply_copy(uint8_t *destination, const uint8_t *source, uint32_t length) __asm__("cf.link.fn.reply_copy");
+/* OS1.17 native sample page; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply. */
+int32_t dk_fw_link_sample_page(uint32_t a0, const void *a1, uint32_t a2) __asm__("cf.link.fn.sample_page");
 /* The 4-byte address literal of `addq.l #1,<counter>` in the block interrupt handler's tail: the firmware's DSP block counter, 1500 per second from boot. core/runtime reads it. On the Syntakt the same tail is the MAIN audio tick `vector_191_handler` (st-1.42 0x400a38ce, finding 173): `addq.l #1,0x43bdd834` at 0x400a54d8, the word's only writer, one frame (32 samples at 48 kHz) per count. */
 extern const uint8_t dk_fw_link_block_isr_counter_lit __asm__("cf.link.site.block_isr.counter_lit");
+/* Address literal of OS1.17 reply copy; the adapter reads the authenticated address operand. Layout remains OS1.17-specific. */
+extern const uint8_t dk_fw_link_live_reply_copy_lit __asm__("cf.link.site.live_reply_copy_lit");
+/* DT2 OS1.17 frame driver entry; wraps only the normal 0x802/0xabc exchange and preserves its 0xabc reply prefix. */
+extern const uint8_t dk_fw_link_live_reply_driver __asm__("cf.link.site.live_reply_driver");
+/* DT2 OS1.17 source address operand of the stock staged-reply copy, before DMA rearm. */
+extern const uint8_t dk_fw_link_live_reply_stage_lit __asm__("cf.link.site.live_reply_stage_lit");
+/* DT2 OS1.17 DSPI2 status register operand followed by the stock bit-28 transfer-complete test. */
+extern const uint8_t dk_fw_link_live_reply_status_lit __asm__("cf.link.site.live_reply_status_lit");
+/* Address literal of OS1.17 reply wire size; the adapter reads the authenticated address operand. Layout remains OS1.17-specific. */
+extern const uint8_t dk_fw_link_live_reply_wire_size_lit __asm__("cf.link.site.live_reply_wire_size_lit");
 /* Entry of the DSP block interrupt handler (vector 191); the hook point for per-block counting and reading the DSP's cycle count. */
 typedef void dk_fw_link_block_isr_hook(void);
 /* The jsr abs.l with which the block interrupt handler calls the stock frame driver (four arguments on the stack); the hook point for the DSP link's per-block sender. */

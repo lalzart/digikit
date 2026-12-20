@@ -1653,17 +1653,23 @@ fn every_lister_gives_the_same_entries_for_the_same_folder() {
             8,
         )
     };
-    assert_eq!(n2, n);
-    assert_eq!(
-        out2[..4]
-            .iter()
-            .map(|e| (cname(&e.path), e.size, e.first))
-            .collect::<Vec<_>>(),
-        out[..4]
-            .iter()
-            .map(|e| (cname(&e.path), e.size, e.first))
-            .collect::<Vec<_>>()
-    );
+    let row = |e: &DkrtStoreEntry| (cname(&e.path), e.size, e.first);
+    let expected = out[..n as usize].iter().map(row).collect::<Vec<_>>();
+    #[cfg(feature = "bundled")]
+    let expected = {
+        // Only the package's discovery pass sees built-ins. The raw card
+        // listings above and below must still expose just the four originals.
+        let mut merged = expected;
+        for name in ["modules/capicola.dkm", "modules/sketchbook.dkm"] {
+            let key = std::format!("{name}\0");
+            let file = unsafe { crate::bundled::find(key.as_ptr()) }.unwrap();
+            merged.push((String::from(name), file.size, file.first));
+        }
+        merged.sort();
+        merged
+    };
+    assert_eq!(n2, expected.len() as i32);
+    assert_eq!(out2[..n2 as usize].iter().map(row).collect::<Vec<_>>(), expected);
 
     // 4: the Storage listing of the folder (its children: files, and the folder `sub`), with the hashes of the table
     let kids = storage_list(&PLATFORM, ROOT_STORE, b"modules").unwrap();

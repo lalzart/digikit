@@ -21,6 +21,9 @@ use crate::telemetry::EventKind;
 use crate::telemetry::{DiagnosticReport, Mark, Position, Recorder};
 use coldfire::fused::Loop;
 
+mod recorder_peer;
+pub use recorder_peer::{RecorderEvent, RecorderPeer};
+
 mod call;
 pub use call::{CallResult, CallSpec};
 
@@ -552,6 +555,7 @@ pub struct Emulator {
     /// The delivered-frame number of the last capture (0 before the first).
     pcm_last_frame: u64,
     pcm_loss: CaptureLoss,
+    recorder_peer: Option<RecorderPeer>,
     #[cfg(feature = "cf-profile")]
     prof: crate::cfprof::CfProf,
     /// Run-time switch of `prof` (off by default). The recording sites test
@@ -580,6 +584,15 @@ impl Emulator {
     /// `sharc_peer::SharcPeer`). Replaces any recorder.
     pub fn set_dspi2_peer(&mut self, peer: Box<dyn periph::dspi::Peer>) {
         self.bus.board.dma.peer = peer;
+    }
+
+    /// Query or arm the bounded CPU receive-DMA hold used in coupled watchdog tests.
+    pub fn dspi2_rx_hold(&mut self, blocks: Option<u16>) -> u16 {
+        let remaining = &mut self.bus.board.dspi2_rx_hold;
+        if let Some(blocks) = blocks {
+            *remaining = blocks;
+        }
+        *remaining
     }
 
     pub fn dspi2_capture_bytes(&self) -> Option<Vec<u8>> {
@@ -1005,6 +1018,7 @@ impl Emulator {
             pcm_frames: 0,
             pcm_last_frame: 0,
             pcm_loss: CaptureLoss::default(),
+            recorder_peer: None,
             #[cfg(feature = "cf-profile")]
             prof: Default::default(),
             #[cfg(feature = "cf-profile")]
@@ -1629,6 +1643,14 @@ impl Emulator {
     /// The host's register log, captures and calls, on a watched PC before it
     /// executes: -> true when the PC was redirected, so this step executes nothing.
     fn host_observers(&mut self, pc: u32) -> bool {
+        match self.recorder_observe(pc) {
+            Ok(true) => return true,
+            Err(e) => {
+                self.set_error(e);
+                return true;
+            }
+            Ok(false) => {}
+        }
         if self.reg_watch.contains(&pc) {
             if self.reg_log.len() < REG_LOG_MAX {
                 let sp = self.cpu.a[7];
@@ -2440,6 +2462,9 @@ impl Emulator {
                 .chain(self.midi.usb.trace_pcs.iter().copied())
                 .filter(|&pc| pc != 0),
             );
+        }
+        if self.recorder_peer.is_some() {
+            pcs.extend(recorder_peer::SITES);
         }
         pcs.extend(self.reg_watch.iter().copied());
         pcs.extend(self.capture_at.iter().map(|c| c.0));
@@ -4894,6 +4919,9 @@ impl Emulator {
     /// `step_chunk` calls. Fails if the machine is faulted or holds state
     /// the format does not carry (FPU, unimplemented-form marker).
     pub fn save_state(&mut self) -> Result<Vec<u8>, String> {
+        if self.recorder_peer.is_some() {
+            return Err("recorder peer state is not snapshot-serializable".into());
+        }
         use periph::snap::Writer;
         self.validate_legacy_snapshot_policy()?;
         if self.error.is_some() {
@@ -5086,6 +5114,9 @@ impl Emulator {
 
     /// Restore a `save_state` blob into this freshly built emulator.
     pub fn load_state(&mut self, data: &[u8]) -> Result<(), String> {
+        if self.recorder_peer.is_some() {
+            return Err("attach recorder peer after restoring CPU state".into());
+        }
         use periph::snap::Reader;
         self.validate_legacy_snapshot_policy()?;
         if self.cpu.icount != 0 || self.interpreted_instructions != 0 {

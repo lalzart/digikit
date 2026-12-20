@@ -1,0 +1,24 @@
+[module]
+id = "machine-lab/stretch-host"
+version = "0.1.0"
+name = "Stock STRETCH renderer host"
+category = "core"
+role = "adapter"
+type = "framework"
+author = "dt2-machine-lab"
+status = "experimental"
+summary = "Optional authenticated DT2 STRETCH renderer with native fallback"
+ports = ["dt2-1.17"]
+requires = ["machine-lab/capicola-stretch", "core/dyndsp"]
+conflicts = []
+
+[targets]
+"dt2-1.17" = "experimental"
+
+[[object]]
+path = "build/host.dko.json"
+sources = ["host.s"]
+place = "cf.expansion"
+
+[[info]]
+name = "capi_host"

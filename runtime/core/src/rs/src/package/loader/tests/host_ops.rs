@@ -81,8 +81,10 @@ impl Ops for HostOps<'_> {
     unsafe fn dsp_retained(&mut self) -> bool {
         RealOps.dsp_retained()
     }
-    unsafe fn dsp_progress(&mut self) -> u32 {
-        RealOps.dsp_progress()
+    unsafe fn dsp_progress(&mut self, rec: usize) -> u32 {
+        self.rt
+            .payload_progress(rec)
+            .unwrap_or_else(|| crate::package::loader::dsp_progress())
     }
     unsafe fn begin_load(&mut self, k: usize) {
         RealOps.begin_load(k)

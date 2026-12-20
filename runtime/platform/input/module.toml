@@ -61,6 +61,7 @@ devices = ["st"]
 [[object]]
 path = "build/key-subscribers.dko.json"
 sources = ["src/cf/key_subscribers.c", "src/cf/key-walk.s"]
+optional = ["tool_view_route"]
 place = "cf.expansion"
 
 [object.externs]

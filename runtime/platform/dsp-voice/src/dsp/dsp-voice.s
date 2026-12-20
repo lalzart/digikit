@@ -77,7 +77,118 @@ _dv_slot:
     I12 = R0;
     JUMP (M13, I12);
 
+// Slotless DT2 recordings. The producer owns 32 generation rows, each
+// [absolute left, absolute right, gain]. Addresses survive a replacement
+// while any old reader is active. A stock slot or lock never borrows the
+// gain of the track's default sound. Empty table means stock playback.
+#ifdef SB_PROJECT_CAPACITY
+// One 16-bit hint per 8 KiB page of the 392 MiB sample pool. A hint
+// addresses one gain row. Only the two plane start pages matter.
+#ifdef SB_PROJECT_128_TAKES
+.PKDATA _dv_buf_planes, 1920;
+#else
+#ifdef SB_PROJECT_64_TAKES
+.PKDATA _dv_buf_planes, 1152;
+#else
+.PKDATA _dv_buf_planes, 768;
+#endif
+#endif
+.PKDATA _dv_owner, 100352;
+#else
+.PKDATA _dv_buf_planes, 384;
+#endif
+.PKDATA _dv_buf_active, 4;
+.PKDATA _dv_buf_trim, 64;
+.SECTION/PM seg_pmco;
+// Both stock sample machines and STRETCH supply the same per-lane ABI.
+// I12 holds a link-time renderer continuation minus the stock M14 (=1).
+// No source slot or panel value can choose a code address.
+.GLOBAL _dv_buf_render;
 _dv_idle:
+    R0 = _dv_native - 1;
+    I12 = R0;
+_dv_buf_render:
+    R0 = DM(_dv_buf_active);
+    R0 = PASS R0; IF EQ JUMP _dv_render_lane;
+    R0 = L4; R0 = PASS R0; IF NE JUMP _dv_render_lane;
+    R0 = 32; COMP(R0,R12); IF NE JUMP _dv_render_lane;
+    I4 = R4; R0 = DM(I4,M5);
+    // Necessary alignment check only. Always require an exact address.
+    R1 = 0xfff; R1 = R0 AND R1; R2 = 0x9e8;
+    COMP(R1,R2); IF NE JUMP _dv_render_lane;
+#ifdef SB_PROJECT_CAPACITY
+    // Reject out-of-pool addresses before the owner lookup.
+    R1 = 0x8422b9e8; R1 = R0 - R1;
+    R2 = 0x18800000; COMPU(R1,R2); IF GE JUMP _dv_render_lane;
+    R1 = LSHIFT R1 BY -14; R1 = LSHIFT R1 BY 2;
+    R2 = _dv_owner; R1 = R1 + R2; I4 = R1;
+    R1 = 0x8422b9e8; R1 = R0 - R1;
+    R2 = 8192; R1 = R1 AND R2;
+    R2 = DM(I4,M5); R1 = PASS R1; IF EQ JUMP _dv_owner_low;
+    R2 = LSHIFT R2 BY -16;
+_dv_owner_low:
+    R1 = 0xffff; R2 = R2 AND R1; IF EQ JUMP _dv_render_lane;
+#ifdef SB_PROJECT_128_TAKES
+    R1 = 160; COMPU(R2,R1); IF GT JUMP _dv_render_lane;
+#else
+#ifdef SB_PROJECT_64_TAKES
+    R1 = 96; COMPU(R2,R1); IF GT JUMP _dv_render_lane;
+#else
+    R1 = 64; COMPU(R2,R1); IF GT JUMP _dv_render_lane;
+#endif
+#endif
+    R1 = 1; R2 = R2 - R1;
+    R1 = LSHIFT R2 BY 2; R2 = LSHIFT R2 BY 3; R1 = R1 + R2;
+    R2 = _dv_buf_planes; R1 = R1 + R2; I4 = R1;
+    // Owner alone cannot authorize gain, even for an aligned address.
+    R1 = DM(I4,M6); COMP(R0,R1); IF EQ JUMP _dv_buf_left;
+    R1 = DM(I4,M6); COMP(R0,R1); IF EQ JUMP _dv_buf_found;
+    JUMP _dv_render_lane;
+#else
+    I4 = _dv_buf_planes;
+    R2 = 32;
+_dv_buf_find:
+    R1 = DM(I4,M6); COMP(R0,R1); IF EQ JUMP _dv_buf_left;
+    R1 = DM(I4,M6); COMP(R0,R1); IF EQ JUMP _dv_buf_found;
+    R1 = DM(I4,M6);
+    R1 = 1; R2 = R2 - R1; IF NE JUMP _dv_buf_find;
+    JUMP _dv_render_lane;
+#endif
+_dv_buf_left:
+    R1 = DM(I4,M6);
+_dv_buf_found:
+    R1 = DM(I4,M5);
+    // R14 counts down 32 stereo lanes. Both halves use the same trim.
+    // The exact private PCM pointer match above excludes stock sounds.
+    R0 = 32; R2 = R0 - R14; R2 = LSHIFT R2 BY -1;
+    R0 = 16; COMPU(R2,R0); IF GE JUMP _dv_render_lane;
+    R2 = LSHIFT R2 BY 2; R0 = _dv_buf_trim; R2 = R2 + R0;
+    I4 = R2; R2 = DM(I4,M5);
+    R0 = 256; R2 = R0 - R2; F2 = FLOAT R2;
+    R0 = 0x3b800000; F2 = F2 * F0; F1 = F1 * F2;
+    // Save the destination and gain across the ordinary 32-frame call.
+    MODIFY(I7,-2) (NW);
+    DM(-2,I6) = R8;
+    DM(-3,I6) = R1;
+    CJUMP _dv_render_lane (DB);
+    DM(I7,M7) = R2;
+    DM(I7,M7) = _dv_buf_after - 1;
+_dv_buf_after:
+    I4 = DM(-2,I6);
+    R1 = DM(-3,I6);
+    R8 = 32; R12 = 1;
+_dv_buf_gain:
+    R2 = DM(I4,M5);
+    F2 = F2 * F1;
+    DM(I4,M6) = R2;
+    R8 = R8 - R12; IF NE JUMP _dv_buf_gain;
+    I12 = DM(-1,I6);
+    JUMP (M14,I12) (DB);
+    R8 = DM(-2,I6);
+    RFRAME;
+_dv_render_lane:
+    JUMP (M14,I12);
+_dv_native:
     MODIFY(I7, -26) (NW);                 // the displaced first instruction of the stock renderer
     JUMP _fw_render_next;
 

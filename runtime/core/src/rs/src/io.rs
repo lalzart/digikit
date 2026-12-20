@@ -910,3 +910,11 @@ mod tests {
         }
     }
 }
+
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_io_post(step: usize, done: usize, ctx: *mut u8) -> i32 {
+    if step == 0 { return E_CONTRACT; }
+    let run: IoStepFn = core::mem::transmute(step);
+    let finish: Option<IoDoneFn> = if done == 0 { None } else { Some(core::mem::transmute(done)) };
+    post(0, Some(run), finish, ctx)
+}

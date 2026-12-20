@@ -86,6 +86,32 @@ fn tx_serq_reads_board_ram_and_rx_serq_delivers_only_when_peer_accepts() {
 }
 
 #[test]
+fn rx_hold_keeps_the_previous_delivery_for_exactly_the_requested_exchanges() {
+    let mut board = board();
+    board.map_ram_page(SRAM).unwrap();
+    let accepted = Rc::new(RefCell::new(Vec::new()));
+    board.dma.peer = Box::new(RecordingPeer(Rc::clone(&accepted)));
+    board.write32(RX_DEST, 0x12345678).unwrap();
+    board.dspi2_rx_hold = 2;
+    for remaining in [1, 0] {
+        tcd(&mut board, dspi::TX_CHAN, true);
+        tcd(&mut board, dspi::RX_CHAN, false);
+        board.write8(edma::SERQ, dspi::TX_CHAN as u8).unwrap();
+        board.write8(edma::SERQ, dspi::RX_CHAN as u8).unwrap();
+        assert_eq!(board.read32(RX_DEST).unwrap(), 0x12345678);
+        assert!(board.take_dma_written_ranges().is_empty());
+        assert_eq!(board.dspi2_rx_hold, remaining);
+    }
+    tcd(&mut board, dspi::TX_CHAN, true);
+    tcd(&mut board, dspi::RX_CHAN, false);
+    board.write8(edma::SERQ, dspi::TX_CHAN as u8).unwrap();
+    board.write8(edma::SERQ, dspi::RX_CHAN as u8).unwrap();
+    assert_eq!(accepted.borrow().len(), 3);
+    assert_eq!(board.read32(RX_DEST).unwrap(), 0);
+    assert_eq!(board.take_dma_written_ranges(), vec![(RX_DEST, 4)]);
+}
+
+#[test]
 fn dma_register_slots_are_restored_from_their_snapshot_page() {
     let mut board = board();
     let mut page = vec![0; 1024 * 1024];

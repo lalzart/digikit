@@ -80,6 +80,7 @@ impl<T: Transport> Link<T> {
                 live_errors: 0,
                 req_done: 0,
                 req_failed: 0,
+                bulk_taken: 0,
             },
             spin: 0,
         }
@@ -303,6 +304,9 @@ impl<T: Transport> Link<T> {
         }
         self.reqs[i].state = R_FREE;
         if s == R_DONE {
+            if self.reqs[i].kind == K_BULK {
+                self.stats.bulk_taken = self.stats.bulk_taken.wrapping_add(1);
+            }
             LinkResult::Done
         } else if s == R_FAILED {
             LinkResult::Failed

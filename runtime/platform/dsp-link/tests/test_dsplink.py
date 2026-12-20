@@ -528,7 +528,7 @@ def diag_record(words: list[int], magic: int = DG_MAGIC) -> bytes:
     return bytes(rec)
 
 
-def test_diagnostic_words_have_the_same_slots_on_both_sides():
+def test_legacy_diagnostic_view_matches_dn2_slots():
     """The DSP writes word j at word index 7 + 21 (1 + j / 2) + 17 + j % 2 of the record (dsp-link.inc); dl_diag reads the same bytes.
     None of them collides with the acknowledgement (row 0, +0x60 and +0x64) or with the entries the DSP writes (6 to 9 of each row)."""
     inc = (MOD / "src/dsp/dsp-link.inc").read_text()
@@ -541,7 +541,9 @@ def test_diagnostic_words_have_the_same_slots_on_both_sides():
     # the stores of the DSP routine, as written in the source
     stores = {
         int(m.group(1)): int(m.group(2))
-        for m in re.finditer(r"DM\((\d+), I2\) = R0;\s+// word (\d+)", inc)
+        for m in re.finditer(
+            r"DM\(DL_DG\(\d+, (\d+)\), I2\) = R0;\s+// word (\d+)", inc
+        )
     }
     # the step is stored by the carry of the static word, which the loop above does not need to see twice
     assert sorted(stores.values()) == list(range(DG_WORDS))
@@ -701,3 +703,98 @@ def test_stats_pages_in_the_acknowledgement_slot_go_to_the_runtime_feed(machine,
         [call(built, "dl_stats_hook", [stub]), tick],
     )
     assert r[1].reads[0] == bytes(12)
+
+
+@pytest.fixture(scope="module")
+def compact_link():
+    extension, generation = DATA + 0x1800, DATA + 0x1900
+    linked = front_end.cf_link(
+        [MOD / "src/cf/link-dt2.c"],
+        BASE,
+        {
+            "_dl_area": AREA,
+            "dl_tx_lit": TXLIT,
+            "dl_reply_extension": extension,
+            "dl_reply_generation": generation,
+        },
+        [MOD / "build/gen"],
+    )
+    return linked, extension, generation
+
+
+@pytest.mark.integration
+@needs_gcc
+def test_private_dt2_reply_feeds_watchdog_and_legacy_callback(machine, compact_link):
+    linked, extension, generation = compact_link
+    stub, seen, destination = DATA + 0x7000, DATA + 0x7100, DATA + 0x6000
+    # The stub records precisely the pointer passed to the installed module.
+    capture = struct.pack(">HHHIH", 0x202F, 4, 0x23C0, seen, 0x4E75)
+    words = [0x0020D1A6, *(0x83004000 + i for i in range(1, 32))]
+    page = [0x090357A7, 0x11223344, 0x55667788]
+
+    def wire(value):
+        return struct.pack(">HH", value & 0xFFFF, value >> 16)
+
+    stock = bytes((1 + i % 251) for i in range(0xABC))
+    expected = bytearray(stock)
+    for j, value in enumerate(words):
+        pos = diag_off(j)
+        expected[pos : pos + 4] = wire(value)
+    expected[ACK_OFF : ACK_OFF + 12] = b"".join(map(wire, page))
+    memory = {
+        stub: capture,
+        REC: stock,
+        extension: b"".join(map(wire, words + page)),
+        generation: bytes(4),
+    }
+    callback = linked.symbols["callback_record"]
+    tick = call(
+        linked,
+        "dl_tick",
+        [0x802, 0, 0xABC, REC],
+        [(seen, 4), (callback, len(stock)), (REC, len(stock))],
+    )
+    diag = call(linked, "dl_diag", [destination, 32], [(destination, 128)])
+    results = run(
+        machine,
+        linked,
+        memory,
+        [diag, call(linked, "dk_dsp_link_set_tick", [0, stub]), tick],
+    )
+    assert results[0].d0 == 32
+    assert results[0].reads[0] == struct.pack(">32I", *words)
+    assert results[2].reads == [struct.pack(">I", callback), expected, stock]
+    incomplete = run(
+        machine, linked, {**memory, generation: struct.pack(">I", 1)}, [diag]
+    )
+    assert incomplete[0].d0 == 0xFFFFFFFE
+
+
+@pytest.mark.integration
+@needs_gcc
+def test_only_the_private_tag_acknowledges_a_transfer(machine, compact_link):
+    linked, extension, _ = compact_link
+    src = DATA + 0x4000
+    done = struct.pack(">HHHH", ACK_MAGIC, 1, 0x0101, 0)
+    for stock_tag, private_tag, expected_state in (
+        (done, bytes(8), 1),
+        (bytes(8), done, 2),
+    ):
+        stock = bytearray(2748)
+        stock[ACK_OFF : ACK_OFF + 8] = stock_tag
+        calls = [
+            call(linked, "dl_send", [AREA, src, 4]),
+            call(
+                linked,
+                "dl_tick",
+                [0x802, 0, len(stock), REC],
+                [(linked.symbols["dl_link"], 72)],
+            ),
+        ]
+        result = run(
+            machine,
+            linked,
+            {src: b"data", REC: bytes(stock), extension + 128: private_tag},
+            calls,
+        )
+        assert link_of(linked, result[1])["state"] == expected_state

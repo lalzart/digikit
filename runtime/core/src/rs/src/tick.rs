@@ -75,6 +75,12 @@ pub unsafe extern "C" fn dkrt_tick() {
     fault::install();
     hooks::tick(tick_phase::POLL_DSP);
     worker::tick();
+    #[cfg(not(test))]
+    {
+        extern "C" { fn dklive_tick(); fn dkpool_clear_tick(); }
+        if core::hint::black_box(dklive_tick as *const () as usize) != 0 { dklive_tick(); }
+        if core::hint::black_box(dkpool_clear_tick as *const () as usize) != 0 { dkpool_clear_tick(); }
+    }
     io::tick();
     let mut i = 0;
     while i < TICK_STEPS.len() {

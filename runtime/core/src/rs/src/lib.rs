@@ -31,6 +31,8 @@ pub use storage::card::{block_write, block_write_with};
 pub use storage::{card, store, store_writer};
 pub mod boot;
 mod boot_env;
+#[cfg(feature = "bundled")]
+mod bundled;
 pub mod fault;
 pub mod dlog;
 mod gen_abi_check;

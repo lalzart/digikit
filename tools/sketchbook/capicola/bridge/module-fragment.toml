@@ -1,0 +1,4 @@
+[[object]]
+path = "bridge/build/stretch-bridge.dko.json"
+sources = ["bridge/src/dsp/bridge.s"]
+place = "dsp.l2"
