@@ -32,6 +32,7 @@ path = "build/gen/dl-limits.h"
 path = "build/dsp-link-cf-dt2.dko.json"
 sources = ["src/cf/link-dt2.c", "src/cf/tramp.s", "src/cf/reply-dt2.c"]
 devices = ["dt2"]
+optional = ["lv_reply_snapshot", "lv_reply_consume", "sb_frame"]
 place = "cf.expansion"
 
 [object.externs]

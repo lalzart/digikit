@@ -5,6 +5,11 @@ extern const volatile uint32_t stock_copy_lit __asm__("cf.link.site.live_reply_c
 extern const volatile uint32_t staging_lit __asm__("cf.link.site.live_reply_stage_lit");
 extern const volatile uint32_t status_lit __asm__("cf.link.site.live_reply_status_lit");
 extern int32_t original_reply_driver(uint32_t, const void *, uint32_t, void *);
+/* Optional extension owner. Take a snapshot before stock rearms DMA; run
+ * its decoder and wakeups after the driver's original work. */
+extern void lv_reply_snapshot(const volatile uint32_t *) __attribute__((weak));
+extern void lv_reply_consume(void) __attribute__((weak));
+
 volatile uint32_t dl_reply_extension[(DK_REPLY_RECORDER - DK_REPLY_STOCK) / 4];
 volatile uint32_t dl_reply_generation;
 
@@ -28,5 +33,10 @@ int32_t dl_reply_driver(uint32_t command, const void *tx, uint32_t count, void *
             ++dl_reply_generation;
         }
     }
-    return original_reply_driver(command, tx, count, rx);
+    if (lv_reply_snapshot)
+        lv_reply_snapshot(wire);
+    int32_t result = original_reply_driver(command, tx, count, rx);
+    if (lv_reply_consume)
+        lv_reply_consume();
+    return result;
 }

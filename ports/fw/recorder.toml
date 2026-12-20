@@ -1,0 +1,247 @@
+# recorder: OS1.17 native capture bindings.
+
+# Native capture services (DT2 OS1.17).
+
+[[fn]]
+name = "cf.recorder.fn.lock"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void ()"
+rule = { kind = "cf_words", as = "code", words = [0x4e754879, 0x40965b74, 0x4eb94000, 0x1608588f], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder lock; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.unlock"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void ()"
+rule = { kind = "cf_words", as = "code", words = [0x4e754879, 0x40965b74, 0x4eb94000, 0x172a588f], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder unlock; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.chunk"
+cpu = "cf"
+devices = ["dt2"]
+sig = "const u8 * (u32 a0, u32 a1, u32 a2)"
+rule = { kind = "cf_words", as = "code", words = [0x4e757004, 0x4e56fff0, 0x2d6e0008, 0xfff84879], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder chunk; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.start"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0xf47a4878, 0x2206f, 0x82f28, 0x104eb9], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder start; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.stop"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x2f2f0004, 0x4ebaff38, 0x588f7002, 0x2f400004], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder stop; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.discard"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a246f, 0x842a7, 0x2f2a0010, 0x4eb94004, 0xd9e04878, 0x24eb9], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder discard; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.count"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x206f0004, 0x20280038, 0x4e75206f, 0x41028], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder count; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.state"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x206f0004, 0x2f680010, 0x44ef9, 0x4004d9d6], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder state; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.controller"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 ()"
+rule = { kind = "cf_words", as = "code", words = [0x4e754e56, 0xfff02f0a, 0x2f024ab9, 0x44f370e0], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native recorder controller; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_source"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f0a, 0x246f0008, 0x20522f0a, 0x20680028, 0x4e90588f, 0x4a806714, 0x20522f0a, 0x20680028, 0x4e90588f, 0x20402028, 0x1ae6002, 0x7012245f], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec source; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_channel"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f0a, 0x246f0008, 0x20522f0a, 0x20680028, 0x4e90588f, 0x4a806714, 0x20522f0a, 0x20680028, 0x4e90588f, 0x20402028, 0x1be6002, 0x4280245f], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec channel; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_length"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f0a, 0x246f0008, 0x20522f0a, 0x20680028, 0x4e90588f, 0x4a806714, 0x20522f0a, 0x20680028, 0x4e90588f, 0x20402028, 0x1ba6002, 0x7008245f], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec length; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_monitor"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f0a, 0x246f0008, 0x20522f0a, 0x20680028, 0x4e90588f, 0x4a806714, 0x20522f0a, 0x20680028, 0x4e90588f, 0x20402028, 0x1b66002, 0x4280245f], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec monitor; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_set_source"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0, u32 a1)"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f0a, 0x2f02246f, 0xc242f, 0x102052, 0x2f0a2068, 0x284e90, 0x588f4a80, 0x67382052], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec set source; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_set_channel"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0, u32 a1)"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a2f02, 0x246f000c, 0x242f0010, 0x20522f0a, 0x20680028, 0x4e90588f, 0x4a806738, 0x20522f0a, 0x20680028, 0x4e90588f, 0x22024681, 0xd2819381, 0xc2827403, 0xb4816c02, 0x72032040, 0x214101be], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec set channel; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_set_length"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0, u32 a1)"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a2f02, 0x246f000c, 0x242f0010, 0x20522f0a, 0x20680028, 0x4e90588f, 0x4a806738, 0x20522f0a, 0x20680028, 0x4e90588f, 0x22024681, 0xd2819381, 0xc2827408, 0xb4816c02, 0x72082040, 0x214101ba], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec set length; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.recorder.fn.rec_set_monitor"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0, u32 a1)"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f0a, 0x2f02246f, 0xc242f, 0x102052, 0x2f0a2068, 0x284e90, 0x588f4a80, 0x67262052, 0x2f0a2068, 0x284e90, 0x588f2040, 0x214201b6], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native rec set monitor; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+# Experimental tool workflow bindings, DT2 OS1.17.
+
+[[fn]]
+name = "cf.recorder.fn.source_prefix"
+cpu = "cf"
+devices = ["dt2"]
+sig = "const char * (void *view, u32 source)"
+rule = { kind = "cf_words", as = "code", words = [0x202f0008, 0x67187201, 0xb280671a, 0x123c000f], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained."
+
+[[fn]]
+name = "cf.recorder.fn.source_suffix"
+cpu = "cf"
+devices = ["dt2"]
+sig = "const char * (void *view, u32 source)"
+rule = { kind = "cf_words", as = "code", words = [0x4e75202f, 0x8720f, 0x5580b280, 0x650c41f9], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained."
+
+[[fn]]
+name = "cf.recorder.fn.channel_label"
+cpu = "cf"
+devices = ["dt2"]
+sig = "const char * (void *view, u32 channel)"
+rule = { kind = "cf_words", as = "code", words = [0x7203202f, 0x8b280, 0x650c41f9, 0x401eeb68], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained."
+
+[[site]]
+name = "cf.recorder.site.model_init_base"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x42001540, 0x00a81540, 0x00a9202a, 0x0010670a, 0x2f002f0a, 0x4ebacc66, 0x508f2f4a], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Recorder settings base constructor. A2 is the newly allocated instance. Stock clears its two flags beside the recorder state word."
+
+[[hook]]
+name = "cf.recorder.hook.model_init_base"
+site = "cf.recorder.site.model_init_base"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = ["a2"], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Initialize an invalid state at model construction, before the recorder takes ownership."
+
+[[site]]
+name = "cf.recorder.site.model_init_complete"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x154000a8, 0x154000a9, 0x202a0010, 0x670a2f00, 0x2f0a4eba, 0xcb9c508f], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Recorder settings complete constructor. A2 is the newly allocated instance. Stock clears its two flags beside the recorder state word."
+
+[[hook]]
+name = "cf.recorder.hook.model_init_complete"
+site = "cf.recorder.site.model_init_complete"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = ["a2"], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Initialize an invalid state at model construction, before the recorder takes ownership."

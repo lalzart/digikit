@@ -451,6 +451,76 @@ mark = "D"
 rule = "fw/storage:cf_func"
 
 [[anchor]]
+name = "cf.storage.site.live_resource_close"
+cpu = "cf"
+kind = "code"
+addr = 0x401588c0
+len = 6
+sha256 = "8d1503d38f264a9b0be0700a53c1e2e61354803cc529f54092a511ae826bca7f"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_key"
+cpu = "cf"
+kind = "code"
+addr = 0x4015aec2
+len = 6
+sha256 = "d2763966620cb1aa291851627deea15b77dcdb98518829d1116760f8605d94fd"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_name"
+cpu = "cf"
+kind = "code"
+addr = 0x401578d2
+len = 8
+sha256 = "3d2d3d9114a450a928247e265452d5e117807a133aba81804d4f1a9e7b2456c8"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_open"
+cpu = "cf"
+kind = "code"
+addr = 0x4015b5ac
+len = 6
+sha256 = "c1c8a5842cd9f310c79025f20deae470308f595148df85076a4f6eb3e134f514"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_read"
+cpu = "cf"
+kind = "code"
+addr = 0x4015860a
+len = 8
+sha256 = "c0625c05ebaea4e811a9b30d8781875a60b3a7619a301a44cb01b2d6c12bee95"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_resolve"
+cpu = "cf"
+kind = "code"
+addr = 0x4015b454
+len = 8
+sha256 = "784938370f9fb15c505636fe4e5a94b5efb1d9276ec09a27de55484f781bed1f"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
+name = "cf.storage.site.live_resource_size"
+cpu = "cf"
+kind = "code"
+addr = 0x4015bcfe
+len = 10
+sha256 = "a70c4e16561111a2405f30869e7ee0ee1b5bcfaac2fb4b356d956ba7014ace86"
+mark = "D"
+rule = "fw/storage:cf_words"
+
+[[anchor]]
 name = "cf.storage.site.mounted"
 cpu = "cf"
 kind = "code"
@@ -546,3 +616,45 @@ name = "cf.storage.hook.fault_irqstat_c"
 site = "cf.storage.site.fault_irqstat_c"
 mode = "replace"
 clobbers = ["d0", "ccr"]
+
+[[hook]]
+name = "cf.storage.hook.live_resource_close"
+site = "cf.storage.site.live_resource_close"
+mode = "before"
+clobbers = ["ccr"]
+
+[[hook]]
+name = "cf.storage.hook.live_resource_key"
+site = "cf.storage.site.live_resource_key"
+mode = "before"
+clobbers = ["ccr"]
+
+[[hook]]
+name = "cf.storage.hook.live_resource_name"
+site = "cf.storage.site.live_resource_name"
+mode = "before"
+clobbers = ["ccr"]
+
+[[hook]]
+name = "cf.storage.hook.live_resource_open"
+site = "cf.storage.site.live_resource_open"
+mode = "before"
+clobbers = ["ccr"]
+
+[[hook]]
+name = "cf.storage.hook.live_resource_read"
+site = "cf.storage.site.live_resource_read"
+mode = "before"
+clobbers = ["ccr"]
+
+[[hook]]
+name = "cf.storage.hook.live_resource_resolve"
+site = "cf.storage.site.live_resource_resolve"
+mode = "before"
+clobbers = ["ccr"]
+
+[[hook]]
+name = "cf.storage.hook.live_resource_size"
+site = "cf.storage.site.live_resource_size"
+mode = "before"
+clobbers = ["ccr"]

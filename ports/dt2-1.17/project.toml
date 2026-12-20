@@ -11,6 +11,66 @@ mark = "D"
 rule = "fw/project:cf_func"
 
 [[anchor]]
+name = "cf.project.fn.live_manage_clear"
+cpu = "cf"
+kind = "code"
+addr = 0x400a131e
+len = 8
+sha256 = "e468fb976f354103b173d74cc80caba66496ff399c00bea277273cdf1c27388d"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_name"
+cpu = "cf"
+kind = "code"
+addr = 0x40042140
+len = 8
+sha256 = "238d55d7f5a18f6ed0397d7c2a0dc0fd6510ca72c661d98d5addbc89881381d3"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_rename"
+cpu = "cf"
+kind = "code"
+addr = 0x400a1246
+len = 8
+sha256 = "e468fb976f354103b173d74cc80caba66496ff399c00bea277273cdf1c27388d"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_save"
+cpu = "cf"
+kind = "code"
+addr = 0x40043b78
+len = 8
+sha256 = "dcb52d944a44c64ff9d3b4b9df64048fbfdde2ddce57ff2d9fc520ad532731bb"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_manage_write"
+cpu = "cf"
+kind = "code"
+addr = 0x400f5150
+len = 8
+sha256 = "92b9e50159961a82dfafe5caba7ca403e8ed32f92a5e7d5dcb5cc69ea90a385c"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.live_pattern_move"
+cpu = "cf"
+kind = "code"
+addr = 0x40136388
+len = 12
+sha256 = "a48eab821488cf202e892b5cad063488c972824e57c3d851ab402463dc0f5657"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
 name = "cf.project.fn.mmcfs"
 cpu = "cf"
 kind = "code"
@@ -19,6 +79,26 @@ len = 4
 sha256 = "9d173d59041b301888ec7a85e552356c0a38f1538ed266082f5001737ceb2308"
 mark = "D"
 rule = "fw/project:cf_func"
+
+[[anchor]]
+name = "cf.project.fn.sample_parameter"
+cpu = "cf"
+kind = "code"
+addr = 0x40045582
+len = 2
+sha256 = "5e5be2db18c49bd9863ac94af1ee2a6b6fbe6df2a2033e188c545979a0148880"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.fn.selected_track"
+cpu = "cf"
+kind = "code"
+addr = 0x4004abe8
+len = 2
+sha256 = "f465c3739385890c221dff1a05e578c6cae0d0430e46996d319db7439f884336"
+mark = "D"
+rule = "fw/project:cf_words"
 
 [[anchor]]
 name = "cf.project.fn.serialize"
@@ -89,6 +169,96 @@ len = 6
 sha256 = "a17b5d1cfb8ae40acddb98acafd71bd34efb584e5fc5c7a54c8f73b94b5ef675"
 mark = "V"
 rule = "fw/project:cf_func"
+
+[[anchor]]
+name = "cf.project.site.live_active_kit_lit"
+cpu = "cf"
+kind = "code"
+addr = 0x4002d7f0
+len = 4
+sha256 = "b218f484cc22848056a4e0b3ac959fba8649501f36734e4daacbffd24e2c5987"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_clear"
+cpu = "cf"
+kind = "code"
+addr = 0x400a11f6
+len = 4
+sha256 = "1e345511d4e9412288cda3e130cb508490fce36d3ed72ae4c5624bdf7e76d924"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_name"
+cpu = "cf"
+kind = "code"
+addr = 0x400a4f86
+len = 4
+sha256 = "f75b06559ccbcaaabdd669b0cee932b4dc1871c16b01a1328cf6c3cec3ced161"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_rename"
+cpu = "cf"
+kind = "code"
+addr = 0x400a0fd6
+len = 4
+sha256 = "e22c25c1f8202040a9774ecb4e13ff1a9113da98c9f78143e332c62f87ce6d97"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_save"
+cpu = "cf"
+kind = "code"
+addr = 0x400a2258
+len = 4
+sha256 = "7d1ed8b5a02c6aac9cf5d49959cb5651a834474d6d88a365a7ebfbc8f46030a3"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_manage_call_write"
+cpu = "cf"
+kind = "code"
+addr = 0x400a139a
+len = 4
+sha256 = "aa3f609362dc9a85e21678ee78268d6f38825aa7bcc1c05c5fc68498ea9fa61b"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_pattern_copy"
+cpu = "cf"
+kind = "code"
+addr = 0x400479e8
+len = 4
+sha256 = "0cbb37bc7ad7bf072d507f422a06448f7412b63be477d493f9c88fc8545d0121"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_pattern_paste"
+cpu = "cf"
+kind = "code"
+addr = 0x4004a68e
+len = 4
+sha256 = "0cbb37bc7ad7bf072d507f422a06448f7412b63be477d493f9c88fc8545d0121"
+mark = "D"
+rule = "fw/project:cf_words"
+
+[[anchor]]
+name = "cf.project.site.live_slot_save"
+cpu = "cf"
+kind = "code"
+addr = 0x40043b28
+len = 10
+sha256 = "8beed0ecb439b501f6ab38f227394e88144fca0faaefc5834d8cda5d1d8ed360"
+mark = "D"
+rule = "fw/project:cf_words"
 
 [[anchor]]
 name = "cf.project.site.paste_exit"
@@ -201,6 +371,12 @@ mode = "replace"
 len = 6
 kind = "tail"
 check = "a17b5d1cfb8ae40a"
+
+[[hook]]
+name = "cf.project.hook.live_slot_save"
+site = "cf.project.site.live_slot_save"
+mode = "before"
+clobbers = ["ccr"]
 
 [[hook]]
 name = "cf.project.hook.paste_exit"

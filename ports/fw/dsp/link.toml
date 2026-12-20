@@ -69,6 +69,24 @@ users = ["core/sample-pool"]
 doc = "DN2 1.12 R4=0xabc before SPI2 descriptor construction. Private boot-only wire-size change; never resize armed descriptors."
 
 [[site]]
+name = "dsp.link.site.live_lp0_event"
+cpu = "sharc"
+devices = ["dt2"]
+rule = { kind = "sharc_func", reloc_hash = "90008179553b8ede59fca31111d368cb2a26558b33e8648f3249c67ca187aeb0", offset = 0x0, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17 native readback lp0 event. Bound to the stock DSP function hash; the live-samples adapter owns this optional extension."
+
+[[site]]
+name = "dsp.link.site.live_lp0_rearm"
+cpu = "sharc"
+devices = ["dt2"]
+rule = { kind = "sharc_func", reloc_hash = "90008179553b8ede59fca31111d368cb2a26558b33e8648f3249c67ca187aeb0", offset = 0xe, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17 native readback lp0 rearm. Bound to the stock DSP function hash; the live-samples adapter owns this optional extension."
+
+[[site]]
 name = "dsp.link.site.live_boot_wire_size"
 cpu = "sharc"
 devices = ["dt2"]
@@ -76,3 +94,70 @@ rule = { kind = "sharc_func", reloc_hash = "a46fb4338c02998f4cdc1d2fbdb0f5f18c69
 mark = "D"
 users = ["core/dsp-link"]
 doc = "DT2 OS1.17 boot wire size for the Core reply extension. Bound to the stock DSP function hash."
+
+[[value]]
+name = "dsp.link.value.live_request_tag"
+cpu = "sharc"
+devices = ["dt2"]
+rule = { kind = "sharc_mem_addr", reloc_hash = "90008179553b8ede59fca31111d368cb2a26558b33e8648f3249c67ca187aeb0", offset = 0x0 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17 native readback request tag. Bound to the stock DSP function hash; the live-samples adapter owns this optional extension."
+
+[[value]]
+name = "dsp.link.value.live_reply_a"
+cpu = "sharc"
+devices = ["dt2"]
+rule = { kind = "sharc_literal", reloc_hash = "6714403d3ec5e80f009657fc5e3b2dfe16d1274f16a042d7b210248ef8b6b091", offset = 0xa9 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17 native readback reply a. Bound to the stock DSP function hash; the live-samples adapter owns this optional extension."
+
+[[value]]
+name = "dsp.link.value.live_reply_b"
+cpu = "sharc"
+devices = ["dt2"]
+rule = { kind = "sharc_literal", reloc_hash = "6714403d3ec5e80f009657fc5e3b2dfe16d1274f16a042d7b210248ef8b6b091", offset = 0xaf }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17 native readback reply b. Bound to the stock DSP function hash; the live-samples adapter owns this optional extension."
+
+[[hook]]
+name = "dsp.link.hook.live_lp0_event"
+site = "dsp.link.site.live_lp0_event"
+cpu = "sharc"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["r4"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Intercept only the private readback request tag; other LP0 events resume the exact displaced native load. Private requests rejoin the stock descriptor rearm."
+
+[[site]]
+name = "dsp.link.site.ex_private"
+cpu = "sharc"
+devices = ["dt2"]
+rule = { kind = "sharc_func", reloc_hash = "22d2d6fb11ea83c165bc7d184809748382063b3894e57a499eb8b4da12a8bcb6", offset = 0x18, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Sample lookup fallback after all native indices have been handled."
+
+[[site]]
+name = "dsp.link.site.ex_copy"
+cpu = "sharc"
+devices = ["dt2"]
+rule = { kind = "sharc_func", reloc_hash = "22d2d6fb11ea83c165bc7d184809748382063b3894e57a499eb8b4da12a8bcb6", offset = 0x1b, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Native copy continuation for a resolved sample row."
+
+[[hook]]
+name = "dsp.link.hook.ex_private"
+regs = { in = ["r4", "m5"], clobbers = ["r0", "r2", "i4", "astat"] }
+site = "dsp.link.site.ex_private"
+cpu = "sharc"
+mode = "before"
+devices = ["dt2"]
+mark = "D"
+users = ["core/live-samples"]
+doc = "Offer private sample indices to the live reader at the native fallback."

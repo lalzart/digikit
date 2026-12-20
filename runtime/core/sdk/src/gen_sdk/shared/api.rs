@@ -8,6 +8,8 @@ mod dsp_link;
 mod fx;
 #[path = "../input/api.rs"]
 mod input;
+#[path = "../live_v1/api.rs"]
+mod live_v1;
 #[path = "../machines/api.rs"]
 mod machines;
 #[path = "../project/api.rs"]
@@ -30,6 +32,7 @@ mod usb_bulk;
 pub use dsp_link::*;
 pub use fx::*;
 pub use input::*;
+pub use live_v1::*;
 pub use machines::*;
 pub use project::*;
 pub use runtime::*;
@@ -44,7 +47,7 @@ pub use usb_bulk::*;
 pub type UiViewInputFn = unsafe extern "C" fn(arg: *mut u8, event: *const u8) -> i32;
 
 /// The names a module may import, in the order of the runtime's table (`[[import]]`).
-pub const IMPORT_NAMES: [&str; 172] = [
+pub const IMPORT_NAMES: [&str; 191] = [
     "memcpy",
     "memset",
     "memcmp",
@@ -210,6 +213,24 @@ pub const IMPORT_NAMES: [&str; 172] = [
     "dk_sequencer_position",
     "dk_sequencer_trigs",
     "dk_sequencer_edit_trigs",
+    "dk_live_v1_open",
+    "dk_live_v1_create",
+    "dk_live_v1_record",
+    "dk_live_v1_finish",
+    "dk_live_v1_cancel",
+    "dk_live_v1_freeze",
+    "dk_live_v1_assign",
+    "dk_live_v1_export",
+    "dk_live_v1_export_cancel",
+    "dk_live_v1_preview",
+    "dk_live_v1_preview_stop",
+    "dk_live_v1_status",
+    "dk_live_v1_info",
+    "dk_live_v1_capabilities",
+    "dk_live_v1_export_take",
+    "dk_live_v1_context",
+    "dk_live_v1_choice",
+    "dk_live_v1_reference",
     "dk_tool_view_v1_open",
     "dk_tool_view_v1_show",
     "dk_tool_view_v1_close",
@@ -217,6 +238,7 @@ pub const IMPORT_NAMES: [&str; 172] = [
     "dk_tool_view_v1_is_active",
     "dk_tool_view_v1_invalidate",
     "dk_tool_view_v1_name",
+    "dk_live_v1_src_aliases",
 ];
 
 /// The names the runtime's own table holds (`IMPORTS`), in order: the imports without `requires`, and not provided by a service file.

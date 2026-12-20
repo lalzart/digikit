@@ -425,6 +425,15 @@ pub fn wake(id: i32) {
     }
 }
 
+/// Submit an adapter job with the runtime owner and the ordinary I/O checks.
+#[no_mangle]
+pub unsafe extern "C" fn dkrt_io_post(step: usize, done: usize, ctx: *mut u8) -> i32 {
+    if step == 0 { return E_CONTRACT; }
+    let run: IoStepFn = core::mem::transmute(step);
+    let finish: Option<IoDoneFn> = if done == 0 { None } else { Some(core::mem::transmute(done)) };
+    post(0, Some(run), finish, ctx)
+}
+
 /// `dkrt_io_wake(id)`: `wake` for an adapter (core/usb-bulk calls it from the USB interrupt when a buffer is full). Safe in an interrupt handler.
 #[no_mangle]
 pub extern "C" fn dkrt_io_wake(id: i32) {

@@ -145,6 +145,16 @@ mark = "D"
 rule = "fw/machine:cf_func"
 
 [[anchor]]
+name = "cf.machine.site.live_machine_choice"
+cpu = "cf"
+kind = "code"
+addr = 0x40061832
+len = 4
+sha256 = "db2e1a1af49444f3b7ecd4e54d035d2bff2fce5abe3467c50ff36bd1715da04f"
+mark = "D"
+rule = "fw/machine:cf_words"
+
+[[anchor]]
 name = "cf.machine.site.name.hint"
 cpu = "cf"
 kind = "code"

@@ -31,6 +31,7 @@ typedef struct dk_glyph dk_glyph;
 typedef struct dk_input_event dk_input_event;
 typedef struct dk_trig_state dk_trig_state;
 typedef struct dk_trig_edit dk_trig_edit;
+typedef struct dk_live_samples dk_live_samples;
 typedef struct dk_tool_view dk_tool_view;
 
 /* Callback types ([handle.callbacks]): `arg` is the user-data pointer the module gave with the callback. */

@@ -322,6 +322,13 @@ void dl_tick(int len, const u16 *src, int reclen, const volatile u16 *rec)
     void (*cb)(const volatile u16 *) = dl_tick_cb;
     (void)src;
 #ifdef DK_REPLY_STOCK
+    extern u32 sb_frame(u32,u16*,u32*) __attribute__((weak));
+    if (sb_frame && len == 0x802 && reclen >= DK_REPLY_STOCK) {
+        u32 msg[6];
+        msg[0] = sb_frame((u32)len,(u16 *)src,msg);
+        for (u32 j=0;j<(msg[0] ? 6u : 1u); ++j)
+            put_word(dl_tx_lit, (DK_REPLY_STOCK-24u)/2u, j, msg[j]);
+    }
     if (cb)
         cb(callback_view(rec));
 #else
@@ -342,6 +349,9 @@ void dl_tick(int len, const u16 *src, int reclen, const volatile u16 *rec)
     tx = dl_tx_lit;
     e0 = ((u32)len / 2u + 1u) & ~1u;
     total = (u32)reclen / 2u;
+#ifdef DK_REPLY_STOCK
+    if (sb_frame && total >= DK_REPLY_STOCK/2u) total = (DK_REPLY_STOCK-24u)/2u;
+#endif
     words = (total > e0 + 2u && total < 0x600u) ? (total - e0) / 2u : 0u;
     if (st == DL_START) {
         if (words < 4u) {

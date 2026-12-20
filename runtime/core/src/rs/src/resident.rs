@@ -11,7 +11,7 @@ mod dlog;
 mod exports;
 mod fault;
 mod host_dir;
-mod imports;
+pub(crate) mod imports;
 mod intro;
 mod io;
 mod links;

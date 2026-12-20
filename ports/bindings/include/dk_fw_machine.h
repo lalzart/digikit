@@ -54,6 +54,8 @@ extern const uint8_t dk_fw_machine_pagemap_table __asm__("cf.machine.data.pagema
 extern const uint8_t dk_fw_machine_permit_table __asm__("cf.machine.data.permit.table");
 /* DT2: a 7-byte per-type byte table (cd d6 df e8 f1 00 fb) read behind a type bound by six firmware functions; what the bytes mean is not known. Syntakt 1.42: a 45-byte table read by one function (FUN_4002eeb4); the operand is at +0xc. */
 extern const uint8_t dk_fw_machine_pertype_table __asm__("cf.machine.data.pertype.table");
+/* OS 1.17 MachineSelectionView calls the KitActive setter here on confirmation. The filter chooser has a separate call. Finding 150. */
+extern const uint8_t dk_fw_machine_live_machine_choice __asm__("cf.machine.site.live_machine_choice");
 /* Entry of the machine selection view's item builder (view at 4(sp)); the hook remembers the view for a reload's list rebuild. */
 typedef void dk_fw_machine_view_build_hook(uint32_t view);
 

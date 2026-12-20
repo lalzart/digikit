@@ -171,6 +171,16 @@ mark = "D"
 users = ["core/sample-pool"]
 doc = "Original DN2 reply memcpy, returning destination in D0; retained by the private extension wrapper."
 
+[[fn]]
+name = "cf.link.fn.sample_page"
+cpu = "cf"
+devices = ["dt2"]
+sig = "i32 (u32 a0, const void * a1, u32 a2)"
+rule = { kind = "cf_words", as = "code", words = [0x4feffff4, 0x48d70c04, 0x246f0010, 0x266f0014, 0x242f0018, 0x48794294], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native sample page; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
 [[site]]
 name = "cf.link.site.live_reply_wire_size_lit"
 cpu = "cf"
