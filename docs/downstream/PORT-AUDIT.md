@@ -4,6 +4,16 @@ This audit compares `4f05e0398` (DSP recovery) with `d73add3f2` (the standalone 
 
 The comparison changes 24 implementation files, three tests, 21 declarations, 35 generated files and 31 build hashes. No change to the stock device selections, upstream version declaration, emulator, bootloader, global README or dependency lockfiles is required. The panel itself adds 14 files and edits no existing file.
 
+| Review | Existing files touched by this stage | Added files | Total |
+| --- | ---: | ---: | ---: |
+| Sample pool | 27 | 9 | 36 |
+| DSP link | 31 | 5 | 36 |
+| Tool view | 44 | 14 | 58 |
+| Live recorder | 75 | 108 | 183 |
+| Sketchbook tool | 0 | 14 | 14 |
+
+These counts overlap when a later stage extends an earlier file.
+
 ## How to read the inventory
 
 [Review branches](README.md) identify where each change belongs. Pool, Link and View each compare directly with upstream `42c86305d`. Recorder compares with their combined base including DSP recovery. A file can appear in multiple reviews because its owner, generated declarations or dependencies change at each stage. Each row appears once here. A reason to keep an edit in this prototype does not establish that it is the only possible design.
@@ -63,7 +73,7 @@ Each independent platform branch and the combined prerequisite tree passed sourc
 | `ports/fw/dsp/link.toml` | Link, Recorder | Add 10 declarations. Existing entries retained. |
 | `ports/fw/input.toml` | View | Add 7 declarations. Existing entries retained. |
 | `ports/fw/link.toml` | Link, Recorder | Add 7 declarations. Existing entries retained. |
-| `ports/fw/machine.toml` | Recorder | Add 1 declarations. Existing entries retained. |
+| `ports/fw/machine.toml` | Recorder | Add one declaration. Existing entries retained. |
 | `ports/fw/mem.toml` | Recorder | Add 2 declarations. Existing entries retained. |
 | `ports/fw/param.toml` | Recorder | Add 2 declarations. Existing entries retained. |
 | `ports/fw/project.toml` | Recorder | Add 18 declarations. Existing entries retained. |
@@ -72,7 +82,7 @@ Each independent platform branch and the combined prerequisite tree passed sourc
 | `ports/fw/subsystems.toml` | Recorder | List recorder and transport as binding subsystems. |
 | `ports/fw/text.toml` | View | Add 2 declarations. Existing entries retained. |
 | `ports/fw/view.toml` | View | Add 10 declarations. Existing entries retained. |
-| `ports/fw/window.toml` | View | Add 1 declarations. Existing entries retained. |
+| `ports/fw/window.toml` | View | Add one declaration. Existing entries retained. |
 | `runtime/core/abi.toml` | Recorder | Declare eight adapter calls for I/O, streaming hashes and file writes. Check the required subset with the persistence policy. |
 | `runtime/core/module.toml` | Pool, View, Recorder | Resolve optional provider and tick symbols. Each separated branch includes only its own symbols. |
 | `runtime/platform/dsp-link/module.toml` | Link, Recorder | Separate the DT2 reply driver from DN2 and declare the wire-size operation. Keep recorder callbacks on the recorder branch. |
@@ -104,7 +114,7 @@ Each independent platform branch and the combined prerequisite tree passed sourc
 | `ports/dt2-1.17/dsp/link.toml` | Link, Recorder | Add 10 OS 1.17 lock entries. Existing facts retained. |
 | `ports/dt2-1.17/input.toml` | View | Add 7 OS 1.17 lock entries. Existing facts retained. |
 | `ports/dt2-1.17/link.toml` | Link, Recorder | Add 7 OS 1.17 lock entries. Existing facts retained. |
-| `ports/dt2-1.17/machine.toml` | Recorder | Add 1 OS 1.17 lock entries. Existing facts retained. |
+| `ports/dt2-1.17/machine.toml` | Recorder | Add one OS 1.17 lock entry. Existing facts retained. |
 | `ports/dt2-1.17/mem.toml` | Recorder | Add 2 OS 1.17 lock entries. Existing facts retained. |
 | `ports/dt2-1.17/param.toml` | Recorder | Add 2 OS 1.17 lock entries. Existing facts retained. |
 | `ports/dt2-1.17/project.toml` | Recorder | Add 18 OS 1.17 lock entries. Existing facts retained. |
@@ -112,7 +122,7 @@ Each independent platform branch and the combined prerequisite tree passed sourc
 | `ports/dt2-1.17/storage.toml` | Recorder | Add 14 OS 1.17 lock entries. Existing facts retained. |
 | `ports/dt2-1.17/text.toml` | View | Add 2 OS 1.17 lock entries. Existing facts retained. |
 | `ports/dt2-1.17/view.toml` | View | Add 10 OS 1.17 lock entries. Existing facts retained. |
-| `ports/dt2-1.17/window.toml` | View | Add 1 OS 1.17 lock entries. Existing facts retained. |
+| `ports/dt2-1.17/window.toml` | View | Add one OS 1.17 lock entry. Existing facts retained. |
 | `runtime/core/include/dkrt.h` | Recorder | Regenerate from the SDK handles, provider imports or adapter ABI. Keep in sync with the declarations. |
 | `runtime/core/sdk/src/gen_abi.rs` | Recorder | Regenerate from the SDK handles, provider imports or adapter ABI. Keep in sync with the declarations. |
 | `runtime/core/sdk/src/gen_sdk/shared/api.rs` | View, Recorder | Regenerate from the SDK handles, provider imports or adapter ABI. Keep in sync with the declarations. |
