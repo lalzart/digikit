@@ -919,6 +919,78 @@
     },
     {
       "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40111a12",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_input_encoder_active",
+        "rust": "dkfw::input::encoder_active"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/input.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.input.fn.encoder_active",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 2
+        }
+      },
+      "sig": "u32 (const void *event, u32 encoder)",
+      "subsystem": "input",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40111e42",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_input_encoder_choice",
+        "rust": "dkfw::input::encoder_choice"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/input.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.input.fn.encoder_choice",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 2
+        }
+      },
+      "sig": "i32 (void *scaler, const void *event, const void *config)",
+      "subsystem": "input",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
         "dn2-1.11": [
           {
             "addr": "0x4011f9ac",
@@ -1040,6 +1112,78 @@
         "core/runtime",
         "core/services/machines",
         "core/ui"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40133e58",
+            "len": 4
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_input_led_pulse",
+        "rust": "dkfw::input::led_pulse"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS 1.17 LED overlay, called from the UI task. Takes the one-based LED id, duration in panel ticks and color. On expiry, the driver sends its current base value.",
+      "file": "devices/fw/input.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.input.fn.led_pulse",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 0
+        }
+      },
+      "sig": "void (u32 logical, u32 ticks, u32 color)",
+      "subsystem": "input",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40111b68",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_input_scaler_ctor",
+        "rust": "dkfw::input::scaler_ctor"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/input.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.input.fn.scaler_ctor",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 0
+        }
+      },
+      "sig": "void (void *scaler)",
+      "subsystem": "input",
+      "users": [
+        "core/tool-view"
       ],
       "was": []
     },
@@ -1200,6 +1344,114 @@
       "subsystem": "input",
       "users": [
         "core/input"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40134076",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_input_led_base_lit",
+        "rust": "dkfw::input::LED_BASE_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Address operand of the stock base color array, one byte per zero-based LED channel. Read only.",
+      "file": "devices/fw/input.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.input.site.led_base_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "input",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40133eba",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_input_led_pulse_color_lit",
+        "rust": "dkfw::input::LED_PULSE_COLOR_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Address operand of the pulse color array, one byte per zero-based LED channel. Read only.",
+      "file": "devices/fw/input.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.input.site.led_pulse_color_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "input",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40133e8e",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_input_led_pulse_ticks_lit",
+        "rust": "dkfw::input::LED_PULSE_TICKS_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Address operand of the LED expiry counters, one u32 per zero-based channel. Read only.",
+      "file": "devices/fw/input.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.input.site.led_pulse_ticks_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "input",
+      "users": [
+        "core/tool-view"
       ],
       "was": []
     },
@@ -2589,6 +2841,39 @@
     },
     {
       "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x400cd420"
+          }
+        ]
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "The Core wrapper snapshots the private reply extension before the stock driver rearms reception.",
+      "file": "devices/fw/link.toml",
+      "kind": "hook",
+      "mark": "D",
+      "mode": "before",
+      "name": "cf.link.hook.live_reply_driver",
+      "regs": {
+        "clobbers": [
+          "d0-d1",
+          "a0-a1",
+          "ccr"
+        ],
+        "in": []
+      },
+      "site": "cf.link.site.live_reply_driver",
+      "subsystem": "link",
+      "users": [
+        "core/dsp-link"
+      ],
+      "was": []
+    },
+    {
+      "at": {
         "dn2-1.11": [
           {
             "addr": "0x400cf7f2"
@@ -2811,6 +3096,186 @@
       "subsystem": "link",
       "users": [
         "core/sample-pool"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x4002d3aa",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_link_live_reply_copy_lit",
+        "rust": "dkfw::link::LIVE_REPLY_COPY_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Address literal of OS1.17 reply copy; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.",
+      "file": "devices/fw/link.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.link.site.live_reply_copy_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "link",
+      "users": [
+        "core/dsp-link"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x400cd420",
+            "len": 8
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_link_live_reply_driver",
+        "rust": "dkfw::link::LIVE_REPLY_DRIVER"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17 frame driver entry; wraps only the normal 0x802/0xabc exchange and preserves its 0xabc reply prefix.",
+      "file": "devices/fw/link.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.link.site.live_reply_driver",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 8,
+          "offset": 0
+        }
+      },
+      "subsystem": "link",
+      "users": [
+        "core/dsp-link"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x400cd442",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_link_live_reply_stage_lit",
+        "rust": "dkfw::link::LIVE_REPLY_STAGE_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17 source address operand of the stock staged-reply copy, before DMA rearm.",
+      "file": "devices/fw/link.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.link.site.live_reply_stage_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "link",
+      "users": [
+        "core/dsp-link"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x400cd454",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_link_live_reply_status_lit",
+        "rust": "dkfw::link::LIVE_REPLY_STATUS_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17 DSPI2 status register operand followed by the stock bit-28 transfer-complete test.",
+      "file": "devices/fw/link.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.link.site.live_reply_status_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 4
+        }
+      },
+      "subsystem": "link",
+      "users": [
+        "core/dsp-link"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x400cd41a",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_link_live_reply_wire_size_lit",
+        "rust": "dkfw::link::LIVE_REPLY_WIRE_SIZE_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Address literal of OS1.17 reply wire size; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.",
+      "file": "devices/fw/link.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.link.site.live_reply_wire_size_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "link",
+      "users": [
+        "core/dsp-link"
       ],
       "was": []
     },
@@ -18900,6 +19365,73 @@
       "at": {
         "dt2-1.17": [
           {
+            "addr": "0x40154634"
+          }
+        ]
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Native void whole-pool clear wrapper; resumes the displaced C ABI prefix after all participating readers drain.",
+      "file": "devices/fw/samples.toml",
+      "kind": "hook",
+      "mark": "D",
+      "mode": "before",
+      "name": "cf.samples.hook.pool_clear",
+      "regs": {
+        "clobbers": [
+          "ccr"
+        ],
+        "in": []
+      },
+      "site": "cf.samples.site.pool_clear",
+      "subsystem": "samples",
+      "users": [
+        "core/sample-pool"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40154634",
+            "len": 6
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_samples_pool_clear",
+        "rust": "dkfw::samples::POOL_CLEAR"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Whole stock sample-pool clear. The adapter closes admissions and drains native work and SDK DSP readers before resuming this original function.",
+      "file": "devices/fw/samples.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.samples.site.pool_clear",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 6,
+          "offset": 0
+        }
+      },
+      "subsystem": "samples",
+      "users": [
+        "core/sample-pool"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
             "addr": "0x40153b44",
             "len": 4
           }
@@ -22260,6 +22792,78 @@
     },
     {
       "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x401147d8",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_text_font_construct",
+        "rust": "dkfw::text::font_construct"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/text.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.text.fn.font_construct",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 0
+        }
+      },
+      "sig": "void (void *font, const void *face)",
+      "subsystem": "text",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40114654",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_text_font_destruct",
+        "rust": "dkfw::text::font_destruct"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/text.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.text.fn.font_destruct",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 0
+        }
+      },
+      "sig": "void (void *font)",
+      "subsystem": "text",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
         "dn2-1.11": [
           {
             "addr": "0x40115d0e",
@@ -23232,6 +23836,41 @@
     },
     {
       "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x4021dfd0",
+            "len": 16
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_view_base_view_tables",
+        "rust": "dkfw::view::BASE_VIEW_TABLES"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "data",
+      "mark": "D",
+      "name": "cf.view.data.base_view_tables",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 96,
+          "offset": 0
+        }
+      },
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
         "dn2-1.11": [
           {
             "addr": "0x4018c8dc",
@@ -23426,6 +24065,78 @@
     },
     {
       "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x4011b06e",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_view_ctor",
+        "rust": "dkfw::view::ctor"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.view.fn.ctor",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 2
+        }
+      },
+      "sig": "void (void *view, const char *name)",
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x4011b2c4",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_view_dtor",
+        "rust": "dkfw::view::dtor"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.view.fn.dtor",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 0
+        }
+      },
+      "sig": "void (void *view)",
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
         "dn2-1.11": [
           {
             "addr": "0x4011c7ba",
@@ -23488,6 +24199,42 @@
       "was": [
         "cf.menu.fn.invalidate"
       ]
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x4011afdc",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_view_push_noop",
+        "rust": "dkfw::view::push_noop"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.view.fn.push_noop",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 0
+        }
+      },
+      "sig": "i32 (void *view, const void *event)",
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
     },
     {
       "at": {
@@ -23732,6 +24479,37 @@
     },
     {
       "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x400649c4"
+          }
+        ]
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "Native function wrapper; the adapter calls the generated displaced-instruction tail.",
+      "file": "devices/fw/view.toml",
+      "kind": "hook",
+      "mark": "D",
+      "mode": "before",
+      "name": "cf.view.hook.tool_main_key",
+      "regs": {
+        "clobbers": [
+          "ccr"
+        ],
+        "in": []
+      },
+      "site": "cf.view.site.tool_main_key",
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
         "dn2-1.11": [
           {
             "addr": "0x4002f17e"
@@ -23785,6 +24563,150 @@
     },
     {
       "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40019b0e",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_view_choice_config_lit",
+        "rust": "dkfw::view::CHOICE_CONFIG_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.view.site.choice_config_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x4001c55e",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_view_font_label_lit",
+        "rust": "dkfw::view::FONT_LABEL_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.view.site.font_label_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x4001e8e2",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_view_font_value_lit",
+        "rust": "dkfw::view::FONT_VALUE_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.view.site.font_value_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40021aca",
+            "len": 4
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_view_name_cb_vtable_lit",
+        "rust": "dkfw::view::NAME_CB_VTABLE_LIT"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.view.site.name_cb_vtable_lit",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 4,
+          "offset": 2
+        }
+      },
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
+      ],
+      "was": []
+    },
+    {
+      "at": {
         "dn2-1.11": [
           {
             "addr": "0x401d9890",
@@ -23829,6 +24751,42 @@
       "subsystem": "view",
       "users": [
         "core/ui"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x400649c4",
+            "len": 8
+          }
+        ]
+      },
+      "bind": "static",
+      "bindings": {
+        "c": "dk_fw_view_tool_main_key",
+        "rust": "dkfw::view::TOOL_MAIN_KEY"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/view.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "cf.view.site.tool_main_key",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 8,
+          "offset": 0
+        }
+      },
+      "subsystem": "view",
+      "users": [
+        "core/tool-view"
       ],
       "was": []
     },
@@ -24807,6 +25765,42 @@
       "subsystem": "window",
       "users": [
         "core/ui"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x40117c70",
+            "len": 2
+          }
+        ]
+      },
+      "bindings": {
+        "c": "dk_fw_window_tool_name_ctor",
+        "rust": "dkfw::window::tool_name_ctor"
+      },
+      "cpu": "cf",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.",
+      "file": "devices/fw/window.toml",
+      "kind": "fn",
+      "mark": "D",
+      "name": "cf.window.fn.tool_name_ctor",
+      "rule": {
+        "dt2": {
+          "kind": "cf_words",
+          "len": 2,
+          "offset": 0
+        }
+      },
+      "sig": "void (void *view, u32 *title, u32 *initial, u32 a, u32 limit, u32 b, const u32 *callback)",
+      "subsystem": "window",
+      "users": [
+        "core/tool-view"
       ],
       "was": []
     },
@@ -27015,6 +28009,38 @@
       "subsystem": "link",
       "users": [
         "core/sample-pool"
+      ],
+      "was": []
+    },
+    {
+      "at": {
+        "dt2-1.17": [
+          {
+            "addr": "0x28390140",
+            "len": 4,
+            "pm": true
+          }
+        ]
+      },
+      "cpu": "sharc",
+      "devices": [
+        "dt2"
+      ],
+      "doc": "DT2 OS1.17 boot wire size for the Core reply extension. Bound to the stock DSP function hash.",
+      "file": "devices/fw/dsp/link.toml",
+      "kind": "site",
+      "mark": "D",
+      "name": "dsp.link.site.live_boot_wire_size",
+      "rule": {
+        "dt2": {
+          "kind": "sharc_func",
+          "len": 4,
+          "offset": 167
+        }
+      },
+      "subsystem": "link",
+      "users": [
+        "core/dsp-link"
       ],
       "was": []
     },
@@ -31063,7 +32089,7 @@
       "name": "filter"
     },
     {
-      "count": 6,
+      "count": 13,
       "cpu": "cf",
       "file": "devices/fw/input.toml",
       "meaning": "key and encoder decoding",
@@ -31077,7 +32103,7 @@
       "name": "lfo"
     },
     {
-      "count": 15,
+      "count": 21,
       "cpu": "cf",
       "file": "devices/fw/link.toml",
       "meaning": "the ColdFire side of the DSP link: block interrupt, frame call, records",
@@ -31154,7 +32180,7 @@
       "name": "rtos"
     },
     {
-      "count": 8,
+      "count": 10,
       "cpu": "cf",
       "file": "devices/fw/samples.toml",
       "meaning": "the stock sample pool: loader, worker queue, slot tables and records",
@@ -31189,7 +32215,7 @@
       "name": "test"
     },
     {
-      "count": 6,
+      "count": 8,
       "cpu": "cf",
       "file": "devices/fw/text.toml",
       "meaning": "fonts and text drawing",
@@ -31203,14 +32229,14 @@
       "name": "usb"
     },
     {
-      "count": 18,
+      "count": 28,
       "cpu": "cf",
       "file": "devices/fw/view.toml",
       "meaning": "Brain, ViewController, View, redraw, the UI loop",
       "name": "view"
     },
     {
-      "count": 21,
+      "count": 22,
       "cpu": "cf",
       "file": "devices/fw/window.toml",
       "meaning": "popups and dialogs",
@@ -31245,7 +32271,7 @@
       "name": "fx"
     },
     {
-      "count": 7,
+      "count": 8,
       "cpu": "sharc",
       "file": "devices/fw/dsp/link.toml",
       "meaning": "the DSP side of the link",

@@ -54,12 +54,58 @@ pub mod filter {
 pub mod input {
     // cf.input.fn.enc_decoder: no sig yet
 
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.input.fn.encoder_active"]
+        pub fn encoder_active(event: *const core::ffi::c_void, encoder: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.input.fn.encoder_choice"]
+        pub fn encoder_choice(
+            scaler: *mut core::ffi::c_void,
+            event: *const core::ffi::c_void,
+            config: *const core::ffi::c_void,
+        ) -> i32;
+    }
+
     // cf.input.fn.key_decoder: no sig yet
 
     unsafe extern "C" {
         /// Key state by logical key index: 1 while the key is held, else 0. The stock parameter page tests 0x10, 0x11 and 0x16 (turn modes that change what a parameter write does). DT2 0x4011e150, DN2 0x4011fac4.
         #[link_name = "cf.input.fn.key_down"]
         pub fn key_down(key: u32) -> u32;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS 1.17 LED overlay, called from the UI task. Takes the one-based LED id, duration in panel ticks and color. On expiry, the driver sends its current base value.
+        #[link_name = "cf.input.fn.led_pulse"]
+        pub fn led_pulse(logical: u32, ticks: u32, color: u32);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.input.fn.scaler_ctor"]
+        pub fn scaler_ctor(scaler: *mut core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
+        /// Address operand of the stock base color array, one byte per zero-based LED channel. Read only.
+        #[link_name = "cf.input.site.led_base_lit"]
+        pub static LED_BASE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address operand of the pulse color array, one byte per zero-based LED channel. Read only.
+        #[link_name = "cf.input.site.led_pulse_color_lit"]
+        pub static LED_PULSE_COLOR_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address operand of the LED expiry counters, one u32 per zero-based channel. Read only.
+        #[link_name = "cf.input.site.led_pulse_ticks_lit"]
+        pub static LED_PULSE_TICKS_LIT: u8;
     }
 }
 
@@ -122,6 +168,36 @@ pub mod link {
         /// The 4-byte address literal of `addq.l #1,<counter>` in the block interrupt handler's tail: the firmware's DSP block counter, 1500 per second from boot. core/runtime reads it. On the Syntakt the same tail is the MAIN audio tick `vector_191_handler` (st-1.42 0x400a38ce, finding 173): `addq.l #1,0x43bdd834` at 0x400a54d8, the word's only writer, one frame (32 samples at 48 kHz) per count.
         #[link_name = "cf.link.site.block_isr.counter_lit"]
         pub static BLOCK_ISR_COUNTER_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 reply copy; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.link.site.live_reply_copy_lit"]
+        pub static LIVE_REPLY_COPY_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17 frame driver entry; wraps only the normal 0x802/0xabc exchange and preserves its 0xabc reply prefix.
+        #[link_name = "cf.link.site.live_reply_driver"]
+        pub static LIVE_REPLY_DRIVER: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17 source address operand of the stock staged-reply copy, before DMA rearm.
+        #[link_name = "cf.link.site.live_reply_stage_lit"]
+        pub static LIVE_REPLY_STAGE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17 DSPI2 status register operand followed by the stock bit-28 transfer-complete test.
+        #[link_name = "cf.link.site.live_reply_status_lit"]
+        pub static LIVE_REPLY_STATUS_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// Address literal of OS1.17 reply wire size; the adapter reads the authenticated address operand. Layout remains OS1.17-specific.
+        #[link_name = "cf.link.site.live_reply_wire_size_lit"]
+        pub static LIVE_REPLY_WIRE_SIZE_LIT: u8;
     }
 
     /// Entry of the DSP block interrupt handler (vector 191); the hook point for per-block counting and reading the DSP's cycle count.
@@ -978,6 +1054,12 @@ pub mod samples {
     }
 
     unsafe extern "C" {
+        /// Whole stock sample-pool clear. The adapter closes admissions and drains native work and SDK DSP readers before resuming this original function.
+        #[link_name = "cf.samples.site.pool_clear"]
+        pub static POOL_CLEAR: u8;
+    }
+
+    unsafe extern "C" {
         /// The 4-byte address literal of the record vector (the pointer pair: begin and end); record stride 0x34: +0x10 pool block offset, +0x14 rounded extent, +0x30 count of sharing slots (finding 109 section 1).
         #[link_name = "cf.samples.site.record.vector"]
         pub static RECORD_VECTOR: u8;
@@ -1346,6 +1428,18 @@ pub mod text {
     }
 
     unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.text.fn.font_construct"]
+        pub fn font_construct(font: *mut core::ffi::c_void, face: *const core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.text.fn.font_destruct"]
+        pub fn font_destruct(font: *mut core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
         /// Pixel width of a COW `std::string` (pointer to the one-word object) in a FontData; `maxlen` -1 for all characters. DT2 0x4011467a, DN2 0x40115fee.
         #[link_name = "cf.text.fn.width"]
         pub fn width(fontdata: *mut u8, maxlen: i32, str: *const u32) -> i32;
@@ -1520,9 +1614,27 @@ pub mod view {
     }
 
     unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.fn.ctor"]
+        pub fn ctor(view: *mut core::ffi::c_void, name: *const u8);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.fn.dtor"]
+        pub fn dtor(view: *mut core::ffi::c_void);
+    }
+
+    unsafe extern "C" {
         /// `View::invalidate(View *)`, DT2 0x4011b126, DN2 0x4011ca9a (34 bytes): when +0x17 is clear sets +0x14 and tail-jumps through the manager (+0x2c) to set the redraw flag VC+0x20. The render draws only when that flag is set, from the topmost opaque view up.
         #[link_name = "cf.view.fn.invalidate"]
         pub fn invalidate(view: *mut u8);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.fn.push_noop"]
+        pub fn push_noop(view: *mut core::ffi::c_void, event: *const core::ffi::c_void) -> i32;
     }
 
     unsafe extern "C" {
@@ -1554,6 +1666,42 @@ pub mod view {
         /// `View::push(view, shared_ptr<View> *, exclusive)`: pushes a view on the view stack through the ViewController of `view` (the manager pointer at View+0x2c; returns 0 when it is null). The call copies the shared_ptr (use count +1), so the caller releases its own. The stock PRESET MANAGER code calls it with exclusive 0 on the view that handled the key.
         #[link_name = "cf.view.fn.view_push"]
         pub fn view_push(view: *mut u8, sp: *const crate::string::shared_ptr, exclusive: u8) -> u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.data.base_view_tables"]
+        pub static BASE_VIEW_TABLES: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.choice_config_lit"]
+        pub static CHOICE_CONFIG_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.font_label_lit"]
+        pub static FONT_LABEL_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.font_value_lit"]
+        pub static FONT_VALUE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.name_cb_vtable_lit"]
+        pub static NAME_CB_VTABLE_LIT: u8;
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.view.site.tool_main_key"]
+        pub static TOOL_MAIN_KEY: u8;
     }
 
     unsafe extern "C" {
@@ -1775,6 +1923,20 @@ pub mod window {
         /// As `cf.window.fn.toast` for a ready `std::string` (pointer to the one-word COW string): keeps up to 32 characters, sets the timeout, requests a redraw; does nothing when `UIStates+0x45` is not 0.
         #[link_name = "cf.window.fn.toast_str"]
         pub fn toast_str(ui_states: *mut u8, text: *const u32);
+    }
+
+    unsafe extern "C" {
+        /// DT2 OS1.17; authenticated Sketch workflow port, native ABI retained.
+        #[link_name = "cf.window.fn.tool_name_ctor"]
+        pub fn tool_name_ctor(
+            view: *mut core::ffi::c_void,
+            title: *mut u32,
+            initial: *mut u32,
+            a: u32,
+            limit: u32,
+            b: u32,
+            callback: *const u32,
+        );
     }
 
     unsafe extern "C" {
