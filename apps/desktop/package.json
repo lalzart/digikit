@@ -1,0 +1,48 @@
+{
+  "name": "@digi/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "tauri dev --release",
+    "build": "tauri build --config src-tauri/tauri.bundle.conf.json",
+    "build:ui": "vite build ui",
+    "check:ui": "tsc -p ui",
+    "typecheck": "tsc -p ui/tests/tsconfig.json"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.0",
+    "happy-dom": "21.0.4",
+    "typescript": "5.9.3",
+    "vite": "8.3.1",
+    "vite-plugin-solid": "2.11.14",
+    "vitest": "5.1.0",
+    "@types/node": "22.15.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@tauri-apps/api": "2.12.1",
+    "fft.js": "4.0.4",
+    "pixi.js": "8.23.0",
+    "smol-toml": "1.9.0",
+    "solid-js": "1.9.15",
+    "@digi/dk-session": "workspace:*",
+    "@digi/devices": "workspace:*",
+    "@digi/module-ui": "workspace:*",
+    "@digi/workbench-core": "workspace:*"
+  },
+  "type": "module",
+  "nx": {
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "!{projectRoot}/project.json",
+          "^production",
+          "jsToolchain"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "../../../../tests/regression/tsconfig.json",
+  "compilerOptions": { "typeRoots": ["../../../../tests/regression/node_modules/@types"] },
+  "include": ["buffer-machines.manual.device.test.ts"]
+}

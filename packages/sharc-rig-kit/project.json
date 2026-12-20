@@ -1,0 +1,29 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "@digi/sharc-rig-kit",
+  "implicitDependencies": ["sharc-rig"],
+  "targets": {
+    "test-host": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["hostTests", "{workspaceRoot}/vitest.host/sharc-rig-kit.json", "!{projectRoot}/conformance/**/*"],
+      "outputs": [],
+      "options": {
+        "forwardAllArgs": false,
+        "command": "pnpm exec vitest run --config vitest.host.config.ts --project sharc-rig-kit",
+        "cwd": "."
+      }
+    },
+    "test-host-integration": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "description": "Level integration: the host tests that read the extracted stock image (out/sections).",
+      "inputs": ["hostTests", "{workspaceRoot}/vitest.host/sharc-rig-kit-integration.json"],
+      "options": {
+        "forwardAllArgs": false,
+        "command": "pnpm exec vitest run --config vitest.host.config.ts --project sharc-rig-kit-integration",
+        "cwd": "."
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
-# Digitone II. How this panel was mapped: docs/HANDOVER-2026-09-13.md.
+# Digitone II. How this panel was mapped: docs/handovers/HANDOVER-2026-09-13.md.
 #
 # This file deliberately contains NO control names and NO guest addresses.
 # Names come from the firmware's own factory-test tables, resolved at run time
-# through emu/symbols.py and read by emu/panelin.py's control_names(), so they
+# through tools/coldfire/symbols.py and read by unicorn-reference-final:emu/panelin.py's control_names(), so they
 # cannot drift out of sync with the image and a firmware version nobody has
 # seen still names itself. Addresses are derived by signature for the same
 # reason -- freezing either here would mean a new file per firmware release.
@@ -13,21 +13,408 @@
 [device]
 name = "Digitone II"
 short = "dn2"
+# The device byte of the firmware SysEx framing (docs/findings/01).
+syx_id = 0x15
+# Glob of the user manual's extracted pages under out/refs/ (tools/coldfire/atlas.py); optional.
+manual = "Digitone-2-User-Manual*"
 
 # Identity is the hash. The filename is a hint for error messages only:
-# people rename firmware files, and emu/config.py resolving one BY NAME is
+# people rename firmware files, and tools/firmware/config.py resolving one BY NAME is
 # exactly how a tie between two firmwares silently picks the wrong product.
 [[firmware]]
 version = "1.10E"
 sha256 = "9881ee5ca4624be2b833e5eb94e294f2f8425371e6729781baccd1c256cac504"
 filename = "Digitone_II_OS1.10E.syx"
+# Section 5 (meta) of the container. A modified build keeps it, so it names this release.
+build_stamp = "250910 15:18:16"
+
+[[firmware]]
+version = "1.11"
+sha256 = "2af43e65e3d8390b41c9f66222620f8cce027d73ed87db00c80b440f628472e0"
+filename = "Digitone_II_OS1.11.syx"
+# Section 5 (meta) of the container. A modified build keeps it, so it names this release.
+build_stamp = "260908 14:25:18"
+# RAM that dn2_firmware_explore's mods use at fixed addresses inside cf.expansion (finding 73: `dnfw mods overlap`),
+# rounded out to 4 KiB. patchkit places nothing there, so those mods and digikit's runtime do not meet in RAM. The
+# shared machine and parameter sites of finding 73 still keep the two out of one image; this is only the RAM part.
+cf_expansion_excludes = [[0x46740000, 0x46742000], [0x46750000, 0x46751000], [0x46780000, 0x46781000], [0x467A0000, 0x467A1000], [0x467A8000, 0x467A9000], [0x467B0000, 0x467B1000], [0x467B8000, 0x467B9000], [0x467C0000, 0x467C5000], [0x467C8000, 0x467C9000], [0x467D0000, 0x467D1000], [0x467D8000, 0x467D9000], [0x467E0000, 0x467E1000], [0x467F0000, 0x467FB000], [0x46800000, 0x46803000], [0x46900000, 0x46905000], [0x46A00000, 0x46A61000], [0x46F00000, 0x46F01000]]
+# This identifies the existing explicit Oracle MAIN diagnostic contract. It
+# does not describe hardware topology; that needs separate evidence.
+main_sha256 = "57b06a7960b7c3dc9803bde6b31896b89a2fbdcc404a932ff503f3856d4d7a61"
+boot_contract = "main-os-oracle-v1"
+symbol_profile = "elektron-rtos-v1"
+readiness_contract = "main-panel-v1"
+# The softfloat ABI shortcuts (packages/emulator/boot softfloat) are verified on this MAIN OS.
+softfloat_abi = true
+# The SHARC+ DSP the coupled audio runs (see devices/digitakt-ii.toml).
+# Has a port lockfile (secondary port: ports/): tools/patchkit/port_resolve.py resolves every firmware with `port = true`.
+port = true
+dsp = { image = "dn2-1.11", idle_start = 0xb88a49, idle_end = 0xb88abb, idle_head = 0xb88aab }
+
+[[firmware]]
+version = "1.12"
+sha256 = "7e5b8a733d4ab1fdf7e5d22757f7d8eddaa3cbf71d0858874a791844c02ceb35"
+filename = "Digitone_II_OS1.12.syx"
+# Section 5 (meta) of the container. A modified build keeps it, so it names this release.
+build_stamp = "260930 10:59:50"
+main_sha256 = "a098f620019b2ad38fd7e0397df39501fb1cf6bc26d0283915f34c49446fdf1a"
+boot_contract = "main-os-oracle-v1"
+symbol_profile = "elektron-rtos-v1"
+readiness_contract = "main-panel-v1"
+# The softfloat ABI shortcuts (packages/emulator/boot softfloat) are verified on this MAIN OS.
+softfloat_abi = true
+# Section 7 is byte-identical to 1.11, so the idle loop addresses carry over.
+# Has a port lockfile (ports/): tools/patchkit/port_resolve.py resolves every firmware with `port = true`.
+port = true
+# Audited LP0 bulk-transport capability (finding 92), not stock sampling support.
+dsp = { image = "dn2-1.12", idle_start = 0xb88a49, idle_end = 0xb88abb, idle_head = 0xb88aab, sample_link = "lp0" }
+
+
+# What this device can do. Every device file has this table; a table that is present must agree with it
+# (`devdata.rs` `validate`, docs/design/device-data.md "Device levels"). dsp: "sharc" | "none"; seal: the container seal
+# ("hmac", key in `SEALS` of packages/patchkit/src/syx.rs); sample_pool: how run-time samples get memory ("stock" borrows the
+# stock sample slots, "ddr" reserves a DDR range, "none"); card: "path-fs" (a folder filesystem on the card: the samples are the
+# firmware's +Drive files), "slots" (card slots only: the samples are files of the digikit store), "none", "unknown".
+# `patchkit gen` reads `card` (samples_in_store of the device profile).
+[capabilities]
+dsp = "sharc"
+seal = "hmac"
+sample_pool = "ddr"
+card = "slots"
+
+# Where the runtime's own buffers (the module arena and the system package block) come from: "static" is the runtime's bss in cf.expansion, "heap" one block of the
+# firmware's heap claimed once at boot (docs/findings/162-memory-layout-options.md). The runtime reads the capability, never a device id; `patchkit gen` refuses another word.
+[memory]
+runtime_buffers = "static"
+
+# Container section roles (packages/patchkit/src/firmware.rs, syx.rs `store_for_section`). `readonly` sections are never
+# changed (bootstrap, updater, boot data). The transport id of the framing is `[device] syx_id`.
+[container]
+main = 3
+dsp = 7
+readonly = [2, 4, 8]
+
+# MIDI map the calibration runner and the tests use (packages/dk-session `midi-out.ts`, `@digi/devices` `midi`). Source: Digitone II manual (OS 1.12) Appendix C, pp. 112-114; track channels: section 8.4 (default channels 1-16).
+# `track_channels[n]` is the factory MIDI channel (1-16) of track n+1 (SETTINGS > MIDI CONFIG > CHANNELS); a user can change it, so a runner reads or sets it.
+# The device also needs INPUT FROM = USB (or MIDI+USB), RECEIVE NOTES on and RECEIVE CC/NRPN on (SETTINGS > MIDI CONFIG > PORT CONFIG); the menu is the only place to read them.
+# A parameter has `cc` (7-bit, value 0-127) and `nrpn = [msb, lsb]` (14-bit).
+# DN2: the manual's AMP table gives CC 86 to both decay and sustain (a manual error); release is CC 88 (attack 84, hold 85, decay 86, ... mode 91). Parameters are the track channel's CC/NRPN of the active machine.
+[midi]
+track_channels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+
+[midi.params]
+track_mute = { cc = 94, nrpn = [1, 108] }
+track_level = { cc = 95, nrpn = [1, 110] }
+filter_attack = { cc = 20, nrpn = [1, 16] }
+filter_decay = { cc = 21, nrpn = [1, 17] }
+filter_sustain = { cc = 22, nrpn = [1, 18] }
+filter_release = { cc = 23, nrpn = [1, 19] }
+filter_freq = { cc = 16, nrpn = [1, 20] }
+filter_reso = { cc = 17, nrpn = [1, 21] }
+filter_env_depth = { cc = 24, nrpn = [1, 26] }
+filter_base = { cc = 27, nrpn = [1, 24] }
+filter_width = { cc = 28, nrpn = [1, 25] }
+amp_release = { cc = 88, nrpn = [1, 34] }
+send_delay = { cc = 30, nrpn = [1, 36] }
+send_reverb = { cc = 31, nrpn = [1, 37] }
+send_chorus = { cc = 29, nrpn = [1, 35] }
+
+# The device's test cell: the firmware the acceptance tests run, the ready-snapshot directory and whether a sample card is
+# part of its inputs (tools/nx/device-inputs.mjs, packages/test-support/src/inputs.ts, tests/regression/runtime/devices.ts).
+# ready_dir (private, firmware-derived, never committed; the one source of the ready directory, formerly tools/emulator/ready_inputs.json): rebuilt
+# from the .syx alone with `mise run emu:ready -- dn2` (tools/emulator/ready.py): a ColdFire cold boot plus a DSP cold-start state attached at idle
+# (SLC-configured TX2932 card, docs/findings/14). Files: digi-audio-dn2-image.bin, digi-audio-m5.snap, digi-audio-m5.snap.dsp. Earlier directories
+# (out/snapshots/dn2-audio-ready-2026-10-06 and -10-03) hold a DSP state with a corrupted DC-blocker coefficient (the pre-ed02999 SIMD Type 17 bug).
+[acceptance]
+firmware = "1.12"
+ready_dir = "out/snapshots/dn2-audio-ready-cold-2026-10-20"
+sample_card = false
+
+# Board facts that only the emulator uses (docs/design/device-data.md). free_running_dtcn: the DMA timer counter channels (DTCN0..3) that run at
+# the bus clock in the emulator. Channel 0 here: the pinned PCM holds with it (finding 07).
+[emulator]
+free_running_dtcn = [0]
+
+# Address windows that only the firmware and core/* drive: the packer refuses a content module that holds a 32-bit address in one of them
+# (docs/design/module-sdk.md "Modules never touch hardware"; packages/patchkit/src/protect.rs). Each window is [lo, hi), hi exclusive.
+# Evidence: docs/findings/141-syntakt-analog-and-nor-paths.md, "DT2 1.17 and DN2 1.12" **[D]**: the SPI NOR flash controller (DSPI at 0xFC05C000),
+# the GPIO block 0xEC094000-0xEC0940FF (the NOR chip select helper and the other pins the firmware drives), DSPI2 0xEC038000 (SHARC program load
+# and frame link), DSPI1 0xFC03C000 (driven by four firmware functions, role open) and the FlexBus device bytes 0x8C000000-0x8C00000F (the
+# extent beyond them is open: the chip select is not set in MAIN).
+[protect]
+windows = [
+  [0xFC05C000, 0xFC05D000],
+  [0xFC03C000, 0xFC03D000],
+  [0xEC038000, 0xEC039000],
+  [0xEC094000, 0xEC094100],
+  [0x8C000000, 0x8C000010],
+]
+
+# Board and CPU facts the digikit runtime and the core modules use (docs/design/device-data.md). `patchkit gen` writes them into the
+# constants and includes of the modules (`[[gen]]` in a module.toml). The runtime is one image for all devices: it reads these facts at
+# run time from the device object `dkrt_dev` (DkrtDevice in runtime/core/abi.toml). Register offsets inside a peripheral
+# are CPU facts (MCF5441x) and stay in the code, named as such.
+[board]
+# The console UART (UART8): the firmware drains it before its own soft reset (finding 36 section 3). The status register is at +4.
+console_uart_base = 0xEC070000
+# DDR: the cached window the firmware's objects live in, and the uncached alias of its first word (cleared before a reset so that a
+# stale magic does not start the next boot in console mode).
+ddr_cached_base = 0x40000000
+ddr_bytes = 0x08000000
+ddr_uncached_alias = 0x48000000
+# The eSDHC controller of the card (ESDHC0); the runtime reads its present-state register (+0x24) to see a transfer in flight.
+esdhc_base = 0xFC0CC000
+# The DSP core clock and the DSP blocks per second (one block is 32 samples at 48 kHz). The clock of the real device is not known
+# **[O]** (finding 41): 1 GHz is the emulator's model, and the DSP load percentages scale with it.
+dsp_clock_hz = 1000000000
+dsp_blocks_per_second = 1500
+
+# The digikit runtime's view of this device. `id` is what the runtime, the registry (core/rows), the DSP table (core/dyndsp) and a
+# .dkm file call the device; `name` is what the INFO reply of the upload protocol says (at most 3 characters).
+[digikit]
+id = 2
+name = "dn2"
+# The tracks of the device: what a module that draws or counts tracks reads through `dk_device_track_count()` (a Syntakt file gives its own number later; absent: 0).
+tracks = 16
+# Run-time modules (ids) that the workbench installs and enables together with the firmware, on a device after its flash and in the emulator
+# after it loads the patched image. Each is ticked by default in the Firmware pane and next to the emulator's firmware file; the user can untick it.
+# The list is data: add an id here (for example digikit/debug) and the workbench offers it. Desktop workbench only; the site does not install modules.
+default_modules = ["digikit/debug", "digikit/remote"]
+# The panel key held at power-on for safe mode: RECORD (a code of [[panel.group]] "transport", tools/patchkit/pk_harness.py BUTTONS).
+safe_key = 19
+# The longest sample path the runtime accepts for a `select` or a SysEx sample transfer, in bytes, relative to the samples root: the device's own
+# path limit (DT2: the +Drive filesystem, DN2: the store path limit 159 less the 8 bytes of the `samples/` prefix).
+sample_path_max = 151
+# core/dsp-link: the reserved DSP area in L2 (window 0; a chunk's offset field is 17 bits, so at most 524288 bytes), and the geometry of
+# the frame tail the link sends through.
+dsp_area_bytes = 327680
+dsp_tail_off = 0xa80
+dsp_tail_words = 15
+# RAM that neither the firmware nor the boot code touches (findings 01 "Expansion region": the first 4 KiB above cf.expansion), where the
+# runtime keeps its crash record and a probe word. Whether a soft reset leaves RAM alone on the real device is open **[O]**; the emulator
+# models that it does for this range (docs/findings/46-digikit-debug.md).
+keep_base = 0x47fe0000
+keep_bytes = 0x1000
+# RAM ranges [lo, hi) the PEEK command of the upload protocol may read (docs/design/digikit-upload.md): the firmware's data, then the
+# runtime's own region with the keep range. No peripheral registers; at most 4 ranges.
+peek = [[0x40000000, 0x466c0000], [0x46712000, 0x47fe1000]]
+# The profiling clock: DTIM0 DTCN0, bus clock, started before the main OS, read only, never written.
+span_clock = 0xfc07000c
+span_clock_hz = 132000000
+
+# The runtime's per-type limits (docs/design/module-sdk.md 11.5 D8); generated into the runtime constants by `patchkit gen`.
+[limits]
+modules = 8
+machine_rows = 8
+arena_bytes = 524288
+stage_bytes = 131072
+fx_slots = 3   # effects in the chain; core/dynfx reserves this many free effect rows for run-time effects (at most DK_FX_MAX = 4)
+send_slots = 1 # effects that run on a send bus (core/fx send route, the send page of the FX key: one knob each; at most the entries of [fx] send_indices)
+send_rows = 2  # parameter rows core/rows reserves for the send page's cells (the two devices share the count, so the parameter table has one layout); at least send_slots
+param_rows = 16
+page_rows = 8
+lfo_waves = 8  # wave numbers core/lfo-table adds to the LFO WAVE parameter (7 .. 14); the lfo.shapes setting holds this many
+
+# The reservation of the parameter table (runtime/platform/rows): the image makes room, the loaded services fill their blocks. The platform knows
+# the blocks by number only: `owner` is the number a service finds its block by, the rows are `per` times the `[limits]` key `limit`, `template` the
+# stock parameter code whose row a free row copies. `recipe`: how each of the 15 words of a row is made (0 .. 0x3c: that word of the template's row,
+# 0x100 min, 0x101 max, 0x102 default, 0x103 name pointer, 0x104 short pointer, then 0x108 the slot itself; the words 0x18 and 0x1c are the template's). `caps`: the `[limits]` keys whose values are the capacity
+# words the admission reads (the order of the `cap_<kind>` entries of the module; the kind names are the admission's, sdk/sdk.toml `[capacity.kinds]`).
+[rows]
+recipe = [0x00, 0x108, 0x100, 0x101, 0x102, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x103, 0x2c, 0x104, 0x34, 0x38]
+caps = ["machine_rows", "param_rows", "page_rows", "send_slots"]
+[[rows.block]]
+owner = 1
+limit = "param_rows"
+template = 0xd5
+[[rows.block]]
+owner = 2
+limit = "fx_slots"
+per = 8
+template = 0x75
+[[rows.block]]
+owner = 3
+limit = "send_rows"
+template = 0x75
+
+# The effect pages of run-time effects (services/fx, docs/design/digikit-registry.md "Effect pages", docs/findings/61-fx-pages.md "The Digitone II"): the
+# same facts as in the Digitakt II file, read from the 1.12 image. The kit's Fx array has 101 halfwords here (the Fx parameters use the indices 1 to 69; the
+# indices 70 to 100 belong to no Fx parameter, are not sent to the DSP and not saved by the stock saver), so the effect values and the mark live above 69.
+[fx]
+kit_ptr = 0x800052a0
+array_off = 0x48e4
+# The stock pages are 0 .. 36 (the accessor's bound is 0x24); the effect pages are 37, 38 and 39.
+page_first = 37
+value_indices = [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93]
+# The same stock parameter codes as on the Digitakt II: Delay "Feedback HPF", "Stereo Width" and "Mix Volume".
+template_percent = 0x75
+template_bipolar = 0x73
+template_mix = 0x79
+# The storage record of the Fx array is the Digitakt II's (a u32 at +0, 46 halfwords from +4, spare from +0x60, a u32 at +0x98).
+store_off = 0x60
+store_halfwords = 28
+mark_index = 100
+# The u32 after the array's 101 halfwords.
+tail_off = 0xca
+# The send page (FX routing step 6, finding 67): the track FX key's page 16 (the stock page: cells 0x12d, 0x130, 0x12e, 0x12f, 0x44, 0x45, 0x43, 0x131 and the level slot 0xa) gets a second page with
+# a knob for each effect on a send bus, as on the Digitakt II (its comment says what each fact is). The 16 Sound objects lie inline in the kit object, track t at kit + 0x34 + 0x48b * t (an
+# odd stride: the objects are not aligned, the runtime reads and writes them a byte at a time; the Fx array follows: 0x34 + 16 * 0x48b = array_off). The Sound array (parameter halfwords,
+# 101 of them, from +0x14) has the free index 100 (no row, not saved, not sent to the DSP: the setter accepts idx < 0x65).
+track_page = 16
+sound_off = 0x34
+sound_stride = 0x48b
+# The number of s16 parameter words in a Sound object's array (the stock getter's bound; finding 02): the debug log's parameter watch reads them.
+sound_words = 101
+# The firmware's second per-code table: one value-class object of 0x44 bytes for each parameter code (the display and lock flags a knob row copies from its template; the accessor of the
+# port anchor cf.param.fn.value_class reads it). The tests read the class of a row from it.
+value_classes = 0x4243425c
+# The firmware's kit library: sector ranges (hi exclusive) that the kit and project saves of the firmware write; the FX write-safety policies allow them.
+kit_areas = [[0x2000, 0x2100]]
+# The array the LFO tick adds its output to, track 1 word 0 (finding 149, "Where the output lands": the smoother's return value plus 0x22; word i at +2 i, track t at +2 * sound_words * t),
+# and the phase accumulator (u32) of LFO 1 of voice slot 0 in the tick's state. The device tests of the LFO read them.
+# The LFO state belongs to a voice slot, not a track: slot s is at lfo_phase + lfo_phase_stride * s. This device rotates voices (each note takes the next of lfo_slots slots).
+# The live row holds the bare base for part of every handler run; the DSP transmit frame holds the final values until the next run: lfo_frame is Sound index 25 of voice
+# slot 0 there (frame 0x80005e60 + 0xda), slot s at lfo_frame + lfo_frame_stride * s, and lfo_frame_words indices (25 on) are copied after the tick.
+lfo_live = 0x80006906
+lfo_phase = 0x44640c18
+lfo_phase_stride = 0x78
+lfo_slots = 16
+lfo_frame = 0x80005f3a
+lfo_frame_stride = 0x92
+lfo_frame_words = 41
+send_template = 0x44
+send_indices = [100]
+
+# The Brain pointer global (the global that the Brain getter tests; the port anchor cf.view.value.brain, checked against ports by tests/regression/host/device-facts.test.ts). This device has no
+# window that ends its boot, so it has no [ui.boot_window] table and the view stack offsets of the Digitakt II file are not needed here.
+[ui]
+brain_ptr = 0x44648900
+# The view stack: the view manager is the object at Brain + 0x40, its list sentinel at +0x14, a std::list node has next at +0 and prev at +4 and its View pointer at +8. The offsets are those of the
+# Digitakt II: the key runner (DT2 0x40030bd0, DN2 0x4002c5c8) and the key walker (DT2 0x4011c79c, DN2 0x4011e110) have the same hashes on both devices and take Brain + 0x40 and the list at +0x14
+# (docs/findings: key event dispatch). The top view is the node before the sentinel (the prev pointer), the bottom view the node after it. No boot window facts here: this table is enough to read the stack.
+view_manager_off = 0x40
+list_off = 0x14
+list_next_off = 0
+list_prev_off = 4
+node_view_off = 8
+
+# What patchkit needs of this device: the container and section limits of a port (written into ports/*.toml by
+# tools/patchkit/port_resolve.py; docs/findings/01 "NOR flash map") and the DSP L2 range the free-region search runs in.
+[patch]
+# The container (the OS image) is staged in RAM by the OS-upgrade receiver: 0x200000 bytes, copied in 101-byte messages with no size check
+# (finding 146 section 4, finding 75), so 20763 messages of 101 bytes = 2,097,063 bytes fit the 2 MiB stage; the writer reads whole NOR pages.
+# 0x1FFE00 is that bound rounded down to a 0x200 page. Above it the receiver overruns RAM; the NOR end 0x80000 + 0x1FFE00 stays below the records at 0x300000/0x380000.
+container_max = 0x1FFE00
+dsp_stored_max = 0x100000
+dsp_depacked_max = 0xfffff
+main_staged_max = 0x3ffc00
+# The OS UPGRADE receiver (finding 75): the stream id byte of the header message; a header with another id is refused.
+stream_id = 0x10
+# This OS has no build floor (the validator checks the content checksum and the HMAC only), so there is no build_floor.
+# Where the MAIN OS image is loaded (the built-in anchor `cf.main`).
+main_dest = 0x40000400
+# Where the bootstrap stages the packed MAIN OS (section 3) before it unpacks it in place to main_dest (finding 01; the stage constant is in five places of section 2, 1.16 and 1.17 / 1.11 and 1.12).
+# patchkit refuses an image whose in-place unpack margin at this stage is below main_margin_min (finding 152). Default of main_margin_min: 8192.
+# Where the bootstrap (section 2) is loaded: tools that run its own depacker (tools/firmware/aplib_check.py) need it.
+boot_load = 0x80000400
+main_stage = 0x40400000
+dsp_l2_lo = 0x20000000
+dsp_l2_hi = 0x20100000
+
+# The stock start-up sets this range as an L2 cache range (finding 100); same code as the Digitakt II.
+dsp_l2_excludes = [[0x200FA000, 0x200FE000]]
+
+# Named module sets, as roots (the modules they require are added). `patchkit apply` without --modules applies `device`
+# (`--set NAME` picks another); `firmware.load {runtime: true}` patches the stock image with `emulator` (`patch_set` picks
+# another). Both are the flash-image roots of the rt021 images for now. The `emulator` set has the sample pool (core/sample-pool) for
+# emulator testing; the `device` set (what is flashed) does not, until the SPI wire-size decision and a hardware read-back of the reserved DDR range.
+# A module such as digikit/remote is on exactly when its check mark in DIGIKIT > MODULES is set.
+[patch_sets]
+emulator = ["core/rows", "core/dyndsp", "core/dynfx", "core/ui", "core/health", "core/input", "core/lfo-table", "core/sample-pool"]
+# Real-device image. core/usb-bulk is inert until the usb-fast module is selected; usb-fast requires it. core/usb-bulk-audio is in too: the bulk OUT interface in USB AUDIO/MIDI, so usb-fast works without changing USB CONFIG.
+device = ["core/rows", "core/dyndsp", "core/dynfx", "core/ui", "core/health", "core/input", "core/lfo-table", "core/usb-bulk", "core/usb-bulk-audio", "core/sdhc-large"]
+# `device` plus the optional black intro (core/introblank): the Workbench Firmware page picks it with its "Custom boot screen" toggle.
+device-introblank = ["core/rows", "core/dyndsp", "core/dynfx", "core/ui", "core/health", "core/input", "core/lfo-table", "core/usb-bulk", "core/usb-bulk-audio", "core/introblank", "core/sdhc-large"]
+# `emulator` plus the sample pool (core/sample-pool), core/dsp-link (the pool's DSP tail needs it) and the dsp-voice stereo hooks, for the per-track sample tests (API 1.5).
+sample-tracks = ["core/rows", "core/dyndsp", "core/dynfx", "core/ui", "core/health", "core/input", "core/lfo-table", "core/sample-pool", "core/dsp-link", "core/dsp-voice"]
+
+# The input backend core/input uses to press keys and turn encoders from software (docs/plans/remote-control.md). The profile chooses; `panel-uart`: the panel
+# MCU's UART packets are decoded by the firmware's own key and encoder decoders, which core/input calls (anchors by hash in the port files).
+[input]
+backend = "panel-uart"
+
+# Logical key names: name = the key's id in the firmware's key events (the id at +0xc of the event): the firmware's key index. It equals the panel code on this
+# device (the decoder tables are the identity, finding 58) and differs on the Syntakt (finding 153); it is not the wire code (channel, bit) that `dk_input_key` injects.
+# The names are the keys of the panel as the firmware labels them (tools/patchkit/pk_harness.py BUTTONS; the groups below arrange the same codes). `patchkit gen` writes the
+# C names (`dk_key`, sdk/include/dk/gen/keys.h) and, for each device, the logical name to id map of the profile and of `dkrt_dev`. A name a device lacks maps to 0.
+# Names come from `[keys] order` of sdk/sdk.toml. core/ui needs YES, NO, RIGHT and LEVEL_PUSH (the second YES key, id 49 here) by name.
+[input.keys]
+PAGE_TRIG = 1
+SRC = 2   # the panel prints SYN on this device; the logical key is the same (the firmware calls the page SourcePageView on both)
+FLTR = 3
+AMP = 4
+FX = 5
+MOD = 6
+PRESET = 7
+SETTINGS = 8
+TEMPO = 9
+YES = 10
+UP = 11
+NO = 12
+LEFT = 13
+DOWN = 14
+RIGHT = 15
+TRK = 16
+FUNC = 17
+KEYBOARD = 18
+RECORD = 19
+PLAY = 20
+STOP = 21
+PAGE = 22
+PTN = 23
+SONG = 24
+TRIG1 = 25
+TRIG2 = 26
+TRIG3 = 27
+TRIG4 = 28
+TRIG5 = 29
+TRIG6 = 30
+TRIG7 = 31
+TRIG8 = 32
+TRIG9 = 33
+TRIG10 = 34
+TRIG11 = 35
+TRIG12 = 36
+TRIG13 = 37
+TRIG14 = 38
+TRIG15 = 39
+TRIG16 = 40
+ENC1 = 41
+ENC2 = 42
+ENC3 = 43
+ENC4 = 44
+ENC5 = 45
+ENC6 = 46
+ENC7 = 47
+ENC8 = 48
+LEVEL_PUSH = 49
+
+# The bits of the flags word (+0x10) of a key event, by meaning: set on a press (clear on a release), set while FUNC is held, set on the repeat of a held key, set on a
+# release. Read from the compact menu view's key handler (finding 71: bit 0 moves, bit 4 acts) and the key walker (finding 155) **[D]**.
+[input.key_flags]
+press = 0
+func = 1
+repeat = 3
+release = 4
 
 [panel]
 # The wire carries (channel, bit); the firmware reports a control code.
 # Channels 0..5 are linear -- code = channel * 8 + bit + 1, codes 1..48 --
-# measured on this build with tools/panelsweep.py by reading the event
+# measured on this build with unicorn-reference-final:tools/panelsweep.py by reading the event
 # records the firmware emits.
 linear_channels = 6
+# The firmware's button decoder indexes its tables by channel with no bounds check: channels 0..6 are safe (finding 58). core/input refuses others.
+button_channels = 7
 encoders = 9
 
 # Channel 6 is not linear, and is not the same on the two products. Digitone
@@ -125,3 +512,134 @@ name = "level"
 kind = "encoder"
 codes = [9]
 layout = "single"
+
+# Where the Transfer page puts content (docs/plans/storage.md): `samples` is "stock-rpc" (the device's own MidiRpc file commands: the +Drive, which its sample browser lists)
+# or "digikit" (the `samples/` folder of the digikit store, the runtime's SysEx); `modules` is "digikit" (the store's `modules/` folder).
+[storage]
+samples = "digikit"
+modules = "digikit"
+
+# Where the card keeps things (finding 14 "MmcFs slots", finding 23 S6). Read by packages/emulator/device-profile and
+# used by the +Drive builder, reader and exporter (packages/emulator/plusdrive); sectors are 512 bytes. DN2 1.11 has the
+# same project pool and records as the DT2 and smaller sound and kit slots, and no path filesystem (finding 23 S3).
+[card]
+header_sector = 0x0
+total_sectors = 0x2e1a000   # the card the firmware whitelists (the pSLC 32 GB part, finding 14); the store runs to its end
+table_sector = 0x800       # three WRITE-PROTECT bitmaps (bit set = padlock), 400 bytes (finding 35)
+
+# Projects: FUN_4012d7c2, block = ((slot + 0xb) & 0xff) << 15, as on the DT2.
+[card.pools.projects]
+base_sector = 0x58000
+stride_sectors = 0x8000
+slots = 128
+slot_bytes = 0x1000000
+bitmap_offset = 0
+bitmap_bytes = 16
+
+# Sound presets, 1 KiB, 2048 slots: FUN_4012de66, block = (slot + 0x800) * 2.
+[card.pools.sounds]
+base_sector = 0x1000
+stride_sectors = 2
+slots = 2048
+slot_bytes = 0x400
+bitmap_offset = 16
+bitmap_bytes = 256
+
+# Kits, 32 KiB, 1024 slots: FUN_401308ac, block = 0x2000 + slot * 0x40.
+[card.pools.kits]
+base_sector = 0x2000
+stride_sectors = 0x40
+slots = 1024
+slot_bytes = 0x8000
+bitmap_offset = 272
+bitmap_bytes = 128
+
+[[card.regions]]
+role = "boot-project"
+sector = 0x40000
+sectors = 0x8000
+
+[[card.regions]]
+role = "boot-project"
+sector = 0x48000
+sectors = 0x8000
+
+[[card.regions]]
+role = "working-project"
+sector = 0x50000
+sectors = 0x8000
+
+# No [card.path_fs]: no folder filesystem was found in the DN2 1.11 MAIN OS.
+
+# Module and sample store (docs/design/digikit-store.md, version 3): sectors [first_sector, end_sector). DN2: from 0x800000 (above everything the Data API reaches, and nothing stock writes at 0x458000 or above: finding 59) to the card end, about 22 GiB.
+# The last selection_sectors sectors hold the runtime's selection record; before them the settings record (settings_sectors: two copies of
+# sdk/sdk.toml [settings] sectors, 8 KiB each); header copy B is the sector before the settings record; the store's files end before it.
+# The eMMC write guard (core/card-guard) is off on this device for now: the rows are the defaults (stock = [0, store.first), runtime = the store), checked by `patchkit gen`.
+# Turning it on needs core/card-guard in every patch set that holds core/runtime and a port of the module for this device.
+[card.guard]
+enabled = false
+
+[card.store]
+first_sector = 0x800000
+end_sector = 0x2e1a000
+selection_sectors = 2      # the last two sectors: the digikit selection record (docs/design/digikit-store.md)
+settings_sectors = 32      # the 32 sectors before them: the settings record, copy A then copy B of 16 sectors (docs/design/digikit-store.md, "The settings record")
+header_b_sector = 0x2e19fdd  # store header copy B: the sector before the settings record; the store's files end before it
+
+# How a module's machines map onto this device (packages/patchkit/src/typed.rs lowers the typed sections of a
+# module.toml with it; `patchkit gen` writes the constants a DSP routine needs). Finding 02 (own pages) and 06.
+# The knobs of a machine are the page columns c0..c7 of a `[[page]]` and sound-array slots 25..32; the level is c8.
+# A machine with a page of its own sets `own_dsp`: the FM engine then renders nothing for it.
+[modules.knobs]
+count = 8
+slot_base = 25
+to = "page"
+clone_of = 0                # every run-time machine is a clone of machine 0
+list_position = 4           # list position of a patched-in machine row: before MIDI; core/rows on the Digitone II lists a row only with a position
+knob_field = "c"
+slot_field = "s"
+level_field = "c8"
+level_default = 10          # the track level code
+own_dsp = true
+
+# Stock parameter rows a module parameter copies by glyph name (dk_glyph in sdk/sdk.toml); `encoder` is the default.
+[modules.templates]
+encoder = 0xd5   # 213 DEC
+fader = 0xd7     # 215 A Level
+pan = 0x47       # 71 PAN
+onoff = 0xdd     # 221 ATRG
+tune = 0xee      # 238 TUN1
+play = 0xd5      # DN2 has no PLAY row: falls back to the encoder (shows 0 .. 3)
+
+# The DSP's copy of the frame holds the word of sound-array slot s of voice v at halfword 0x6d + 0x49 v + (s - 25).
+[modules.frame]
+base = 0x6d
+stride = 0x49
+mirror_base = 25
+
+# The machine adapter's device facts (docs/design/module-sdk.md 5.2); generated into core/dsp-voice build/gen/adapter-{dev}.inc.
+# The knob position of parameter i is 0x6d + 0x49 v + slot: base and stride come from [modules.frame] above, the block length
+# from [board] (dsp_clock_hz / dsp_blocks_per_second, rounded).
+[adapter.machine]
+voices          = 16                      # slots
+voice_unit      = "slot"                  # "track": voice record, voices in pairs; "slot": trig edge
+pitch_hw        = 1                       # frame halfword 1 + v: note << 8
+velocity_hw     = 26                      # frame halfword 26 + v: velocity << 8
+type_source     = "frame"                 # frame halfword 74 + v; DT2: "cache"
+type_hw         = 74
+note_on         = "trig-edge"             # rising edge of bit v of frame halfword trig_hw; DT2: "record"
+trig_hw         = 0x11
+pair            = "none"                  # one voice per slot; DT2: "copy-even"
+param_slots     = [1, 2, 4, 5, 6, 0, 3, 7] # knob positions for module parameters, in order: B C E F G as on the Digitakt II, then A D H (words 0 to 4 sit on the same letters on both devices)
+reserved_slots  = []
+
+# The sample pool adapter's device facts (docs/design/sample-api-1.5.md 2.3); generated into core/sample-pool build/gen/sample-pool-{dev}.inc.
+# DN2 has no stock pool to borrow: the adapter owns a DDR range of the DSP. The canary soak saw no stock write in [0x80531000, 0xa0000000)
+# (finding 106); 256 MiB is a placeholder until the extended soak. The top 512 KiB of that range are not the pool's: they hold the R rings of the stereo
+# machines (core/dsp-voice, docs/design/dn2-stereo.md): 16 rings of 32 KiB, one per slot, written and read by the DSP only. ring_r_base = 0x80531000 + 0x10000000 - 0x80000;
+# the pool range is 0x80000 bytes shorter than the 256 MiB placeholder.
+[adapter.sample_pool]
+slot_floor = 0
+ddr_base   = 0x80531000
+ddr_bytes  = 0x0ff80000
+ring_r_base = 0x904b1000

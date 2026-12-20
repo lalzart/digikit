@@ -1,22 +1,156 @@
 [project]
-name = "digitakt2"
+name = "digikit"
 version = "0.1.0"
-description = "Digitakt II OS 1.15C: container tooling, ColdFire disassembly, and a Unicorn emulator"
-# GPL because patches/ carries a diff against QEMU source vendored inside
-# Unicorn, and emu.unicorn_compat refuses to run without it. See README.
-license = "GPL-2.0-or-later"
+description = "Digitakt II / Digitone II firmware tooling: container, ColdFire and SHARC+ analysis, and the build tools for the native emulator"
+license = "AGPL-3.0-or-later"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "unicorn==2.1.4",
     "capstone==5.0.7",
     "pypcode==4.0.0",
+    "networkx==3.4.2",
 ]
 
-# Pinned to 3.12 deliberately. On 3.14 (the Homebrew default here) binary
-# wheels are still thin -- pygame, for one, resolves to an sdist and has to
-# compile -- and Homebrew's python@3.14 has no tkinter at all. uv's managed
-# CPython builds bundle tkinter, so the GUI in emu/gui.py works with no
-# system packages installed.
+# Pinned to 3.12 deliberately: on 3.14 binary wheels are still thin.
+
+[dependency-groups]
+dev = [
+    "grimp>=3.17",
+    "matplotlib>=3.11.2",
+    "mypy==2.3.1",
+    "numpy>=2.5.3",
+    "pytest>=8",
+    "ruff==0.16.9",
+]
 
 [tool.uv]
 package = false
+
+# Pinned here so ruff gives the same answer on every machine, whatever the
+# user-level ruff configuration says. `ruff check` and `ruff format --check` without
+# paths cover exactly `include` (every tracked Python file of tests/, tools/ and the modules' own tests/).
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+# The repository root is the only import root (tools/ is a package).
+src = ["."]
+include = [
+    "tests/**/*.py",
+    "tools/**/*.py",
+    "modules/**/tests/**/*.py",
+    "runtime/**/tests/**/*.py",
+    "services/**/tests/**/*.py",
+    "conftest.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = [
+    "E501",   # line length is the formatter's job
+    "UP031",  # %-formatting is the house style
+]
+
+# `mypy` without paths checks `files`. Add a path once it passes cleanly; the list
+# should only grow. The SHARC core also runs under PyPy (mise run test:pypy), which
+# supports Python 3.11, so check against 3.11.
+[tool.mypy]
+python_version = "3.11"
+files = [
+    "tools/__init__.py",
+    "tools/patchkit/pk_dsplink.py",
+    "tools/patchkit/modroots.py",
+    "tools/patchkit/pk_conform.py",
+    "tools/patchkit/pk_modcheck.py",
+    "tools/patchkit/pk_idx65_poke.py",
+    "modules/*/*/*/tests/freqshift_ref.py",
+    "tools/device/dkcardinfo.py",
+    "tools/device/dksettings.py",
+    "tools/device/dkneeds.py",
+    "tools/device/dkprobe_seq.py",
+    "tools/device/dkprobe.py",
+    "tools/device/dkprobe_facts.py",
+    "tools/device/dkprobe_run.py",
+    "tools/device/devprobe.py",
+    "tools/patchkit/pk_device.py",
+    "tools/coldfire/fw.py",
+    "tools/coldfire/fw_query.py",
+    "tools/firmware/artifacts.py",
+    "tools/firmware/query_db.py",
+    "tools/firmware/query_target.py",
+    "tools/sharc_dev/fw_query.py",
+    "tools/coldfire/atlas.py",
+    "tests/coldfire/test_atlas_catalog.py",
+    "tools/firmware/catalog.py",
+    "tools/firmware/catalog_page.py",
+    "tests/firmware/test_catalog_page.py",
+    "tools/sharc_dev/sharc_catalog.py",
+    "tests/firmware/test_catalog.py",
+    "tests/firmware/test_sharc_catalog.py",
+    "tests/firmware/test_fw.py",
+    "tools/emulator/audiocheck.py",
+    "tools/emulator/fxcheck.py",
+    "tools/coldfire/paramtable.py",
+    "tools/emulator/scenario_dsl.py",
+    "tools/emulator/dt2fx.py",
+    "tests/dsp/test_dt2fx.py",
+    "tests/dsp/test_trackfx.py",
+    "tests/dsp/test_sendfx.py",
+    "tools/emulator/dspdiff.py",
+    "tests/dsp/test_dspdiff.py",
+    "tests/dsp/test_audiocheck.py",
+    "tools/sharc_dev/aot_fxprof.py",
+    "tools/devtools/benchlock.py",
+    "tools/devtools/nx_graph.py",
+    "tools/control/digi_client.py",
+    "tools/sharc_dev/sharc_peer.py",
+    "tools/coldfire/cf.py",
+    "tools/coldfire/cf_names.py",
+    "tools/coldfire/cfdb.py",
+    "tools/coldfire/cfisa/gen.py",
+    "tools/coldfire/cfisa/oracle.py",
+    "tools/coldfire/liveness.py",
+    "tools/emulator/live_audio.py",
+    "tools/sharc_dev/sharc.py",
+    "tools/sharc_dev/sharc_core",
+    "tools/sharc_dev/sharc_cost.py",
+    "tools/sharc_dev/sharc_dac.py",
+    "tools/sharc_dev/sharc_diff.py",
+    "tools/sharc_dev/sharc_disasm.py",
+    "tools/sharc_dev/sharc_dn2_aot.py",
+    "tools/sharc_dev/sharc_framemap.py",
+    "tools/sharc_dev/sharc_harness",
+    "tools/sharc_dev/sharc_inputs.py",
+    "tools/sharc_dev/sharc_proc.py",
+    "tools/sharc_dev/sharc_rsgen.py",
+    "tools/sharc_dev/sharc_run.py",
+    "tools/sharc_dev/sharc_subset_lint.py",
+    "tools/sharc_dev/sharc_survey.py",
+    "tools/sharc_dev/sharc_symbols.py",
+    "tools/sharc_dev/sharc_trace.py",
+    "tools/sharc_dev/sharc_transpile",
+    "tools/sharc_dev/sharc_transpile_infer.py",
+    "tools/sharc_dev/sharc_transpile_run.py",
+    "tools/sharc_dev/sharc_widthaudit.py",
+    "tools/sharc_dev/sharcldr.py",
+    "tools/emulator/snapread.py",
+    "tools/devtools/fx_tier.py",
+    "tools/devtools/py_select.py",
+    "tools/devtools/agent_guard.py",
+    "tools/devtools/emud_key.py",
+    "tools/devtools/fast_roots.py",
+    "tools/devtools/sharc_cells.py",
+    "tools/sharc_dev/recip_tables.py",
+]
+mypy_path = "."
+ignore_missing_imports = true
+check_untyped_defs = true
+follow_imports = "silent"
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*", "matplotlib", "matplotlib.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
+
+[tool.pytest.ini_options]
+# The repository root is the import root (tools/ is a package); tests/ holds support/.
+pythonpath = [".", "tests"]

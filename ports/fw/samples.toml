@@ -1,0 +1,496 @@
+# samples: the stock sample pool (DT2 1.17 loader, worker queue, slot tables; finding 109)
+# Names follow <cpu>.<subsystem>.<kind>.<name>; was = former names, for reading older docs, never resolved (docs/design/firmware-decls.md).
+# The path open, close and stored-metadata functions are in storage.toml. DN2 has no stock pool borrow: core/sample-pool owns an allocator there
+# and runs its page transport as a job on the same worker (worker.get and worker.queue are declared for both devices).
+
+[[fn]]
+name = "cf.samples.fn.loader.load"
+cpu = "cf"
+sig = "i32 (const u32 *key, u32 slot)"
+devices = ["dt2"]
+rule = { kind = "cf_func", hash = "9c2d8bd886e5db34a4da5fc4f84560f6", offset = 0x0, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "The stock sample loader (finding 109 section 2): slot <= 0x3ff and (slot & 0x7f) != 0; releases the slot's old block, deduplicates by the 16-byte key, appends to the pool, 0 = ok, -1 = pool full. Writes RAM tables only; never the project settings. Call it on the SampleLoaderBgWorker."
+
+[[fn]]
+name = "cf.samples.fn.slot.release"
+cpu = "cf"
+sig = "void (u32 slot)"
+devices = ["dt2"]
+rule = { kind = "cf_func", hash = "dc40a364e367135add72b2eabf2974d6", offset = 0x0, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "Release one slot (finding 109 section 2; the loader calls it first): drops the slot from its record, frees the record when no slot shares it, rebuilds the slot map, resets the slot's key to -1. Moves only 0x34-byte records, never PCM. Same locking as the loader: call it on the SampleLoaderBgWorker."
+
+[[fn]]
+name = "cf.samples.fn.worker.get"
+cpu = "cf"
+sig = "u32 ()"
+devices = ["dt2", "dn2"]
+rule = { kind = "cf_func", hash = "14b8cdec104500e269af8c0f10c7095c", ordinal = 1, offset = 0x0, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "Getter of the SampleLoaderBgWorker singleton (finding 109 section 3); its task id is the word at +0x20."
+
+[[fn]]
+name = "cf.samples.fn.worker.queue"
+cpu = "cf"
+sig = "u32 (u32 worker, const char *name, void *job, void *done)"
+devices = ["dt2", "dn2"]
+rule = { kind = "cf_func", hash = "2deda5ff5cc76433776f2e649f57f0c1", offset = 0x0, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "Queue a job on a worker: `job` and `done` are std::function objects (storage, manager, invoker), as ReloadAllSamples passes them. The job runs in the worker task."
+
+[[site]]
+name = "cf.samples.site.slot.keys"
+bind = "static"
+cpu = "cf"
+devices = ["dt2"]
+rule = { kind = "cf_func", hash = "e8897b1c26df0b8930f8598e2c3db5d9", offset = 0x3e, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "The 4-byte address literal of the key array of the loader, 16 bytes per slot (0x400 slots). Word 0 is 0xffffffff after a slot is released or the pool is reset (finding 109 section 3)."
+
+[[site]]
+name = "cf.samples.site.slot.map"
+bind = "static"
+cpu = "cf"
+devices = ["dt2"]
+rule = { kind = "cf_func", hash = "47bd46c21c297d29e10096fd67231757", offset = 0xe, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "The 4-byte address literal of the slot to record index map, one i32 per slot. Valid only while the slot is loaded: it reads 0 (not -1) after a reset, so loss is not detected with it."
+
+[[site]]
+name = "cf.samples.site.slot.stereo"
+bind = "static"
+cpu = "cf"
+devices = ["dt2"]
+rule = { kind = "cf_func", hash = "ec8e15811cd4d08a5a6b624683503863", offset = 0x6, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "The 4-byte address literal of the stereo flags of loaded slots, one byte per slot (the stock accessor reads it)."
+
+[[site]]
+name = "cf.samples.site.record.vector"
+bind = "static"
+cpu = "cf"
+devices = ["dt2"]
+rule = { kind = "cf_func", hash = "47bd46c21c297d29e10096fd67231757", offset = 0x24, len = 4 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "The 4-byte address literal of the record vector (the pointer pair: begin and end); record stride 0x34: +0x10 pool block offset, +0x14 rounded extent, +0x30 count of sharing slots (finding 109 section 1)."
+
+[[fn]]
+name = "cf.samples.fn.slot_clear"
+cpu = "cf"
+devices = ["dt2"]
+sig = "void (u32 a0)"
+rule = { kind = "cf_words", as = "code", words = [0x4e752f02, 0x223c4023, 0xf81c202f, 0x841f9], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native slot clear; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.samples.fn.preview_start"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (u32 a0, const u32 * a1)"
+rule = { kind = "cf_words", as = "code", words = [0x2f2f0008, 0x4eb94015, 0x4112588f, 0x4a806616], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native preview start; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[fn]]
+name = "cf.samples.fn.preview_stop"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 ()"
+rule = { kind = "cf_words", as = "code", words = [0x4e75598f, 0x4eb9400c, 0xd8e62e80, 0x4eb94013], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 native preview stop; exact Sketch source ABI retained. Recorder/capture operations remain adapter-owned; same-task and ownership preconditions apply."
+
+[[site]]
+name = "cf.samples.site.preview_open_return"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0xb5ac4fef, 0x182e0b, 0x4a806db2, 0x2f2effb0], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 caller return address identifying the native preview reader; used to refuse unrelated resource consumers."
+
+[[site]]
+name = "cf.samples.site.preview_read_initial_return"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x48780040, 0x2f2effa8, 0x486effc0, 0x28004e95], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 caller return address identifying the native preview reader; used to refuse unrelated resource consumers."
+
+[[site]]
+name = "cf.samples.site.preview_read_stream_return"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e904fef, 0x104a2a, 0x24675a, 0x48784000], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 caller return address identifying the native preview reader; used to refuse unrelated resource consumers."
+
+[[site]]
+name = "cf.samples.site.live_sample_loader"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e56ff28, 0x48d73cfc, 0x282e0008, 0x242e000c], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS1.17 sample loader interception; original prefix is relocated by patchkit. Native ABI retained."
+
+[[hook]]
+name = "cf.samples.hook.live_sample_loader"
+site = "cf.samples.site.live_sample_loader"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Adapter wrapper resumes the generated displaced-instruction tail. C function entries preserve the native C ABI; the sequencer observer preserves every register and SR."
+
+[[site]]
+name = "cf.samples.site.pool_clear"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a2f02, 0x428245fa, 0xf88a2f02, 0x4e925282], offset = 0, len = 6 }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "Whole stock sample-pool clear. The adapter closes admissions and drains native work and SDK DSP readers before resuming this original function."
+
+[[hook]]
+name = "cf.samples.hook.pool_clear"
+site = "cf.samples.site.pool_clear"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/sample-pool"]
+doc = "Native void whole-pool clear wrapper; resumes the displaced C ABI prefix after all participating readers drain."
+
+# Experimental tool workflow bindings, DT2 OS1.17.
+
+[[data]]
+name = "cf.samples.data.live_source_draw"
+cpu = "cf"
+devices = ["dt2"]
+rule = { kind = "cf_words", as = "data", words = [0x40016eac, 0x400693da, 0x4011afb0, 0x4011b422] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "SourcePageView draw method and three adjacent slots. Limit private SAMP labels to this page's own draw call."
+
+[[site]]
+name = "cf.samples.site.live_selector_draw"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xffb048d7, 0x7cfc2c6f, 0x0054260e], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Draw the native sample selector (view, bitmap). The first two instructions build its stack frame."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_draw"
+site = "cf.samples.site.live_selector_draw"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS 1.17 SRC display only. Routes and sample numbers stay unchanged."
+
+[[site]]
+name = "cf.samples.site.live_sample_tile"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xffe448d7, 0x0c7c162f, 0x0037222f], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Draw the native SAMP tile (context, slot, bitmap, x, y, compact). Preserve native rendering for locks and ordinary slots."
+
+[[hook]]
+name = "cf.samples.hook.live_sample_tile"
+site = "cf.samples.site.live_sample_tile"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "OS 1.17 SRC display only. Routes and sample numbers stay unchanged."
+
+[[fn]]
+name = "cf.samples.fn.row_index"
+cpu = "cf"
+devices = ["dt2"]
+sig = "u32 (const void *row)"
+rule = { kind = "cf_words", as = "code", words = [0x206f0004, 0x20280004, 0x4e754e56, 0xfffc226e], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained."
+
+[[site]]
+name = "cf.samples.site.selector_view_vtable_lit"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x24bc401e, 0xe8c8354b, 0xa042aa, 0xc0203c], offset = 2, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained."
+
+[[site]]
+name = "cf.samples.site.selector_choice_lit"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x44d2e61c, 0x76012f02, 0x486a0088, 0x4eb94011], offset = 0, len = 4 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "DT2 OS1.17; authenticated Sketch workflow port, native ABI retained."
+
+[[site]]
+name = "cf.samples.site.live_selector_build"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xff7848d7, 0x7cfc266f, 0x8c240b], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_build"
+site = "cf.samples.site.live_selector_build"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_cursor"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x2f0a2f02, 0x246f000c, 0x220a0681, 0x4c], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_cursor"
+site = "cf.samples.site.live_selector_cursor"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_key"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e56ffc4, 0x48d70c3c, 0x242e000c, 0x47f94011], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_key"
+site = "cf.samples.site.live_selector_key"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_format"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4e754fef, 0xffe048d7, 0x47c2808, 0x240f206f], offset = 2, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_format"
+site = "cf.samples.site.live_selector_format"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_count"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0xb9fc0000, 0x806694, 0x206f0030, 0x27480060], offset = 0, len = 8 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_count"
+site = "cf.samples.site.live_selector_count"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_initial"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x716a00a2, 0x2808000, 0x7f6c08, 0x53807280], offset = 0, len = 20 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_initial"
+site = "cf.samples.site.live_selector_initial"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_resolve"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x10727f, 0xb2806522, 0x73426c06, 0x6810000], offset = 2, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_resolve"
+site = "cf.samples.site.live_selector_resolve"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_normal"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x508f2052, 0x736800a2, 0x6c060681, 0x7f], offset = 2, len = 6 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[hook]]
+name = "cf.samples.hook.live_selector_normal"
+site = "cf.samples.site.live_selector_normal"
+cpu = "cf"
+devices = ["dt2"]
+mode = "before"
+regs = { in = [], clobbers = ["ccr"] }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Guarded native SRC aliases; disabled without an opted-in live-samples client."
+
+[[site]]
+name = "cf.samples.site.live_selector_loop"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x226b004c, 0x24690008, 0x2f032f04, 0x4e9642af], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[site]]
+name = "cf.samples.site.live_selector_count_done"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x206f0030, 0x27480060, 0x206b004c, 0x42a72f2f], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[site]]
+name = "cf.samples.site.live_selector_initial_done"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0x4a806d10, 0x42a72f00, 0x2f0c4eb9, 0x40115060], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[site]]
+name = "cf.samples.site.live_selector_resolve_done"
+cpu = "cf"
+devices = ["dt2"]
+bind = "static"
+rule = { kind = "cf_words", as = "code", words = [0xd481486e, 0xfffc4eb9, 0x40197d26, 0x3002588f], offset = 2, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[data]]
+name = "cf.samples.data.live_selector_tables"
+cpu = "cf"
+devices = ["dt2"]
+rule = { kind = "cf_words", as = "data", words = [0x0, 0x401ee88c, 0x4019ba04, 0x4019bace], offset = 0, len = 96 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Experimental DT2 OS1.17 Sketch workflow; authenticated against preserved port and current stock image."
+
+[[fn]]
+name = "cf.samples.fn.selector_rotate_original"
+cpu = "cf"
+devices = ["dt2"]
+sig = "i32 (void *view, const void *event)"
+rule = { kind = "cf_words", as = "code", words = [0x42004e75, 0x206f0004, 0x20bc4021, 0xcf2c4ef9], offset = 0, len = 2 }
+mark = "D"
+users = ["core/live-samples"]
+doc = "Original secondary encoder method from the authenticated native selector vtable."

@@ -1,0 +1,380 @@
+[module]
+id = "core/live-samples"
+version = "0.2.0"
+name = "Live samples"
+category = "core"
+role = "adapter"
+type = "framework"
+author = "dt2-machine-lab"
+status = "experimental"
+summary = "Native recorder, immutable live generations and readback; OS1.17 prototype, not hardware qualified"
+ports = ["dt2-1.17"]
+requires = ["core/runtime", "core/plusdrive-write", "core/sample-pool", "core/dsp-link", "core/input", "core/ui"]
+conflicts = []
+
+[targets]
+"dt2-1.17" = "experimental"
+
+[[object]]
+path = "build/live-samples.dko.json"
+sources = ["src/cf/core.c", "src/cf/stock.c", "src/cf/arena.c", "src/cf/main-capture.c", "src/cf/machine-choice.c", "src/cf/pin.c", "src/cf/readback.c", "src/cf/export.c", "src/cf/freeze-save.c", "src/cf/saved-links.c", "src/cf/project-owner.c", "src/cf/pattern-copy.c", "src/cf/frozen-reader.c", "src/cf/restore-stream.c", "src/cf/persistence.c", "src/cf/preview.c", "src/cf/clock.c", "src/cf/service.c", "src/cf/hooks.s", "src/cf/selector.c", "src/cf/selector-bank.c", "src/cf/source-confirm.c", "src/cf/selector-hooks.s"]
+place = "cf.expansion"
+
+[object.externs]
+original_slot_save = "hook.cf.project.site.live_slot_save.tail"
+sb_project_slot_byte = "cf.project.value.slot_byte"
+live_model_init_complete_next = "hook.cf.recorder.site.model_init_complete.tail"
+live_model_init_base_next = "hook.cf.recorder.site.model_init_base.tail"
+original_selector_build = "hook.cf.samples.site.live_selector_build.tail"
+original_selector_draw = "hook.cf.samples.site.live_selector_draw.tail"
+original_sample_tile = "hook.cf.samples.site.live_sample_tile.tail"
+original_source_draw = "cf.page.fn.source_draw"
+original_selector_cursor = "hook.cf.samples.site.live_selector_cursor.tail"
+original_selector_key = "hook.cf.samples.site.live_selector_key.tail"
+original_selector_format = "hook.cf.samples.site.live_selector_format.tail"
+original_selector_initial = "hook.cf.samples.site.live_selector_initial.tail"
+original_selector_resolve = "hook.cf.samples.site.live_selector_resolve.tail"
+original_selector_normal = "hook.cf.samples.site.live_selector_normal.tail"
+selector_loop = "cf.samples.site.live_selector_loop"
+selector_count_done = "cf.samples.site.live_selector_count_done"
+selector_initial_done = "cf.samples.site.live_selector_initial_done"
+selector_resolve_done = "cf.samples.site.live_selector_resolve_done"
+original_selector_rotate = "cf.samples.fn.selector_rotate_original"
+original_resource_resolve = "hook.cf.storage.site.live_resource_resolve.tail"
+original_resource_key = "hook.cf.storage.site.live_resource_key.tail"
+original_resource_open = "hook.cf.storage.site.live_resource_open.tail"
+original_resource_size = "hook.cf.storage.site.live_resource_size.tail"
+original_resource_read = "hook.cf.storage.site.live_resource_read.tail"
+original_resource_name = "hook.cf.storage.site.live_resource_name.tail"
+original_resource_close = "hook.cf.storage.site.live_resource_close.tail"
+original_sample_loader = "hook.cf.samples.site.live_sample_loader.tail"
+live_clock_next = "hook.cf.transport.site.live_sequencer_irq_tail.tail"
+
+[[op]]
+op = "write"
+anchor = "cf.machine.site.live_machine_choice"
+offset = 0
+value = "sb_choose_machine"
+width = 4
+expect_sha256 = "db2e1a1af49444f3b7ecd4e54d035d2bff2fce5abe3467c50ff36bd1715da04f"
+
+[[claim]]
+resource = "cf.machine.site.live_machine_choice"
+
+[[op]]
+op = "write"
+anchor = "cf.project.site.live_manage_call_name"
+offset = 0
+value = "sb_native_manage_name"
+width = 4
+expect_sha256 = "f75b06559ccbcaaabdd669b0cee932b4dc1871c16b01a1328cf6c3cec3ced161"
+
+[[claim]]
+resource = "cf.project.site.live_manage_call_name"
+
+[[op]]
+op = "write"
+anchor = "cf.project.site.live_manage_call_save"
+offset = 0
+value = "sb_native_manage_save"
+width = 4
+expect_sha256 = "7d1ed8b5a02c6aac9cf5d49959cb5651a834474d6d88a365a7ebfbc8f46030a3"
+
+[[claim]]
+resource = "cf.project.site.live_manage_call_save"
+
+[[op]]
+op = "write"
+anchor = "cf.project.site.live_manage_call_rename"
+offset = 0
+value = "sb_native_manage_rename"
+width = 4
+expect_sha256 = "e22c25c1f8202040a9774ecb4e13ff1a9113da98c9f78143e332c62f87ce6d97"
+
+[[claim]]
+resource = "cf.project.site.live_manage_call_rename"
+
+[[op]]
+op = "write"
+anchor = "cf.project.site.live_manage_call_clear"
+offset = 0
+value = "sb_native_manage_clear"
+width = 4
+expect_sha256 = "1e345511d4e9412288cda3e130cb508490fce36d3ed72ae4c5624bdf7e76d924"
+
+[[claim]]
+resource = "cf.project.site.live_manage_call_clear"
+
+[[op]]
+op = "write"
+anchor = "cf.project.site.live_manage_call_write"
+offset = 0
+value = "sb_native_manage_write"
+width = 4
+expect_sha256 = "aa3f609362dc9a85e21678ee78268d6f38825aa7bcc1c05c5fc68498ea9fa61b"
+
+[[claim]]
+resource = "cf.project.site.live_manage_call_write"
+
+[[op]]
+op = "hook"
+hook = "cf.project.hook.live_slot_save"
+to = "sb_native_slot_save"
+
+[[claim]]
+resource = "cf.project.site.live_slot_save"
+
+[[op]]
+op = "write"
+anchor = "cf.project.site.live_pattern_copy"
+offset = 0
+value = "sb_pattern_copy"
+width = 4
+expect_sha256 = "0cbb37bc7ad7bf072d507f422a06448f7412b63be477d493f9c88fc8545d0121"
+
+[[claim]]
+resource = "cf.project.site.live_pattern_copy"
+
+[[op]]
+op = "write"
+anchor = "cf.project.site.live_pattern_paste"
+offset = 0
+value = "sb_pattern_paste"
+width = 4
+expect_sha256 = "0cbb37bc7ad7bf072d507f422a06448f7412b63be477d493f9c88fc8545d0121"
+
+[[claim]]
+resource = "cf.project.site.live_pattern_paste"
+
+[[op]]
+op = "hook"
+hook = "cf.storage.hook.live_resource_resolve"
+to = "live_resource_resolve"
+
+[[claim]]
+resource = "cf.storage.site.live_resource_resolve"
+
+[[op]]
+op = "hook"
+hook = "cf.storage.hook.live_resource_key"
+to = "live_resource_key"
+
+[[claim]]
+resource = "cf.storage.site.live_resource_key"
+
+[[op]]
+op = "hook"
+hook = "cf.storage.hook.live_resource_open"
+to = "live_resource_open"
+
+[[claim]]
+resource = "cf.storage.site.live_resource_open"
+
+[[op]]
+op = "hook"
+hook = "cf.storage.hook.live_resource_size"
+to = "live_resource_size"
+
+[[claim]]
+resource = "cf.storage.site.live_resource_size"
+
+[[op]]
+op = "hook"
+hook = "cf.storage.hook.live_resource_read"
+to = "live_resource_read"
+
+[[claim]]
+resource = "cf.storage.site.live_resource_read"
+
+[[op]]
+op = "hook"
+hook = "cf.storage.hook.live_resource_name"
+to = "live_resource_name"
+
+[[claim]]
+resource = "cf.storage.site.live_resource_name"
+
+[[op]]
+op = "hook"
+hook = "cf.storage.hook.live_resource_close"
+to = "live_resource_close"
+
+[[claim]]
+resource = "cf.storage.site.live_resource_close"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_sample_loader"
+to = "live_sample_loader"
+
+[[claim]]
+resource = "cf.samples.site.live_sample_loader"
+
+[[op]]
+op = "hook"
+hook = "cf.transport.hook.live_sequencer_irq_tail"
+to = "live_clock_hook"
+
+[[claim]]
+resource = "cf.transport.site.live_sequencer_irq_tail"
+
+[[object]]
+path = "build/readback-dt2.dko.json"
+sources = ["src/dsp/hooks.s", "src/dsp/readback.s"]
+place = "dsp.l2"
+
+[object.externs]
+_ex_default = "hook.dsp.link.site.ex_private.tail"
+_ex_copy = "dsp.link.site.ex_copy"
+_lv_block_next = "hook.dsp.link.site.block_tail.tail"
+_lv_event_next = "hook.dsp.link.site.live_lp0_event.tail"
+_lv_event_rearm = "dsp.link.site.live_lp0_rearm"
+_lv_request_tag = "dsp.link.value.live_request_tag"
+_lv_reply_a = "dsp.link.value.live_reply_a"
+_lv_reply_b = "dsp.link.value.live_reply_b"
+_lv_slot_table = "dsp.voice.value.sample.slot_table"
+_lv_pool_window = "dsp.voice.value.sample.pool_base"
+_sb_converter = "dsp.master.fn.q31_converter"
+_sb_master_buf = "dsp.master.value.q31_converter.float_buf"
+
+[[op]]
+op = "hook"
+hook = "dsp.master.hook.q31_converter.call"
+to = "_sb_cue_master"
+
+[[claim]]
+resource = "dsp.master.site.q31_converter.call"
+
+[[op]]
+op = "hook"
+hook = "dsp.link.hook.live_lp0_event"
+to = "_lv_lp0_event"
+
+[[claim]]
+resource = "dsp.link.site.live_lp0_event"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_build"
+to = "live_selector_build"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_build"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_draw"
+to = "live_selector_draw"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_draw"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_sample_tile"
+to = "live_sample_tile"
+
+[[claim]]
+resource = "cf.samples.site.live_sample_tile"
+
+[[op]]
+op = "write"
+anchor = "cf.samples.data.live_source_draw"
+offset = 0
+value = "live_source_draw"
+width = 4
+expect_sha256 = "5a93f89109c44c65a12ad10b9d9b406ee45fcf8ba0320b97596f99f0d0734263"
+
+[[claim]]
+resource = "cf.samples.data.live_source_draw"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_cursor"
+to = "live_selector_cursor"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_cursor"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_key"
+to = "live_selector_key"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_key"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_format"
+to = "live_selector_format_hook"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_format"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_count"
+to = "live_selector_count_hook"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_count"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_initial"
+to = "live_selector_initial_hook"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_initial"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_resolve"
+to = "live_selector_resolve_hook"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_resolve"
+
+[[op]]
+op = "hook"
+hook = "cf.samples.hook.live_selector_normal"
+to = "live_selector_normal_hook"
+
+[[claim]]
+resource = "cf.samples.site.live_selector_normal"
+
+[[op]]
+op = "write"
+anchor = "cf.samples.data.live_selector_tables"
+offset = 92
+value = "live_selector_rotate"
+width = 4
+expect_sha256 = "b02ea4f9c0cf882e8d789a1bf1dc37728c5f11256ae0150fe7d6d6d663001efd"
+
+[[claim]]
+resource = "cf.samples.data.live_selector_tables"
+
+[[op]]
+op = "hook"
+hook = "cf.recorder.hook.model_init_base"
+to = "live_model_init_base"
+
+[[claim]]
+resource = "cf.recorder.site.model_init_base"
+
+[[op]]
+op = "hook"
+hook = "cf.recorder.hook.model_init_complete"
+to = "live_model_init_complete"
+
+[[claim]]
+resource = "cf.recorder.site.model_init_complete"
+
+[[op]]
+op = "hook"
+hook = "dsp.link.hook.ex_private"
+to = "_ex_private"
+
+[[claim]]
+resource = "dsp.link.site.ex_private"

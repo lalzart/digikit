@@ -1,0 +1,47 @@
+{
+  "name": "@digi/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "predev": "node ../../tools/nx/wasm.mjs && node scripts/gen-modules.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/prebuild.mjs",
+    "build": "astro build",
+    "check": "node scripts/gen-modules.mjs --check && astro check",
+    "test-wasm": "pnpm exec vitest run --config ../../vitest.host.config.ts --project web-wasm"
+  },
+  "dependencies": {
+    "@astrojs/solid-js": "7.0.2",
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/silkscreen": "5.3.0",
+    "@tauri-apps/api": "2.12.1",
+    "astro": "7.3.5",
+    "smol-toml": "1.9.0",
+    "solid-js": "1.9.15",
+    "@digi/dk-session": "workspace:*",
+    "@digi/devices": "workspace:*",
+    "@digi/workbench-core": "workspace:*",
+    "@digi/module-ui": "workspace:*",
+    "@digi/dkbs": "workspace:*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@digi/test-support": "workspace:*",
+    "typescript": "5.9.3"
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "!{projectRoot}/project.json",
+          "^production",
+          "jsToolchain"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[module]
+id = "machine-lab/stretch-renderer"
+version = "0.1.0"
+name = "STRETCH renderer service"
+category = "core"
+role = "service"
+service = "stretch-renderer"
+callback_order = 460
+type = "raw"
+author = "dt2-machine-lab"
+status = "experimental"
+summary = "Loads and retires the Capicola renderer supplied by a content module"
+ports = ["dt2-1.17"]
+requires = []
+conflicts = []
+
+[targets]
+"dt2-1.17" = "experimental"
+
+[[export]]
+name = "dk_service_query_v1"
+
+[[object]]
+path = "build/stretch-renderer.dko.json"
+sources = ["Cargo.toml"]
+place = "cf.expansion"

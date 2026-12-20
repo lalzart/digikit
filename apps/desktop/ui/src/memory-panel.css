@@ -1,0 +1,150 @@
+/* The Memory panel (MemoryPanel.tsx): the Card panel's frame (card-panel.css) with the bars of its own. Tokens from the site (packages/workbench-core/ui/styles/site.css). */
+.memory-panel .mem-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.memory-panel .mem-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.memory-panel .mem-head .used {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.memory-panel .bar {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--panel-3);
+}
+.memory-panel .bar.over {
+  outline: 1px solid var(--bad);
+}
+.memory-panel .mem-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.memory-panel .mem-note.over {
+  color: var(--bad);
+}
+.memory-panel .seg {
+  flex: 0 0 auto;
+  min-width: 2px;
+  height: 100%;
+  border-right: 1px solid var(--panel);
+}
+.memory-panel .seg:last-child {
+  border-right: 0;
+}
+.memory-panel .seg.free {
+  flex: 1 1 0;
+  min-width: 0;
+  background: transparent;
+}
+/* A count with few slots (Machines, Voices, Parameters, Pages, Loaded modules): one cell per slot, lit like the device's trig keys. */
+.memory-panel .cells {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+.memory-panel .cell {
+  flex: 1 1 0;
+  min-width: 3px;
+  border-radius: 2px;
+  background: var(--panel-3);
+}
+.memory-panel .cell.over {
+  outline: 1px solid var(--bad);
+}
+/* No runtime: the usual rows, greyed and empty. */
+.memory-panel .skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0.45;
+}
+.memory-panel .skeleton .bar .seg,
+.memory-panel .skeleton .bar .seg.free {
+  background: transparent;
+}
+/* a segment or cell is coloured by its module's type */
+.memory-panel .seg.machine,
+.memory-panel .cell.machine,
+.memory-panel .swatch.machine {
+  background: var(--meter-machine);
+}
+.memory-panel .cell.machine {
+  box-shadow: 0 0 6px var(--meter-glow);
+}
+.memory-panel .seg.effect,
+.memory-panel .cell.effect,
+.memory-panel .swatch.effect {
+  background: var(--meter-effect);
+}
+.memory-panel .seg.tool,
+.memory-panel .cell.tool,
+.memory-panel .swatch.tool {
+  background: var(--meter-tool);
+}
+.memory-panel .seg.other,
+.memory-panel .cell.other,
+.memory-panel .swatch.other {
+  background: var(--meter-other);
+}
+.memory-panel .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.memory-panel .legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.memory-panel .swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+/* The per-module rows under a bar: swatch, module, amount. */
+.memory-panel .mem-mods {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.memory-panel .mem-mods li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.memory-panel .mem-mods .name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memory-panel .mem-mods .amount {
+  font-family: var(--font-mono);
+  color: var(--ink-3);
+}
+.memory-panel .mem-warning {
+  margin: 0;
+  font-size: 12px;
+  color: var(--bad);
+}

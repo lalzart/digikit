@@ -1,0 +1,126 @@
+// SETUP in the pure TypeScript client against a fake debug module: the request is op, track, type; the wait is on SETUP_DONE with the request's seq.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { DkError, SetupRefused, runtimeEvent, trackSetup, RUN_TIME_TYPE_FIRST } from '@digi/dk-session';
+import { LOG_KIND, SERVICE_CMD } from '@digi/dk-session/gen_proto';
+import { FakeDebug } from './fake-debug.ts';
+import { FakeClock } from './fake-clock.ts';
+
+/** A SETUP module that answers each request with its count as the seq, or refuses it as busy. */
+const setupDevice = (busy = false) =>
+  new FakeDebug(({ cmd }, count) => {
+    assert.equal(cmd, SERVICE_CMD.SETUP);
+    return busy ? { status: -12 } : { body: [count] };
+  });
+
+test('setup sends op, track and type and returns the seq of the reply', async () => {
+  const dev = setupDevice();
+  const s = dev.session();
+  assert.equal(await s.setup('machine', 3, 5), 1);
+  assert.equal(await s.setup('filter', 15, 2), 2);
+  assert.deepEqual(
+    dev.requests.map((r) => r.body),
+    [
+      [1, 3, 5],
+      [2, 15, 2],
+    ],
+  );
+});
+
+test('a queued request is refused by the module with its error', async () => {
+  await assert.rejects(setupDevice(true).session().setup('machine', 0, 1));
+});
+
+const done = (seq: number, status: number) =>
+  runtimeEvent({ seq: 1, time: 0, kind: LOG_KIND.SETUP_DONE, flags: 2, args: [1, 3, 5, seq, status >>> 0] });
+
+test('trackSetup waits for the SETUP_DONE of its own seq and throws on a status that is not 0', async () => {
+  const dev = setupDevice();
+  const waits: number[] = [];
+  const events = {
+    until: async (kind: string, match: (e: ReturnType<typeof done>) => boolean) => {
+      assert.equal(kind, 'SETUP_DONE');
+      assert.equal(match(done(9, 0)), false, 'another seq is not ours');
+      const next = [done(1, 0), done(2, -53)][waits.push(1) - 1]!;
+      assert.equal(match(next), true);
+      return next;
+    },
+  };
+  const t = trackSetup(dev.session(), events as never);
+  assert.deepEqual(await t.setMachine(3, 5), { seq: 1, status: 0 });
+  await assert.rejects(t.setFilter(3, 5), (e: unknown) => e instanceof SetupRefused && e.status === -53);
+});
+
+test('with a clock the request is repeated while the module answers E_STATE (its track watch has no baseline yet), then taken', async () => {
+  let refused = 3;
+  const clock = new FakeClock();
+  const dk = {
+    setup: async () => {
+      if (refused-- > 0) throw new DkError({ error: 'setup: E_STATE', kind: 'device', status: 'E_STATE' });
+      return 4;
+    },
+  };
+  const events = { until: async () => done(4, 0) };
+  const t = trackSetup(dk as never, events as never, { ready: { clock, withinMs: 1000 } });
+  assert.deepEqual(await t.setMachine(0, 1), { seq: 4, status: 0 });
+  assert.deepEqual(clock.pauses, [100, 100, 100]);
+  // another error is not retried, and the time limit ends the retries
+  const other = { setup: async () => Promise.reject(new DkError({ error: 'busy', kind: 'device', status: 'E_BUSY' })) };
+  await assert.rejects(
+    trackSetup(other as never, events as never, { ready: { clock, withinMs: 1000 } }).setMachine(0, 1),
+    /busy/,
+  );
+  refused = 1000;
+  await assert.rejects(t.setMachine(0, 1), /E_STATE/);
+});
+
+test('a run-time machine type that no loaded module has is refused before SETUP is sent; a stock type, a loaded one and a filter are not asked about', async () => {
+  const sent: string[] = [];
+  const dk = {
+    setup: async (what: string, track: number, type: number) => {
+      sent.push(`${what} ${track} ${type}`);
+      return 7;
+    },
+  };
+  const events = { until: async () => done(7, 0) };
+  let reads = 0;
+  const modules = async () => {
+    reads++;
+    return [{ types: [16, 18] }, { types: [] }];
+  };
+  const t = trackSetup(dk as never, events as never, { runTime: { first: 16, modules } });
+  await t.setMachine(0, 3);
+  assert.equal(reads, 0, 'a stock type needs no MODULES read');
+  await t.setMachine(0, 18);
+  await t.setFilter(0, 17);
+  await assert.rejects(t.setMachine(0, 17), (e: unknown) => e instanceof SetupRefused && e.status === -46);
+  assert.deepEqual(sent, ['machine 0 3', 'machine 0 18', 'filter 0 17'], 'the refused type was never sent');
+  assert.equal(reads, 2);
+});
+
+test('without options trackSetup checks a run-time machine type against the MODULES reply: an unloaded one is refused before SETUP, runTime: false turns it off', async () => {
+  const sent: string[] = [];
+  const dk = {
+    setup: async (what: string, track: number, type: number) => {
+      sent.push(`${what} ${track} ${type}`);
+      return 7;
+    },
+    modules: async () => [{ types: [16, 18] }],
+  };
+  const events = { until: async () => done(7, 0) };
+  const t = trackSetup(dk as never, events as never);
+  await t.setMachine(0, 18);
+  await assert.rejects(t.setMachine(0, 17), (e: unknown) => e instanceof SetupRefused && e.status === -46);
+  assert.deepEqual(sent, ['machine 0 18']);
+  await trackSetup(dk as never, events as never, { runTime: false }).setMachine(0, 17);
+  assert.deepEqual(sent, ['machine 0 18', 'machine 0 17']);
+});
+
+test('RUN_TIME_TYPE_FIRST is the lowest dynamic_first of the machines type table, the default of the devices that do not give their own', () => {
+  const toml = readFileSync(new URL('../../../runtime/platform/rows/types.toml', import.meta.url), 'utf8');
+  // a device whose stock ids run higher (the peer-CPU device's) gives its own first to `trackSetup`
+  const firsts = [...toml.matchAll(/^dynamic_first\s*=\s*(\d+)/gm)].map((m) => Number(m[1]));
+  assert.ok(firsts.length > 1);
+  assert.equal(Math.min(...firsts), RUN_TIME_TYPE_FIRST);
+});

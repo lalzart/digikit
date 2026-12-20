@@ -1,0 +1,78 @@
+# peer: the second ColdFire CPU (Syntakt): the thread that reads its program (container section 7) from the NOR flash into the transmit buffer.
+# Names follow <cpu>.<subsystem>.<kind>.<name>. Only the Syntakt has these (docs/findings/151-syntakt-section7-pack.md); no other device file lists a rule.
+
+[[fn]]
+name = "cf.peer.fn.nor_read"
+cpu = "cf"
+sig = "void (u32 src, u32 len, u8 *dst)"
+rule.st = { kind = "cf_func", hash = "7def601760b343ae9bcc13670bbe4763", offset = 0x0, len = 4 }
+mark = "O"
+users = ["core/peer-image"]
+doc = "st-1.42 0x40116d7a: the NOR flash read `void f(u32 src, u32 len, u8 *dst)` (byte loop on the SPI controller, takes the NOR mutex). The peer thread calls it for the section 6 and section 7 payloads; core/peer-image forwards the section 6 call to it."
+
+[[fn]]
+name = "cf.peer.fn.depack"
+cpu = "cf"
+sig = "u32 (const u8 *src, u8 *dst)"
+rule.st = { kind = "cf_func", hash = "44162d8e3387fa97fb434c4045475ee2", offset = 0x0, len = 4 }
+mark = "O"
+users = ["core/peer-image"]
+doc = "st-1.42 0x401181ec: the container section depacker. It skips the 8-byte stream header, has no output bound and returns the output length in D0."
+
+[[site]]
+name = "cf.peer.site.nor_read_lea"
+cpu = "cf"
+rule.st = { kind = "cf_words", as = "code", words = [0x70ef7210, 0x4fefffdc, 0x48d71c0c, 0x260f0683, 0x00000014, "*", "*", "*", "*", "*"], offset = 0x20, len = 6 }
+mark = "O"
+users = ["core/peer-image"]
+doc = "st-1.42 0x40082c24: the 6-byte `lea <NOR read>.l,A2` in the peer thread (entry 0x40082c04, no function of the database). A2 is used only by the two `jsr (a2)` calls that read the section 6 and section 7 payloads. Found by the words of the thread's first 40 bytes."
+
+[[site]]
+name = "cf.peer.site.status_fail"
+cpu = "cf"
+rule.st = { kind = "cf_words", as = "code", words = [0x70ef7210, 0x4fefffdc, 0x48d71c0c, 0x260f0683, 0x00000014, "*", "*", "*", "*", "*"], offset = 0x280, len = 2 }
+mark = "O"
+users = ["core/peer-image"]
+doc = "st-1.42 0x40082e84: the code the peer thread takes when the section 7 directory entry is missing: it stores status 1 (DSP BOOT FAILURE) and waits. The DMA is not armed then, so the second CPU gets no bytes."
+
+[[hook]]
+name = "cf.peer.hook.nor_read_lea"
+site = "cf.peer.site.nor_read_lea"
+cpu = "cf"
+devices = ["st"]
+mode = "replace"
+regs = { in = [], clobbers = ["a2", "ccr"] }   # the displaced `lea ...,A2` writes A2; the flags are dead before the next `move.b`
+mark = "O"
+users = ["core/peer-image"]
+doc = "The `lea <NOR read>,A2` of the peer thread; the hook loads A2 with the wrapper that has the same stack signature and continues after the site."
+
+# The MAIN-to-peer frame as the peer holds it (docs/findings/173-syntakt-peer-frame-layout.md): MAIN builds 0x1b0 bytes at 0x80002000 and sends them to the link window,
+# the peer's interrupt handler copies them to 0x80008000 (the address is `[adapter.peer_audio] stock_frame` of devices/syntakt.toml). Big-endian halfwords and words.
+# The structs hold layout only, so they have no rule and no per-version value: the layout is that of Syntakt OS 1.42 (the only peer firmware).
+[[struct]]
+name = "cf.peer.struct.PeerVoiceWords"
+size = 0x14
+fields = [
+  { name = "word", off = 0x0, type = "u16[10]" },
+]
+cpu = "cf"
+mark = "D"
+users = ["core/peer-audio"]
+doc = "The ten halfwords of one digital voice in the frame: word 0 is the machine type << 8 (index 17), word 1 the TUNE (index 18, 1/256 semitone around 0x4000), words 2 to 4, 6, 8 and 9 knobs, word 5 a knob that MAIN sends as 0x7f00 minus the value (except for the machine types 0x25 and 0x2c), word 7 the gate. Word k holds table index 17 + k (finding 173 'Knob mapping')."
+
+[[struct]]
+name = "cf.peer.struct.PeerFrame"
+size = 0x1b0
+fields = [
+  { name = "voice", off = 0x0, type = "PeerVoiceWords[8]" },
+  { name = "note", off = 0x150, type = "u32[8]" },
+  { name = "velocity", off = 0x170, type = "u16[8]" },
+  { name = "start", off = 0x180, type = "u8" },
+  { name = "release", off = 0x181, type = "u8" },
+  { name = "kill", off = 0x183, type = "u8" },
+  { name = "kill_mute", off = 0x1a8, type = "u8" },
+]
+cpu = "cf"
+mark = "D"
+users = ["core/peer-audio"]
+doc = "The 0x1b0-byte MAIN-to-peer frame of eight digital voices (bit v of a mask is voice v): `voice` the knob words, `note` the smoothed note << 16 (127 is 0x7f0000; transpose and portamento in, TUNE not), `velocity` the event velocity 1..127 << 8, `start` the voices that trig this tick, `release` the voices that release or are stolen this tick, `kill` the choked voices (the low byte of the halfword at 0x182), `kill_mute` the killed or muted voices. Bytes 0xa0..0x14f (filter and amp words), 0x184..0x1a7 and 0x1a9..0x1af are not read by digikit."

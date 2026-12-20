@@ -1,0 +1,148 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "regression",
+  "implicitDependencies": [
+    "control-client",
+    "@digi/test-support",
+    "@digi/dk-session",
+    "@digi/sharc-rig-kit",
+    "digi-control",
+    "digi-coupled",
+    "dkui-host"
+  ],
+  "namedInputs": {
+    "production": [
+      "{projectRoot}/aggregate-error.ts",
+      "{projectRoot}/free-region-guard.ts",
+      "{projectRoot}/patched-session.ts",
+      "{projectRoot}/reusable-session.ts",
+      "{projectRoot}/runtime-boot.ts",
+      "{projectRoot}/session-handle.ts",
+      "{projectRoot}/test-runtime.ts",
+      "{projectRoot}/wait-api.ts",
+      "{projectRoot}/timing.ts",
+      "{projectRoot}/watchdog.ts",
+      "{projectRoot}/vitest.config.ts",
+      "{projectRoot}/tsconfig.json",
+      "{projectRoot}/package.json"
+    ]
+  },
+  "targets": {
+    "typecheck": {
+      "cache": false,
+      "inputs": [
+        "default",
+        {
+          "input": "production",
+          "projects": ["control-client", "@digi/test-support", "@digi/dk-session", "@digi/dkbs", "@digi/sharc-rig-kit"]
+        },
+        "jsToolchain"
+      ]
+    },
+    "test-device": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [
+        "patchkit:cli",
+        "patchkit:device-bytes",
+        "patchkit:device-images",
+        "core/runtime:test-assembly",
+        "core/runtime:package",
+        { "target": "build-objects", "projects": ["tag:acceptance-image"] },
+        "digi-control:daemons",
+        "digikit/probe:pack",
+        "digikit/remote:pack",
+        "test/dsp-facts:pack",
+        "test/sharc-probe:pack",
+        "test/step-beacon:pack"
+      ],
+      "outputs": [],
+      "options": {
+        "command": "pnpm --filter @digi/regression test:runtime emulator/",
+        "cwd": "."
+      }
+    },
+    "test-device-all": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [
+        "patchkit:cli",
+        "patchkit:device-bytes",
+        "patchkit:device-images",
+        "core/runtime:test-assembly",
+        "core/runtime:package",
+        { "target": "build-objects", "projects": ["tag:acceptance-image"] },
+        "digi-control:daemons",
+        "digikit/probe:pack",
+        "digikit/remote:pack",
+        "test/dsp-facts:pack",
+        "test/sharc-probe:pack",
+        "test/step-beacon:pack"
+      ],
+      "outputs": [],
+      "options": {
+        "command": "pnpm --filter @digi/regression test:runtime emulator/",
+        "cwd": "."
+      }
+    },
+    "test-host": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["plusdrive-format:cli"],
+      "inputs": [
+        "hostTests",
+        "^hostTests",
+        "{workspaceRoot}/vitest.host/regression-host.json",
+        "{workspaceRoot}/config/emulator.json",
+        "{workspaceRoot}/devices/*.toml",
+        "{workspaceRoot}/runtime/core/vectors/**/*",
+        "{workspaceRoot}/runtime/core/tests/lfo/lfo-fit.ts",
+        "{workspaceRoot}/packages/workbench-core/src/node/card-image.ts",
+        "{workspaceRoot}/packages/workbench-core/src/runtime/system-package.ts",
+        {
+          "runtime": "shasum -a 256 dist/plusdrive/plusdrive 2>/dev/null || echo no-plusdrive"
+        }
+      ],
+      "outputs": [],
+      "options": {
+        "forwardAllArgs": false,
+        "command": "pnpm exec vitest run --config vitest.host.config.ts --project regression-host",
+        "cwd": "."
+      }
+    },
+    "test-host-integration": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "description": "Level integration: the host tests that build a card with the built plusdrive and the system package (dist/plusdrive, dist/syspkg).",
+      "dependsOn": ["plusdrive-format:cli", "core/runtime:package"],
+      "inputs": ["hostTests", "^hostTests", "{workspaceRoot}/vitest.host/regression-host-integration.json"],
+      "options": {
+        "forwardAllArgs": false,
+        "command": "pnpm exec vitest run --config vitest.host.config.ts --project regression-host-integration",
+        "cwd": "."
+      }
+    }
+  },
+  "metadata": {
+    "runtimeAcceptance": [
+      {
+        "files": ["emulator/reply-inflight.test.ts"],
+        "modules": []
+      },
+      {
+        "files": ["emulator/sharc-semantics.test.ts"],
+        "modules": ["digikit/probe", "digikit/remote", "test/dsp-facts", "test/sharc-probe", "test/step-beacon"],
+        "incidental": [
+          {
+            "module": "digikit/probe",
+            "reason": "loaded as a module that logs in its init; the probe itself is not exercised"
+          },
+          {
+            "module": "digikit/remote",
+            "reason": "loaded as a module that registers early; the remote module itself is not exercised"
+          }
+        ]
+      }
+    ]
+  }
+}

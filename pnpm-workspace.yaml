@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+  - tests/regression
+  - tests/fixtures/modules/*/workbench
+  - modules/*/*/*/workbench
+allowBuilds:
+  esbuild: true
+  nx: false
+minimumReleaseAgeExclude:
+  - '@tauri-apps/api@2.12.1'

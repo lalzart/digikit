@@ -1,0 +1,87 @@
+{
+  "machines": [
+    {
+      "devices": {
+        "dn2": {
+          "clone_of": 0,
+          "knobs": [
+            null,
+            {
+              "param": "nan_alpha",
+              "slot": 26
+            }
+          ],
+          "level": 10,
+          "name": "NaN fixture",
+          "own_dsp": true,
+          "page": {
+            "name": "NAN",
+            "title": "NaN fixture"
+          },
+          "position": null,
+          "short": "NAN",
+          "type": null
+        },
+        "dt2": {
+          "clone_of": 0,
+          "knobs": [
+            {
+              "slot": 0,
+              "stock": 202
+            },
+            {
+              "param": "nan_alpha",
+              "slot": 1
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "slot": 7,
+              "stock": 209
+            }
+          ],
+          "level": 10,
+          "name": "NaN fixture",
+          "own_dsp": false,
+          "page": null,
+          "position": null,
+          "short": "NAN",
+          "type": null
+        }
+      },
+      "id": "guardnan",
+      "name": "NaN fixture",
+      "short": "NAN"
+    }
+  ],
+  "module": "test/dyn-guard-nan",
+  "params": {
+    "dn2": [
+      {
+        "default": 8192,
+        "id": "nan_alpha",
+        "max": 32512,
+        "min": 0,
+        "name": "Nan alpha",
+        "short": "ALPH",
+        "slot": 26,
+        "template": 213
+      }
+    ],
+    "dt2": [
+      {
+        "default": 8192,
+        "id": "nan_alpha",
+        "max": 32512,
+        "min": 0,
+        "name": "Nan alpha",
+        "short": "ALPH",
+        "slot": 1,
+        "template": 204
+      }
+    ]
+  }
+}

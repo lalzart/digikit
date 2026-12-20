@@ -1,0 +1,27 @@
+[module]
+id = "machine-lab/capicola"
+name = "Capicola STRETCH"
+version = "0.1.0"
+category = "machines"
+type = "raw"
+author = "dt2-machine-lab"
+status = "experimental"
+summary = "Capicola audio renderer for encoder C on the stock STRETCH page."
+ports = ["dt2-1.17"]
+requires = []
+conflicts = []
+
+[targets]
+"dt2-1.17" = "experimental"
+
+[[object]]
+path = "build/capicola.dko.json"
+sources = ["src/module.c"]
+place = "cf.expansion"
+devices = ["dt2"]
+
+# The provider owns installation, retirement and the OS 1.17 STRETCH call site.
+# The packer adds a hard dependency on it when it places the renderer payload.
+[[object]]
+path = "build/renderer.hex"
+payload = "stretch-renderer.1"

@@ -1,0 +1,28 @@
+{
+  "name": "@digi/test-support",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./commit-records": "./src/commit-records.ts",
+    "./fakedevice": "./src/fakedevice.ts",
+    "./fakes/*": "./src/fakes/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@digi/control-client": "workspace:*",
+    "@digi/devices": "workspace:*",
+    "@digi/dk-session": "workspace:*",
+    "@digi/workbench-core": "workspace:*",
+    "smol-toml": "1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  }
+}

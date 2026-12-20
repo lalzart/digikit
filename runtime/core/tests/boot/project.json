@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "core/runtime-boot-tests",
+  "tags": [
+    "test-only"
+  ],
+  "implicitDependencies": [
+    "core/runtime",
+    "core/services/project",
+    "dkrt-svc-project"
+  ],
+  "metadata": {
+    "runtimeAcceptance": [
+      {
+        "files": [
+          "safe-mode.device.test.ts"
+        ],
+        "dsp": "sharc",
+        "modules": [
+          "test/c-demo",
+          "test/entry-demo",
+          "test/dyn-crash"
+        ],
+        "plusdrive": true
+      },
+      {
+        "files": [
+          "core-only.device.test.ts"
+        ],
+        "firmwareOnly": "a core-only boot of the real firmware: the reported cause, the core-only frame in place of the intro, the resident store answering, and the counter cleared on the card by an upload of the package or by RETRY",
+        "modules": [],
+        "plusdrive": true,
+        "sources": [
+          "runtime/core/tests/fixtures/safe-counter.bin",
+          "runtime/core/tests/fixtures/core-crashes.bin",
+          "runtime/core/tests/fixtures/core-missing.bin"
+        ]
+      },
+      {
+        "files": [
+          "boot-restart.device.test.ts"
+        ],
+        "dsp": "sharc",
+        "modules": [
+          "test/dyn-dn2",
+          "test/sine",
+          "core/services/machines"
+        ],
+        "incidental": [
+          {
+            "module": "core/services/machines",
+            "reason": "loaded as the machine host the fixtures need; the machines service is not exercised here"
+          }
+        ],
+        "plusdrive": true
+      },
+      {
+        "files": [
+          "select-usb.device.test.ts"
+        ],
+        "dsp": "zero",
+        "firmwareOnly": "the USB SELECT writes the record the next boot of the real firmware reads, and that boot reports every module of the selection loaded (MOD_LOAD)",
+        "modules": [
+          "digikit/debug",
+          "test/c-demo"
+        ],
+        "incidental": [
+          {
+            "module": "digikit/debug",
+            "reason": "loaded for its log: the events say when each module of the selection is in; its own behaviour is not asserted here"
+          }
+        ],
+        "plusdrive": true
+      },
+      {
+        "files": [
+          "heap-claim.device.test.ts"
+        ],
+        "devices": {
+          "where": "memory.runtime_buffers",
+          "is": "heap"
+        },
+        "dsp": "zero",
+        "modules": [],
+        "plusdrive": true,
+        "firmwareOnly": "the firmware's heap allocator is initialised at the claim hook and answers the runtime's one request with a block that lies in its heap range: shown on the devices whose [memory] runtime_buffers is heap (the file skips the others); the claim's logic and the guard layout are unit tests (memory), the package at the claimed base an assembly test"
+      }
+    ],
+    "mergeTests": [
+      "safe-mode.device.test.ts"
+    ]
+  }
+}

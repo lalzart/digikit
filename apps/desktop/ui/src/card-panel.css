@@ -1,0 +1,361 @@
+/* The frame of the Memory, Profile and Metrics panels: panels in a narrow column beside the faceplate (SidePanels.tsx); tokens from
+   the site (packages/workbench-core/ui/styles/site.css). */
+.card-panel {
+  flex-shrink: 0;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  background: var(--shell-bar);
+  border-left: 1px solid var(--shell-divider);
+  color: var(--ink);
+  font-size: 12.5px;
+  overflow: hidden;
+}
+.card-panel[hidden] {
+  display: none;
+}
+.card-panel .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+}
+.card-panel .folder {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-panel .device {
+  margin: 0 0 -6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.card-panel .notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--hover-overlay);
+  border: 1px solid var(--content-border);
+}
+.card-panel .notice p {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.card-panel .acts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.card-panel .act {
+  height: 26px;
+  padding-inline: 10px;
+  border: 1px solid var(--content-border);
+  background: var(--panel-2);
+  color: var(--ink);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.card-panel .act:hover:not(:disabled) {
+  background: var(--panel-3);
+}
+.card-panel .act:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.card-panel .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-panel .size,
+.card-panel .status,
+.card-panel .empty {
+  margin: 0;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.card-panel .status.bad,
+.card-panel .err {
+  color: var(--alert-text);
+}
+.card-panel .err {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bad-bg);
+}
+
+/* The card-folder strip (CardPanel.tsx) on the Files page: a compact row that wraps on narrow widths. */
+.card-mirror {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.card-mirror .where {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.card-mirror .device {
+  font-weight: 600;
+}
+.card-mirror .folder,
+.card-mirror .hint,
+.card-mirror .status {
+  margin: 0;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.card-mirror .folder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-mirror .hint {
+  flex-basis: 100%;
+  font-family: inherit;
+}
+.card-mirror .body {
+  display: contents;
+}
+.card-mirror .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.card-mirror .act {
+  height: 26px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.card-mirror .act:hover:not(:disabled) {
+  background: var(--inset-highlight);
+}
+.card-mirror .act:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.card-mirror .notice {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-mirror .notice p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.card-mirror .status.bad,
+.card-mirror .err {
+  color: var(--alert-text);
+}
+.card-mirror .err {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* The column (SidePanels.tsx): tabs over one panel at a time; folded, it is a rail with the fold button only. */
+.side-col {
+  flex-shrink: 0;
+  width: 280px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--shell-bar);
+  border-left: 1px solid var(--shell-divider);
+  overflow: hidden;
+  transition: width 0.14s ease;
+}
+.side-col[hidden] {
+  display: none;
+}
+.side-col.rail {
+  width: 40px;
+}
+/* the Profile tab: its table has four columns */
+.side-col.wide {
+  width: 400px;
+}
+.side-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 40px;
+  padding: 0 4px 0 8px;
+  border-bottom: 1px solid var(--shell-divider);
+}
+.side-col.rail .side-head {
+  padding: 0;
+  justify-content: center;
+}
+.side-tabs {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  align-self: stretch;
+}
+.side-title {
+  align-self: center;
+  padding: 0 9px 0 1px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.side-ink {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--action);
+  pointer-events: none;
+  transition:
+    transform 0.16s ease,
+    width 0.16s ease;
+}
+.side-tab {
+  padding: 0 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.side-col:not(.wide) .side-tab {
+  padding-inline: 5px;
+}
+.side-tab:hover {
+  color: var(--ink);
+}
+.side-tab.on {
+  color: var(--ink);
+  font-weight: 600;
+}
+.side-fold {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.side-fold:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+.side-fold svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.14s ease;
+}
+.side-col.rail .side-fold svg {
+  transform: rotate(180deg);
+}
+.side-rail-tabs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 8px;
+}
+.side-rail-tab {
+  writing-mode: vertical-rl;
+  padding: 10px 0;
+  width: 30px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.side-rail-tab:hover {
+  color: var(--ink);
+  background: var(--panel-2);
+}
+.side-rail-tab.on {
+  color: var(--ink-2);
+  border-left-color: var(--action);
+}
+.side-empty {
+  margin: 0;
+  padding: 14px 12px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.side-col .card-panel {
+  width: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-left: 0;
+}
+@keyframes side-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+.side-col .card-panel:not([hidden]),
+.side-col .side-empty {
+  animation: side-in 0.12s ease-out;
+}
+.side-tab:focus-visible,
+.side-fold:focus-visible,
+.side-rail-tab:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-col,
+  .side-ink,
+  .side-fold svg {
+    transition: none;
+  }
+  .side-col .card-panel,
+  .side-col .side-empty {
+    animation: none;
+  }
+}

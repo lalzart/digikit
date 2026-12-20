@@ -1,0 +1,28 @@
+# Build-time input for build-digikit-capi.py. The builder installs the stock
+# STRETCH selector and its authenticated SHARC engine in the same output image.
+[module]
+id = "machine-lab/capicola-stretch"
+version = "0.1.0"
+name = "Capicola STRETCH"
+category = "core"
+role = "adapter"
+type = "framework"
+author = "dt2-machine-lab"
+status = "experimental"
+summary = "Per-track CAPI switch on the stock STRETCH SRC page"
+ports = ["dt2-1.17"]
+requires = ["core/rows"]
+conflicts = []
+
+[targets]
+"dt2-1.17" = "experimental"
+
+[[entry]]
+registry = "param_edits"
+id = "capicola_stretch"
+code = 0xcc
+min = 0
+max = 0x100
+formatter = 0x400e1ac0
+name = "Capicola"
+short = "CAPI"

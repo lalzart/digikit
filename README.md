@@ -1,239 +1,106 @@
-# Digitakt II firmware research
+# Sketchbook for Digitakt II
 
-An emulator for the Elektron Digitakt II's control processor, plus tooling for
-understanding and (eventually) patching its OS images.
+**Record into a buffer. Play it from a track. Freeze the parts worth keeping.**
 
-**No Elektron firmware is included in this repository and none ever should
-be** — it is copyright Elektron. You supply your own lawfully-obtained `.syx`;
-`.gitignore` keeps it, the extracted sections and the snapshots out of git.
+Sketchbook turns four recording buffers into playable sound sources on the Digitakt II. You can sequence a rhythm before you know what it will sound like, then play new material into it while the pattern runs.
 
-**Only `Digitakt_II_OS1.15C.syx` has been tested**, SHA-256
-`62d588456e47194bd56dfee9568fb9dd4521c4ff1e8b5427eb461355532e8c6c`. Every
-address in this repo and its documentation is specific to that build. A
-different firmware version will almost certainly not boot, and nothing here
-tries to detect that for you.
+This is the **Sketchbook 0.7.0** project build of [DigiKit](DIGIKIT.md), with Core 0.14.2 and Capicola 0.1.0 for STRETCH. It targets **Digitakt II OS 1.17 only**. The build produces a single OS file with the modules included.
 
-## What it does
+[Build and install](#build-and-install) · [First recording](#first-recording) · [Controls](#controls) · [Saving and recall](#saving-and-recall) · [Recovery](#recovery)
 
-It boots. The main OS runs, spawns its RTOS tasks, reaches its message loop and
-**renders its user interface** — pattern and project name, tempo, the encoder
-parameter row, the sample page with its knob widgets — into a 128x64 panel you
-can watch live, or dump to a PNG with `emu.panel`.
+> **Experimental firmware.** Back up your projects and samples, keep the stock OS handy and turn down your monitors before testing. Start with a spare project. A verified build can still have bugs on hardware. This project is independent of Elektron.
 
-It is a research instrument, not a Digitakt you can play, but it is no longer
-too slow to watch. Block-bounded stepping reaches roughly 10M instructions a
-second — ahead of the 4.68M the timer models pace the firmware's own clock to,
-though still far short of the real part's ~264M — so the panel renders at
-20–25 fps and the GUI spends the surplus sleeping, keeping the emulated clock
-and the wall clock together. See **What works, and what does not** below.
+## The idea
 
-## Quick start
+Suppose T9 plays a chopped rhythm and T16 stretches the same sound into a long texture. Point both tracks at **BUF 1**. Record a chord, a fragment of a record or a bar from another track. Both parts now play the same material in different ways.
 
-You need Python 3.12 (via [uv](https://docs.astral.sh/uv/)) and your own
-firmware file in the working directory.
+When you like the rhythm, select T9 and press **TRK + SONG** from the normal track screen. Record something else into BUF 1. T9 keeps the chord. T16 picks up the new sound on its next trigger. You can keep experimenting without stopping to name each pass, find a sample slot or rebuild the pattern.
 
-```sh
-uv sync
-tools/install-patched-unicorn.sh
+That distinction is the whole workflow. **Assign** means “follow whatever I record here next.” **Freeze to Track** means “keep this performance.”
 
-# Digitakt II
-uv run python -m emu.run Digitakt_II_OS1.15C.syx
+## First recording
 
-# Digitone II
-uv run python -m emu.run Digitone_II_OS1.10E.syx
-```
+1. Create or open a **named test project**. Choose a spare audio track, for example T9 using ONESHOT. Assignment changes that track’s sample selection.
+2. Tap **SONG** to open Sketchbook. Set **A** to BUF 1, **B** to MAIN, **C** to MONO, **D** to 16 steps and **F** to NOW.
+3. Start a pattern you can hear, or play sounds into MAIN. Press **FUNC + SONG** to record. The SAMPLING light stays red during capture. Wait for **READY**.
+4. Stop the pattern. Tap **RIGHT** to hear the recording directly. Tap RIGHT again to stop. This audition bypasses the destination track’s processing.
+5. Press and release **YES**, then tap **TRIG 9**. Press **SRC** to leave Sketchbook. Trigger T9. Its sample field should show **BUF1**.
+6. Record a second pass into BUF 1. Trigger T9 again to hear the replacement. To keep this pass, open Sketchbook, select BUF 1, **hold SONG and tap TRIG 9**. Wait for **SAVED** before switching projects or powering down.
 
-That checks each prerequisite, builds the boot snapshots on first run (one cold
-boot from reset, a few minutes — it happens once), and opens the live panel.
+For a single instrument plugged into the left jack, choose **EXT** on B and **L** on C. Use **L R** for stereo. When resampling MAIN, mute any previous layers you don’t want to record again.
 
-**No flags are needed.** Three you will see in older notes are not:
+## Controls
 
-- `--slc` forces the eMMC SLC flag, which the eSDHC storage model already
-  supplies. `build()` turns that model on by default.
-- `--unthrottled` used to be how you got a watchable frame rate. It is now the
-  wrong choice: the emulator outruns the firmware's clock, so without the flag
-  the GUI paces itself to real time and the sequencer keeps proper tempo, and
-  with it everything runs about 1.5x too fast.
-- `--weakptr` steps over the weak_ptr branches that used to freeze the main
-  task. It is a fallback for a boot that stalls, not a default.
-
-`--exact` is worth knowing about: it swaps block-bounded stepping for exact
-`count=` stepping, about 5x slower, and is what to use when comparing a run
-against `tools/bootcheck.py`.
-
-**One firmware at a time.** `sections/` holds the decompressed image of
-whichever `.syx` was extracted last, and the filenames are fixed, so switching
-between the two devices re-extracts. `emu.run` checks this and refuses rather
-than running one firmware under the other's name; do what it tells you. To run
-one build while another occupies `sections/`, point `DT2_SECTIONS` at a second
-directory instead.
-
-Unicorn needs the repo's patches (SR read and CCR sync, EMAC MAC with load);
-see [docs/UNICORN.md](docs/UNICORN.md).
-`uv sync` can restore stock Unicorn, which the emulator deliberately rejects
-until the installer is rerun.
-
-That includes decompressing the sections out of the `.syx`, which no longer
-needs an outside tool. To do it on its own:
-
-```sh
-uv run python -m emu.extract Digitakt_II_OS1.15C.syx -o sections/
-```
-
-The decompressor is `dt2/elz.py`, a byte-level decoder for the device's codec
-written from the format in
-[elektron-firmware-tool](https://github.com/mischa85/elektron-firmware-tool)'s
-`aplib.c`. It reads every firmware in the repo root, 1.16 and 1.11 included.
-`--oracle` uses the device's own routine instead: section 4 is the *updater*,
-it is stored **raw**, and an updater has to unpack the image it installs, so
-it carries its own copy of the depacker; `emu/extract.py --oracle` runs that
-copy under Unicorn. Both are byte-identical to `emu.oracle.depack` — the
-device's own section-2 routine — for every compressed section of Digitakt II
-1.15C and Digitone II 1.10E. The oracle cannot read 1.16 or 1.11.
-
-### Options
-
-```sh
-uv run python -m emu.run [firmware.syx] [snapshot] [options]
-```
-
-| | |
+| In Sketchbook | Action |
 | --- | --- |
-| `--weakptr` | Step over two branches in `weak_ptr::lock` that otherwise freeze the main task after 153 messages. They contradict the memory they branch on — an emulator defect, not a firmware decision. Recommended. |
-| `--slc` | Force the eMMC "SLC mode" flag. Unnecessary now that the eSDHC model supplies it. |
-| `--scale N` | Integer panel zoom. Defaults to whatever fits your screen. |
-| `--check` | Resolve and validate everything, then stop without running. |
-| `--accept-sections` | Confirm the extracted sections really are the firmware you named. |
+| A | Choose BUF 1–4. Each buffer remembers its settings. |
+| B | Record MAIN, EXT or an individual track, T1–T16. |
+| C | Choose MONO, L, R or L R. MONO averages both channels. |
+| D | Set 1–128 sixteenth notes, up to 30 seconds at the current tempo. |
+| F | Start immediately (NOW), on a bar (BAR), at a step (STEP) or with the next played trig (KEY). |
+| G | Pick the cue in STEP mode. Hold FUNC to move 16 steps. |
+| FUNC + SONG | Arm, disarm or end a recording early. NO cancels a replacement and keeps the previous completed take. |
+| YES, then TRIG | Link a track to the selected buffer. Multiple tracks can follow one buffer. |
+| Hold SONG + TRIG | Freeze the selected recording to that track. Tap more trigs during the same hold to share it. |
+| DOWN | Inspect recordings and see which tracks use them. |
+| RIGHT, transport stopped | Audition or stop the selected recording. |
 
-Nothing is hardcoded to a filename. Paths resolve from an explicit argument,
-then an environment variable, then discovery:
+**Quick Freeze** works outside Sketchbook. Select a linked track with **TRK + TRIG**, then hold **TRK** and tap **SONG**. This keeps the track’s own take, even if the panel highlights another buffer.
 
-| | |
+**ONESHOT, GRID, REPITCH, WERP and STRETCH** can all play Sketchbook sources. SLICE and MIDI cannot. On STRETCH’s SRC page, **C** switches between stock stretching (OFF) and Capicola (ON). **D** selects the source and **G** sets BARS.
+
+## Saving and recall
+
+| Track display | What you have |
 | --- | --- |
-| `DT2_SYX` | the firmware `.syx` |
-| `DT2_SECTIONS` | directory of extracted sections (default `sections`) |
-| `DT2_SNAPSHOTS` | directory of boot snapshots (default `snapshots`) |
-| `DT2_MAIN_IMG` | the decompressed MAIN OS image |
+| BUF1–BUF4 | A live link. The next completed recording replaces the sound on future triggers. Live audio is temporary. |
+| F1–F16 | A frozen snapshot in RAM. Check the save status before leaving the project. |
+| S1–S128 | A saved take in this project. It can be used on more than one track or pattern. |
 
-The section filenames are fixed, so `sections/` holds exactly one firmware at a
-time. `emu.run` records which `.syx` it came from and refuses to pair it with a
-different one — otherwise a second firmware silently runs against the first
-one's code. Snapshots for anything other than the tested build go in their own
-subdirectory for the same reason.
+Freeze to Track and Quick Freeze save automatically in a named project. **SAVING TAKE** means the write is still in progress. If you see **RAM ONLY THIS PROJECT** or **RETRY SAVE**, keep the machine on and resolve the warning before moving on. Use **Save Project** for your other kit and pattern changes.
 
-## What works, and what does not
+To reuse a take, open the SRC sample picker with **D**, go to bank A and press **LEFT** again to reach **BUF**. Scroll past the four live buffers to the saved takes and confirm with **YES**. Choosing a regular sample or OFF replaces that track’s link. Individual step sample locks still work.
 
-**Working:** the ColdFire core, the interrupt controllers, the PIT and DMA
-timers, eDMA, the front-panel link, the coprocessor port's handshake, the
-display, and the SD/MMC controller through card identification.
+Sketchbook shares sample RAM with the rest of the project. It uses no ordinary sample slots. The project can hold up to 128 distinct saved takes if memory permits. Stereo uses twice the audio memory of mono. Older Sketchbook builds cannot read the new single-channel files.
 
-**Storage is not supported yet.** The eSDHC controller and an eMMC are modelled
-far enough to complete card identification and read EXT_CSD, but **no block
-data is served** — `CMD18` reads return zeros. Bulk transfers move through the
-SoC's eDMA with `SADDR = DATPORT`, and nothing backs them. So the firmware
-boots and draws, but cannot load a project or samples, and anything that
-touches the filesystem will not work. Backing it with a real image, and then
-generating one from a folder of samples, is the next substantial piece of work.
+[Detailed player guide and troubleshooting](modules/tool/machine-lab/sketchbook/README.md)
 
-**No audio.** The device makes sound on a second processor — an Analog Devices
-ADSP-21569 SHARC+ running its own firmware. Nothing here emulates it. The main
-OS holds parameter state and RPCs it to the SHARC; that split is what makes
-audio a separate project rather than a missing feature.
+## Build and install
 
-**No input.** The front-panel protocol is decoded in the transmit direction
-only. Buttons and encoders arrive on the receive side, which is not modelled,
-so the UI cannot be driven.
+### Build your own OS file
 
-## The hardware
+Use the source archive for this version or the **sketchbook/stabilization** branch of this fork. The commands below assume you are in the repository root. The original firmware is yours to supply and stays on your computer.
 
-Not ARM. Two processors:
-
-| | Part | Notes |
-| --- | --- | --- |
-| Control | Freescale **ColdFire MCF54415** | 68k-family ISA, **big-endian**. UI, sequencer, files, MIDI. C++. |
-| Audio | Analog Devices **ADSP-21569** SHARC+ | FreeRTOS. Shipped as ADI loader records. |
-
-## Layout
-
-```
-dt2/container.py   .syx -> 8-in-7 decode -> ELE3 container + section table
-dt2/coldfire.py    ColdFire-aware disassembly (Capstone misses MVS/MVZ and FF1)
-emu/harness.py     Unicorn m68k machine; works around four Unicorn/ColdFire gaps
-emu/longrun.py     build() -- the machine, its models and every opt-in switch
-emu/run.py         .syx -> running emulator, one command
-emu/gui.py         live panel
-emu/panel.py       the framebuffer the firmware actually draws into
-emu/esdhc.py       SD/MMC controller + eMMC (identification only)
-emu/oracle.py      runs the DEVICE'S OWN validators against a candidate image
-docs/HANDOVER.md   current state, what to do next, and the traps that cost time
-```
-
-## Other tools
+1. Get the original **Digitakt II OS 1.17** SysEx file from [Elektron Support](https://www.elektron.se/support). Keep an untouched copy for recovery. Put a copy at `firmware/Digitakt_II_OS1.17.syx`.
+2. On macOS, install Xcode Command Line Tools, Git, [rustup](https://rustup.rs/) and either Python 3.12 or [uv](https://docs.astral.sh/uv/). Install the compiler prerequisites with `brew install gmp mpfr libmpc isl zstd`. See [build details](tools/sketchbook/README.md) for tool versions and cache options.
+3. Run the following from a terminal. The first full build downloads and compiles tools and can take over an hour. The check alone only validates your input file.
 
 ```sh
-uv run python -m dt2.container Digitakt_II_OS1.15C.syx   # section table
-uv run python -m emu.panel <snap> <instrs> 3 out.png     # render the panel
-uv run python -m emu.uiprobe sweep                       # the measurement sweep
-uv run python -m emu.tasks <snap>                        # parked PC per task
-uv run python emu/oracle.py                              # acceptance oracle
+./build-sketchbook.sh --check
+./build-sketchbook.sh
 ```
 
-## Continuing this work
+The last line gives the path to **Sketchbook-DT2-1.17.syx** inside a new directory under `out/sketchbook/`. The normal build requires an exact match with the [audited image](docs/findings/206-sketchbook-hook-audit.md). If a check fails, stop there. The script never sends anything to the instrument.
 
-**Read [`docs/HANDOVER.md`](docs/HANDOVER.md) first.** It is written for someone
-with no memory of the sessions that produced this, and it opens with six
-standing warnings about measurements that have already misled people — several
-of them cost a whole session each. [`docs/NEXT.md`](docs/NEXT.md) is the
-overview and [`docs/FINDINGS.md`](docs/FINDINGS.md) the older evidence.
+### Install on the instrument
 
-## The acceptance oracle
+1. Back up your work with Elektron Transfer. Keep your original OS file and read [Recovery](#recovery) first. Use reliable power and a direct USB connection.
+2. Connect the **Digitakt II** in Elektron Transfer. On the instrument open **SETTINGS → SYSTEM → OS UPGRADE**.
+3. On Transfer’s **DROP** page, drop the generated **Sketchbook-DT2-1.17.syx**. Leave power and USB connected until the upgrade and restart finish.
+4. A fresh DigiKit setup enables Sketchbook and Capicola by default. If you already use DigiKit, open **SETTINGS → DIGIKIT → MODULES**, check both selections and choose **APPLY & RESTART** if needed. No separate module upload is required.
+5. Tap **SONG** and try the [first recording](#first-recording) in your test project.
 
-The bootstrap decides whether to accept an OS image using a few self-contained
-routines. Emulating them turns "will the device take this?" from a hardware
-experiment into a unit test. Two are implemented and verified byte-exact:
+### Recovery
 
-- **CRC-32** `0x80001bd0` — poly `0xEDB88320`, residue `0xDEBB20E3`
-- **Depacker** `0x80000432` — decompresses a rebuilt image *using the device's
-  own code*, confirming a repacked stream is acceptable without hardware
+If a module interferes with startup, hold **RECORD** while powering on to start without modules. Review the module selection in the DIGIKIT menu. To return to stock, install your original Elektron OS file using the normal upgrade procedure. Stock OS cannot play Sketchbook links.
 
-Still to add: the content checksum at `0x40003ca6` and the HMAC-SHA256 trailer
-check at `0x80005e2a`. Together those are the bootstrap's entire accept/reject
-decision.
+If normal startup fails, hold **FUNC** while powering on to reach the startup menu. Its OS recovery uses **MIDI DIN**. Follow the [full recovery procedure](docs/PATCHING.md#recovery) with the original stock file.
 
-## Safety
+## For developers
 
-Established by static analysis and emulation, not by flashing anything:
+- [Build inputs, verification and development builds](tools/sketchbook/README.md)
+- [Sketchbook panel](modules/tool/machine-lab/sketchbook/) and [recorder service](runtime/platform/live-samples/README.md)
+- [General DigiKit guide](DIGIKIT.md) and [development setup](docs/DEVELOPMENT.md)
+- [DigiKit license](LICENSE), [notices](NOTICE) and [Capicola credits](tools/sketchbook/NOTICE.md)
 
-- The **recovery path** is the bootstrap's STARTUP menu (hold FUNC at
-  power-on), independent of MAIN OS, accepting SysEx over **MIDI DIN only** —
-  not USB.
-- The only irreversible operation is **BOOTSTRAP UPGRADE**, gated at
-  `0x80001c72` by `bcc` — it runs only when the incoming bootstrap version is
-  *strictly greater* than the running one (`0x0200` in 1.15C). Patching
-  sections 3/7 never presents a higher version, so that step is unreachable.
-- **Never modify sections 2 (bootstrap) or 4 (updater).** A patcher should
-  hard-fail on any patch targeting them.
-
-Read `docs/FINDINGS.md` before flashing anything.
-
-## Licence and attribution
-
-**GPL-2.0-or-later.** See [LICENSE](LICENSE).
-
-This said MIT until 2026-09-13, and could not:
-the patches in `patches/` modify `qemu/target/m68k/translate.c` and
-`qemu/target/m68k/unicorn.c` — QEMU source vendored inside Unicorn — so they
-are derivatives of that code and carry its terms. The dependency is not
-incidental either: `emu.unicorn_compat` refuses to run against stock Unicorn,
-so nothing here works except against the patched build. GPL-2.0-or-later is the licence that costs nothing to be right about.
-
-The licence covers the code in this repository and nothing else. **No Elektron
-firmware is included and none ever should be** — it is copyright Elektron, and
-the `.syx` you run is yours to supply. Nothing here grants any right to
-Elektron's software, and nothing here is legal advice.
-
-Not affiliated with or endorsed by Elektron. Container format knowledge derives
-from `mischa85/elektron-firmware-tool` (MIT); architecture and memory-map facts
-marked *Documented* in FINDINGS.md derive from
-`lalzart/digitakt-ii-firmware-research-public`. MIT is GPL-compatible, so both
-carry forward under this licence.
+Built on [ElekLabs’ DigiKit](https://github.com/ElekLabs/digikit). The optional STRETCH engine comes from [Heavylight Industries](https://github.com/heavylight-industries/capicola) and [hy3na-k1ng’s Digitakt II port](https://github.com/hy3na-k1ng/dt2-capicola).

@@ -1,0 +1,45 @@
+[module]
+id = "__ID__"
+version = "0.1.0"
+name = "__TITLE__"
+category = "fx"
+type = "fx"
+author = "__AUTHOR__"
+status = "experimental"
+summary = "One short sentence for players, 120 characters at most, ending with a full stop."
+dynamic = true
+ports = ["dt2-1.17", "dn2-1.12"]
+requires = []
+conflicts = []
+
+[targets]
+"dt2-1.17" = "experimental"
+"dn2-1.12" = "experimental"
+
+# `patchkit pack __ID__ --device dt2 -o __NAME__.dkm` makes the .dkm. The digikit runtime sends the DSP object to the DSP and
+# publishes a free effect row of core/dynfx for the effect.
+# The effect is declared by builder calls in `init` (src/module.c): its page in the FX view (the title, one knob and the MIX knob). The id `__NAME__` is what the
+# keys hash; the DSP symbols are _<id>_process and _<id>_desc (`dk_fx_desc`, <dk/gen/fx.h>). `[uses.<device>]` (the rows and `record_bytes`, the payload of the records `init` commits) is written by `mise run module:check`.
+[[fx]]
+id = "__NAME__"
+
+[uses.dt2]
+machine_rows = 0
+param_rows = 0
+page_rows = 0
+
+[uses.dn2]
+machine_rows = 0
+param_rows = 0
+page_rows = 0
+
+[[object]]
+path = "build/__NAME__-cf.dko.json"
+sources = ["src/module.c"]
+place = "cf.expansion"
+
+[[object]]
+path = "build/__NAME__-dsp.dko.json"
+sources = ["src/dsp/__NAME__.s"]
+place = "dsp.l2"
+devices = ["dt2", "dn2"]

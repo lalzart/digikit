@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "sketchbook-recorder-tests",
+  "tags": ["test-only"],
+  "implicitDependencies": ["core/live-samples", "core/tool-view", "machine-lab/sketchbook"],
+  "metadata": {
+    "mergeTests": ["recorder-step.device.test.ts"],
+    "runtimeAcceptance": [
+      {
+        "files": ["recorder-step.device.test.ts"],
+        "devices": ["dt2"],
+        "dsp": "sharc",
+        "modules": ["machine-lab/sketchbook"],
+        "patchModules": ["core/live-samples", "core/tool-view", "core/ui", "core/health", "core/input"],
+        "plusdrive": true
+      }
+    ]
+  }
+}
